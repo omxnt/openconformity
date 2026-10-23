@@ -45,9 +45,9 @@
  */
 
 /**
- * The help a name carries where it names a rating or a slot rather than
- * an attribute, and the identifier's, recorded once as §1.7 of the
- * document has it.
+ * The help a rating row, a level row and the identifier carry in the
+ * document's tables, held once by name since the variants the code
+ * expands them into carry none of their own.
  * @type {Object<string, string>}
  */
 export const SHARED_HELP = {
@@ -651,7 +651,7 @@ export function typeOf(code) {
 }
 
 /**
- * The project's own attributes, as §1.8 of the document has them: the
+ * The project's own attributes, as chapter 2 of the document has them: the
  * project and its revision on the first tab, the methods every scenario
  * and safety function reads through its project attributes, and the
  * notes. The name is the model's own and stands among the first, as a

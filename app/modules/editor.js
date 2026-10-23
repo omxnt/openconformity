@@ -149,7 +149,7 @@ export function createEditor({
     return values;
   }
 
-  /** The draft with what the type reads from the project (§1.4), for the conditions waiting on the project's choice. */
+  /** The draft with what the type reads from the project, for the conditions waiting on the project's choice. */
   function draftValues() {
     return { ...(editingProject ? {} : projectReads(current?.type ?? 'PROJECT')), ...fieldValues() };
   }
@@ -190,8 +190,8 @@ export function createEditor({
 
   /**
    * What a type reads from the project: the project's value of every
-   * key a group of the type waits on without the type defining it
-   * (§1.4), so the groups waiting on the project's choice stand or fall
+   * key a group of the type waits on without the type defining it, so
+   * the groups waiting on the project's choice stand or fall
    * by it in either mode.
    * @param {string} code
    * @returns {Object<string, string>}

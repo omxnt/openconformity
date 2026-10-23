@@ -1,6 +1,6 @@
 /**
  * The project's choices as the entities read them: a group of a type may
- * wait on an attribute of the project (§1.4), and stands or falls with
+ * wait on an attribute of the project, and stands or falls with
  * the project's choice, so changing a choice on the project removes what
  * every entity held under the old one. This module says what a save of
  * the project would remove, for the question asked before it and the
