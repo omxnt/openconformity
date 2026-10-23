@@ -195,15 +195,19 @@ const ATTACH_PAD = 10;
 
 /**
  * Where a row's edge attaches along the subject: the row's middle mapped
- * from its side's span onto the subject's.
+ * from its side's span onto the side's own band, centred on the subject.
+ * The band is sized by the side's own count, so the other side's rows
+ * never move an edge.
  * @param {number} mid  the row's middle, from the side's top
  * @param {number} span  the side's height
  * @param {number} height  the subject's
+ * @param {number} [band]  the height the side's edges spread over, the subject's by default
  * @returns {number}  y offset within the subject
  */
-export function attachmentY(mid, span, height) {
+export function attachmentY(mid, span, height, band = height) {
+  const top = (height - band) / 2;
   if (span <= 0) return height / 2;
-  return ATTACH_PAD + ((height - 2 * ATTACH_PAD) * mid) / span;
+  return top + ATTACH_PAD + ((band - 2 * ATTACH_PAD) * mid) / span;
 }
 
 /**
@@ -556,7 +560,7 @@ export function createGraphView({ store, onSelect, onUnrelate }) {
       ])
     );
 
-    const attachAt = (span, row) => centreY + attachmentY(row.mid, span, subjectH);
+    const attachAt = (span, side, row) => centreY + attachmentY(row.mid, span, subjectH, subjectHeight(boxes(side)));
     // The shared bend bands, and every label at the same place: centred
     // over its neighbour stub, 6px above its lane.
     const leftBendA = MARGIN + NODE_WIDTH + NEIGHBOUR_STUB;
@@ -585,7 +589,7 @@ export function createGraphView({ store, onSelect, onUnrelate }) {
       }
       const mid = leftTop + row.mid;
       canvas.appendChild(
-        edge({ x1: MARGIN + NODE_WIDTH, y1: mid, bendA: leftBendA, bendB: leftBendB, x2: centreX, y2: attachAt(leftSpan, row), labelX: leftLabelX, labelY: mid, ...edgeSpec(row.entry) })
+        edge({ x1: MARGIN + NODE_WIDTH, y1: mid, bendA: leftBendA, bendB: leftBendB, x2: centreX, y2: attachAt(leftSpan, leftSide, row), labelX: leftLabelX, labelY: mid, ...edgeSpec(row.entry) })
       );
       canvas.appendChild(box(row.entry.other, MARGIN, y, false, row.entry.relationship, row.entry.pending === true));
     }
@@ -597,7 +601,7 @@ export function createGraphView({ store, onSelect, onUnrelate }) {
       }
       const mid = rightTop + row.mid;
       canvas.appendChild(
-        edge({ x1: centreX + NODE_WIDTH, y1: attachAt(rightSpan, row), bendA: rightBendA, bendB: rightBendB, x2: rightX, y2: mid, labelX: rightLabelX, labelY: mid, ...edgeSpec(row.entry) })
+        edge({ x1: centreX + NODE_WIDTH, y1: attachAt(rightSpan, rightSide, row), bendA: rightBendA, bendB: rightBendB, x2: rightX, y2: mid, labelX: rightLabelX, labelY: mid, ...edgeSpec(row.entry) })
       );
       canvas.appendChild(box(row.entry.other, rightX, y, false, row.entry.relationship, row.entry.pending === true));
     }

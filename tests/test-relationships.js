@@ -392,6 +392,8 @@ import { ok, equal, deepEqual, summary } from './harness.js';
   deepEqual([attachmentY(0, 200, 120), attachmentY(200, 200, 120)], [10, 110], 'the outermost rows keep ten from the ends');
   equal(attachmentY(50, 100, 120), 60, 'and the rest map in proportion to where they stand on their side');
   equal(attachmentY(0, 0, 64), 32, 'an empty side attaches at the middle, harmlessly');
+  deepEqual([attachmentY(32, 152, 64, 50), attachmentY(120, 152, 64, 50)].map(Math.round), [attachmentY(32, 152, 176, 50) - 56, attachmentY(120, 152, 176, 50) - 56].map(Math.round), "a side's edges spread over its own band, centred, so a taller subject moves them with its centre and nothing else");
+  deepEqual([attachmentY(32, 152, 64, 50), attachmentY(120, 152, 64, 50)].map(Math.round), [23, 41], 'two rows meet the subject within a two-edge band about its middle');
   equal(
     doglegPoints(240, 100, 352, 384, 400, 150),
     '240,100 352,100 384,150 400,150',
