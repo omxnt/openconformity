@@ -1119,6 +1119,16 @@ A view saves as one format. The risk assessment report saves as Excel and the sa
 
 ---
 
+### D-131 One value per cell in the risk assessment report
+
+`2026-10-25` `product`
+
+The report holds one value per cell. The scenario stands as identifier, designation and title, each related list of hazards, actors, tasks, measures and the safety functions realising the measures as a group of identifier, designation and title under the type's name, a line per entity in each, each rating as a group under its name holding every parameter headed by its name with its rationale beside it and the rating it comes to, and the risk evaluation and the notes under Conclusion. A phase's tab is named by the phase's title alone, as its sheet is. Every group stands alone, so the head is two rows, and the pane and the workbook lay it out from one grid. Every column is named in full, Hazard identifier, Initial severity rationale, in the pane and the workbook alike, so no two columns share a name and a sheet made into a table keeps them.
+
+> *An identifier and a title in one cell, or a value and its rationale, read as a label in the pane and as a cheap merge in Excel, where a reader wants to filter on the identifier or read the rationale beside the value. A list of several entities stands in three columns too, a line per entity in step across them, since that read cleanest of the forms tried. The bands Hazardous situation and Risk reduction over the groups were tried and dropped, since a third head row cost more than the two names said. The safety functions are one step from the scenario, through its measures, and say what realises the reduction, which is where the report's reader stops asking and the traceability of requirements and verifications is another view's. One grid for the head keeps the pane and the sheet the same. A phase's designation left the tab because Excel refuses the brackets in a sheet name and the tab is a grouping, not a key.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

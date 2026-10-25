@@ -18,7 +18,7 @@ import { ENTITY_TYPES } from './metamodel.js';
 import { TYPE_ICONS } from './icons.js';
 import { entityLabel } from './queries.js';
 import { VIEWS } from './view-registry.js';
-import { workbook } from './xlsx.js';
+import { workbook, headGrid } from './xlsx.js';
 import { markdown } from './markdown.js';
 import { zip } from './zip.js';
 import { dataUrl } from './drawing.js';
@@ -61,6 +61,7 @@ export function exportText(held, labelOf) {
   if (typeof held !== 'object') return String(held);
   const labelled = (value, text) => (value && text ? `${value}: ${text}` : value || text || '');
   if ('entities' in held) return held.entities.map((id) => (labelOf(id) ? `${id} ${labelOf(id)}` : id)).join('\n');
+  if ('identifiers' in held) return held.identifiers.join('\n');
   if ('identifier' in held) return held.identifier;
   if ('code' in held) return labelled(held.code, held.note);
   if ('outcome' in held) return labelled(held.outcome?.outcome ?? '', held.note);
@@ -77,6 +78,8 @@ export function cellText(held, labelOf) {
   if (held === null || held === undefined) return '';
   if (typeof held === 'string') return held;
   if ('entities' in held) return held.entities.map((id) => (labelOf(id) ? `${id} ${labelOf(id)}` : id)).join('; ');
+  if ('identifiers' in held) return held.identifiers.join('; ');
+  if ('identifier' in held) return held.identifier;
   if ('code' in held) return held.code;
   if ('outcome' in held) return held.outcome?.outcome ?? '';
   if ('choice' in held) return held.choice;
@@ -154,6 +157,7 @@ export function viewSheets(built, labelOf) {
       const columns = table.columns.map(asColumn);
       return {
         name: section.name,
+        bands: columns.map((column) => column.band ?? ''),
         groups: columns.map((column) => column.group ?? ''),
         headers: columns.map(columnText),
         rows: table.rows.map((row) => row.cells.map((held) => ({ text: exportText(held, labelOf) }))),
@@ -268,16 +272,17 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
     const narrow = column.narrow ? 'narrow' : '';
     if (held !== null && typeof held === 'object') {
       if ('entities' in held) return el('td', {}, held.entities.length === 0 ? [empty()] : held.entities.map(entityRow));
-      if ('identifier' in held) return el('td', {}, [identifierRow(held.identifier)]);
+      if ('identifiers' in held) return el('td', { className: narrow }, held.identifiers.length === 0 ? [empty()] : held.identifiers.map(identifierRow));
+      if ('identifier' in held) return el('td', { className: narrow }, [identifierRow(held.identifier)]);
       if ('code' in held) return el('td', { className: narrow }, held.code ? rated(el('span', { className: 'tag', text: held.code, attributes: held.title ? { title: held.title } : {} }), held.note) : [empty()]);
       if ('outcome' in held) return el('td', { className: narrow }, held.outcome?.outcome ? rated(outcomeTag(held.outcome), held.note) : [empty()]);
       if ('choice' in held) return el('td', { className: narrow }, [held.choice ? tag(held.choice) : empty()]);
       if ('choices' in held) return el('td', {}, held.choices.length === 0 ? [empty()] : [el('span', { className: 'tags' }, held.choices.map(tag))]);
-      if ('lines' in held) return el('td', {}, held.lines.map((line) => el('p', { text: line || '–' })));
+      if ('lines' in held) return el('td', { className: narrow }, held.lines.map((line) => el('p', { text: line || '–' })));
     }
     const text = held === null || held === undefined ? '' : String(held);
-    if (text === '') return el('td', {}, [empty()]);
-    return el('td', { className: text.length > 40 ? 'wide' : '' }, [el('p', { text })]);
+    if (text === '') return el('td', { className: narrow }, [empty()]);
+    return el('td', { className: narrow || (text.length > 40 ? 'wide' : '') }, [el('p', { text })]);
   }
 
   function headRows(columns, key, sortable) {
@@ -313,22 +318,26 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
       });
       return held;
     };
-    if (!cells.some((column) => column.group)) return [el('tr', {}, cells.map((column, i) => th(column, i)))];
-    const upper = [];
-    const lower = [];
-    for (let i = 0; i < cells.length; i++) {
-      const column = cells[i];
-      if (!column.group) {
-        upper.push(th(column, i, { rowspan: '2' }));
-        continue;
-      }
-      let span = 1;
-      while (i + span < cells.length && cells[i + span].group === column.group) span++;
-      upper.push(el('th', { className: 'group group-first group-last', text: column.group, attributes: { colspan: String(span) } }));
-      for (let j = 0; j < span; j++) lower.push(th(cells[i + j], i + j));
-      i += span - 1;
-    }
-    return [el('tr', {}, upper), el('tr', {}, lower)];
+    /** a column grouped under its own name stands once, from the top of the head down, as a group */
+    const own = (column) => column.group !== undefined && column.group === column.text;
+    const levels = [cells.map((column) => column.band ?? ''), cells.map((column) => (own(column) ? '' : column.group ?? ''))].filter((level) => level.some(Boolean));
+    levels.push(cells.map((column) => column.text));
+    const grid = headGrid(levels);
+    return grid.map((placed) =>
+      el(
+        'tr',
+        {},
+        placed.map((held) => {
+          const span = { ...(held.colspan > 1 ? { colspan: String(held.colspan) } : {}), ...(held.rowspan > 1 ? { rowspan: String(held.rowspan) } : {}) };
+          if (held.level === levels.length - 1) {
+            const name = th(cells[held.column], held.column, span);
+            if (own(cells[held.column])) name.classList.add('group');
+            return name;
+          }
+          return el('th', { className: 'group group-first group-last', text: held.text, attributes: span });
+        })
+      )
+    );
   }
 
   function table(spec, key) {

@@ -1,8 +1,9 @@
 /**
  * An Excel workbook, written as the Office Open XML format (ECMA-376)
  * describes it: a zip of XML parts holding one sheet per table, each
- * with a row of group names merged over their columns where the table
- * has groups, a row of column names, and the rows beneath. Every cell is
+ * with a row of band names and a row of group names merged over their
+ * columns where the table has them, a row of column names, and the
+ * rows beneath. Every cell is
  * a string written in place, so nothing in it is ever read as a formula.
  * The formatting is kept to layout: text wraps with cells at the top,
  * the group heads centred over their columns, the head rows stay in view
@@ -16,6 +17,7 @@ import { zip } from './zip.js';
 /**
  * @typedef {Object} Sheet
  * @property {string} name  the tab it came from
+ * @property {string[]} [bands]  each column's band over its group, empty where it has none
  * @property {string[]} groups  each column's group, empty where it has none
  * @property {string[]} headers  each column's name
  * @property {Array<Array<{ text: string }>>} rows
@@ -71,11 +73,11 @@ export function columnLetters(index) {
 /** The styles by index: 0 the default, 1 a group head, 2 a column head, 3 a cell. */
 const STYLE = { group: 1, header: 2, cell: 3 };
 
-/** The stylesheet the styles above stand in, alignment and wrapping only. */
+/** The stylesheet the styles above stand in, alignment and wrapping only, a group centred both ways. */
 function stylesheet() {
-  const xf = (horizontal) =>
-    `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="${horizontal}" vertical="top" wrapText="1"/></xf>`;
-  const xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>', xf('center'), xf('left'), xf('left')];
+  const xf = (horizontal, vertical) =>
+    `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="${horizontal}" vertical="${vertical}" wrapText="1"/></xf>`;
+  const xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>', xf('center', 'center'), xf('left', 'top'), xf('left', 'top')];
   return (
     PROLOGUE +
     `<styleSheet xmlns="${MAIN}">` +
@@ -107,38 +109,84 @@ export function cellText(text) {
 }
 
 /**
+ * The head of a table as a grid of cells: the levels given top to
+ * bottom, the last the column names, each name a column has standing
+ * at its level and reaching up over the levels the column lacks above
+ * it, so a column without upper names names itself from the top row
+ * down, and neighbours sharing a name under the same names above merged
+ * across. Each cell is the column it starts at, its text, its
+ * span across and down, and the level its text is from.
+ * @param {string[][]} levels  one array per head row, each a text per column, empty where a column has none
+ * @returns {Array<Array<{ column: number, text: string, colspan: number, rowspan: number, level: number }>>}
+ */
+export function headGrid(levels) {
+  const height = levels.length;
+  const width = levels[height - 1].length;
+  /** @type {Array<Array<{ column: number, text: string, colspan: number, rowspan: number, level: number }>>} */
+  const rows = Array.from({ length: height }, () => []);
+  const placed = [];
+  for (let column = 0; column < width; column += 1) {
+    const cells = [];
+    let top = 0;
+    levels.forEach((level, index) => {
+      const text = level[column];
+      if (text === '' && index < height - 1) return;
+      cells.push({ column, text, colspan: 1, rowspan: index - top + 1, level: index, row: top });
+      top = index + 1;
+    });
+    placed.push(cells);
+  }
+  const above = (column, level) => levels.slice(0, level).map((held) => held[column]).join('\u0000');
+  for (let column = 0; column < width; column += 1) {
+    for (const held of placed[column]) {
+      const last = rows[held.row].at(-1);
+      const joins =
+        last !== undefined &&
+        last.column + last.colspan === column &&
+        last.level === held.level &&
+        held.level < height - 1 &&
+        last.text === held.text &&
+        last.rowspan === held.rowspan &&
+        above(last.column, held.level) === above(column, held.level);
+      if (joins) last.colspan += 1;
+      else rows[held.row].push({ column: held.column, text: held.text, colspan: held.colspan, rowspan: held.rowspan, level: held.level });
+    }
+  }
+  return rows;
+}
+
+/**
  * One sheet's XML: the head rows frozen above the body, columns wide
- * enough for their longest line within bounds, the groups merged.
+ * enough for their longest line within bounds, the bands and groups
+ * merged across and a name without them merged down, a column grouped
+ * under its own name standing once and centred as a group.
  * @param {Sheet} sheet
  */
 export function sheetXml(sheet) {
-  const grouped = sheet.groups.some(Boolean);
-  const heads = grouped ? 2 : 1;
+  /** a column grouped under its own name stands once, from the top of the head down */
+  const own = (i) => sheet.groups[i] !== '' && sheet.groups[i] === sheet.headers[i];
+  const groups = sheet.groups.map((group, i) => (own(i) ? '' : group));
+  const levels = [sheet.bands ?? [], groups].filter((level) => level.some(Boolean));
+  levels.push(sheet.headers);
+  const heads = levels.length;
   const cell = (row, column, text, style) =>
     text === ''
       ? `<c r="${columnLetters(column)}${row}" s="${style}"/>`
       : `<c r="${columnLetters(column)}${row}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xmlText(cellText(text))}</t></is></c>`;
   const rows = [];
   const merges = [];
-  if (grouped) {
-    const cells = [];
-    sheet.groups.forEach((group, i) => {
-      const starts = group !== '' && (i === 0 || sheet.groups[i - 1] !== group);
-      if (group === '') {
-        cells.push(cell(1, i, sheet.headers[i], STYLE.header));
-        merges.push(`${columnLetters(i)}1:${columnLetters(i)}2`);
-        return;
-      }
-      cells.push(cell(1, i, starts ? group : '', STYLE.group));
-      if (starts) {
-        let last = i;
-        while (last + 1 < sheet.groups.length && sheet.groups[last + 1] === group) last += 1;
-        if (last > i) merges.push(`${columnLetters(i)}1:${columnLetters(last)}1`);
-      }
-    });
-    rows.push(`<row r="1">${cells.join('')}</row>`);
-  }
-  rows.push(`<row r="${heads}">${sheet.headers.map((header, i) => cell(heads, i, grouped && sheet.groups[i] === '' ? '' : header, STYLE.header)).join('')}</row>`);
+  const grid = headGrid(levels);
+  /** each head cell's text and style, the covered ones empty under their cell's style */
+  const head = Array.from({ length: heads }, () => sheet.headers.map(() => ({ text: '', style: STYLE.header })));
+  grid.forEach((placed, r) => {
+    for (const held of placed) {
+      const style = held.level < heads - 1 || own(held.column) ? STYLE.group : STYLE.header;
+      for (let dr = 0; dr < held.rowspan; dr += 1) for (let dc = 0; dc < held.colspan; dc += 1) head[r + dr][held.column + dc] = { text: '', style };
+      head[r][held.column] = { text: held.text, style };
+      if (held.colspan > 1 || held.rowspan > 1) merges.push(`${columnLetters(held.column)}${r + 1}:${columnLetters(held.column + held.colspan - 1)}${r + held.rowspan}`);
+    }
+  });
+  head.forEach((cells, r) => rows.push(`<row r="${r + 1}">${cells.map((held, i) => cell(r + 1, i, held.text, held.style)).join('')}</row>`));
   sheet.rows.forEach((row, r) => {
     rows.push(`<row r="${heads + 1 + r}">${row.map((held, i) => cell(heads + 1 + r, i, held.text, STYLE.cell)).join('')}</row>`);
   });

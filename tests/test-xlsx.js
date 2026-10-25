@@ -82,6 +82,13 @@ function unzip(bytes) {
   ok(xml.includes('<c r="D3" s="3" t="inlineStr"><is><t xml:space="preserve">High: Too high.</t></is></c>'), 'a rating is a cell like any other');
   ok(xml.includes('<pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/>'), 'both head rows stay in view');
   ok(!/<f>|t="str"|t="n"/.test(xml), 'no cell is a formula or a number');
+  const banded = sheetXml({ name: 'Banded', bands: ['', 'Situation', 'Situation', 'Situation', ''], groups: ['Scenario', 'Hazards', 'Hazards', 'Actors', ''], headers: ['Title', 'Identifier', 'Title', 'Identifier', 'Notes'], rows: [] });
+  ok(banded.includes('<mergeCell ref="A1:A2"/>') && banded.includes('<mergeCell ref="B1:D1"/>') && banded.includes('<mergeCell ref="B2:C2"/>') && banded.includes('<mergeCell ref="E1:E3"/>') && banded.includes('<pane ySplit="3" topLeftCell="A4"'), 'a band gives three head rows: a group without a band reaches down to the groups, a band merges over its groups, a group over its columns, and a column alone down all three');
+  ok(banded.includes('<c r="A1" s="1" t="inlineStr"><is><t xml:space="preserve">Scenario</t></is></c>') && banded.includes('<c r="B2" s="1" t="inlineStr"><is><t xml:space="preserve">Hazards</t></is></c>') && banded.includes('<c r="A3" s="2" t="inlineStr"><is><t xml:space="preserve">Title</t></is></c>'), 'each name stands where its cell starts');
+  const under = sheetXml({ name: 'Under', bands: ['Estimation', 'Estimation', 'Estimation'], groups: ['Severity', 'Severity', ''], headers: ['Value', 'Rationale', 'Rating'], rows: [] });
+  ok(under.includes('<mergeCell ref="A1:C1"/>') && under.includes('<mergeCell ref="A2:B2"/>') && under.includes('<mergeCell ref="C2:C3"/>'), 'a band merges over a group and a column without one, which names itself from under the band down');
+  const owned = sheetXml({ name: 'Owned', groups: ['Scenario', 'Scenario', 'Notes'], headers: ['Identifier', 'Title', 'Notes'], rows: [] });
+  ok(owned.includes('<mergeCell ref="C1:C2"/>') && owned.includes('<c r="C1" s="1" t="inlineStr"><is><t xml:space="preserve">Notes</t></is></c>') && !owned.includes('<c r="C2" s="1" t="inlineStr">'), 'a column grouped under its own name stands once down the head, centred as a group');
   const plain = sheetXml({ name: 'Plain', groups: ['', ''], headers: ['A', 'B'], rows: [] });
   ok(!plain.includes('mergeCells') && plain.includes('<pane ySplit="1" topLeftCell="A2"'), 'a table without groups has one head row and nothing merged');
 }

@@ -46,36 +46,42 @@ const at = (columns, name, group = null) => columns.map(asColumn).findIndex((col
   equal(view.title, 'Risk assessment report', 'titled, which names the saved file');
   deepEqual(
     view.sections.map((section) => [section.name, section.tables[0].rows.length]),
-    [['All scenarios (4)', 4], ['[L-1] Installation (0)', 0], ['[L-2] Operation (1)', 1], ['[L-3] Maintenance (3)', 3], ['[L-4] Decommissioning (0)', 0]],
-    'every scenario on the first tab, then each phase holding the scenarios its tasks give rise to, each tab counting its rows in its name'
+    [['All scenarios (4)', 4], ['Installation (0)', 0], ['Operation (1)', 1], ['Maintenance (3)', 3], ['Decommissioning (0)', 0]],
+    'every scenario on the first tab, then each phase holding the scenarios its tasks give rise to, named by its title alone, each tab counting its rows in its name'
   );
   ok(view.sections.every((section) => !('lead' in section)), 'and no text above a table, the tab naming what it holds');
   const columns = view.sections[0].tables[0].columns.map(asColumn);
   deepEqual(
-    columns.map((column) => [column.text, column.group ?? null]),
+    columns.map((column) => [column.text, column.group ?? null, column.band ?? null]),
     [
-      ['Accident scenario', 'Accident scenario'], ['Hazardous event', 'Accident scenario'], ['Potential consequence', 'Accident scenario'],
-      ['Single hazards', 'Hazardous situation'], ['System actors', 'Hazardous situation'], ['System tasks', 'Hazardous situation'],
-      ['Rating', 'Initial risk estimation'],
-      ['Protective measures', 'Risk reduction'],
-      ['Rating', 'Residual risk estimation'],
-      ['Notes', null],
+      ['Scenario identifier', 'Accident scenario', null], ['Scenario designation', 'Accident scenario', null], ['Scenario title', 'Accident scenario', null], ['Hazardous event', 'Accident scenario', null], ['Potential consequence', 'Accident scenario', null],
+      ['Hazard identifier', 'Single hazards', null], ['Hazard designation', 'Single hazards', null], ['Hazard title', 'Single hazards', null],
+      ['Actor identifier', 'System actors', null], ['Actor designation', 'System actors', null], ['Actor title', 'System actors', null],
+      ['Task identifier', 'System tasks', null], ['Task designation', 'System tasks', null], ['Task title', 'System tasks', null],
+      ['Initial rating', 'Initial risk estimation', null],
+      ['Measure identifier', 'Protective measures', null], ['Measure designation', 'Protective measures', null], ['Measure title', 'Protective measures', null],
+      ['Function identifier', 'Safety functions', null], ['Function designation', 'Safety functions', null], ['Function title', 'Safety functions', null],
+      ['Residual rating', 'Residual risk estimation', null],
+      ['Risk evaluation', 'Conclusion', null],
+      ['Notes', 'Conclusion', null],
     ],
-    'the order the assessment is made in, and only what relates to the scenario directly: the scenario with its event and consequence, its hazardous situation walked from the links, the ratings around the measures reducing its risk; each related column named for its type; with no scenario rated, each rating is one column under its group'
+    'the order the assessment is made in, and only what relates to the scenario directly: the scenario as identifier, designation and title with its event and consequence, the hazards, actors and tasks walked from the links, each type a group of identifier, designation and title named in full, the ratings around the measures reducing its risk and the functions realising them, the evaluation and the notes under Conclusion, and no band, so the head is two rows; with no scenario rated, each rating is one column under its group'
   );
   const row = view.sections[0].tables[0].rows[0];
   equal(row.id, 'SCN-001', 'a row is about its scenario');
   const cell = (name, group = null) => row.cells[at(columns, name, group)];
-  deepEqual(cell('Accident scenario', 'Accident scenario'), { entities: ['SCN-001'] }, 'and opens on the scenario itself');
-  deepEqual(cell('Single hazards', 'Hazardous situation'), { entities: ['HAZ-001'] }, 'then the hazards contributing to it');
-  deepEqual(cell('System actors', 'Hazardous situation'), { entities: ['ACT-001'] }, 'the actors exposed in it');
-  deepEqual(cell('System tasks', 'Hazardous situation'), { entities: ['TSK-002'] }, 'the tasks giving rise to it');
-  deepEqual([cell('Hazardous event', 'Accident scenario'), cell('Potential consequence', 'Accident scenario')].map((held) => held.lines.length > 0 && held.lines.every((line) => typeof line === 'string')), [true, true], "the scenario's event and consequence as lines of its own text");
+  deepEqual([cell('Scenario identifier', 'Accident scenario'), cell('Scenario designation', 'Accident scenario'), cell('Scenario title', 'Accident scenario')], [{ identifier: 'SCN-001' }, 'S-1', 'Contact with Moving Parts'], 'and opens on the scenario itself, its identifier, designation and title apart');
+  deepEqual([cell('Hazard identifier', 'Single hazards'), cell('Hazard designation', 'Single hazards'), cell('Hazard title', 'Single hazards')], [{ identifiers: ['HAZ-001'] }, { lines: ['H-1'] }, { lines: ['Moving Parts'] }], 'then the hazards contributing to it, the identifiers, the designations and the titles in cells of their own, a line each');
+  ok(columns.filter((column) => / (identifier|designation)$/.test(column.text)).every((column) => column.narrow === true), 'the identifier and designation columns are narrow');
+  equal(new Set(columns.map((column) => column.text)).size, columns.length, 'and no two columns share a name');
+  deepEqual(cell('Actor identifier', 'System actors'), { identifiers: ['ACT-001'] }, 'the actors exposed in it');
+  deepEqual(cell('Task identifier', 'System tasks'), { identifiers: ['TSK-002'] }, 'the tasks giving rise to it');
+  deepEqual([cell('Hazardous event', 'Accident scenario'), cell('Potential consequence', 'Accident scenario')].map((held) => held.lines.length > 0 && held.lines.every((line) => typeof line === 'string')), [true, true], "the scenario's own text as lines");
   equal(cell('Hazardous event', 'Accident scenario').lines.join('\n'), model.nodes.get('SCN-001').attributes.hazardousEvent.trim(), 'as the scenario holds it');
-  deepEqual(cell('Rating', 'Initial risk estimation'), '', 'an unrated initial risk, typed since the example chooses no method, and empty');
-  deepEqual(cell('Protective measures', 'Risk reduction'), { entities: ['PRM-001', 'PRM-002', 'PRM-003'] }, 'the measures reducing its risk');
-  equal(columns.some((column) => column.text === 'Safety functions'), false, 'and no safety function, which relates to the scenario only through a measure');
-  deepEqual(cell('Rating', 'Residual risk estimation'), { lines: ['', model.nodes.get('SCN-001').attributes.evaluation.trim()] }, 'an unrated residual risk likewise, with the evaluation of it beneath');
+  deepEqual(cell('Initial rating', 'Initial risk estimation'), '', 'an unrated initial risk, typed since the example chooses no method, and empty');
+  deepEqual(cell('Measure identifier', 'Protective measures'), { identifiers: ['PRM-001', 'PRM-002', 'PRM-003'] }, 'the measures reducing its risk');
+  deepEqual([cell('Function identifier', 'Safety functions'), cell('Function title', 'Safety functions')], [{ identifiers: ['SAF-001', 'SAF-002'] }, { lines: ['Emergency Stop', 'Door Interlock'] }], 'and the safety functions realising those measures, one step through the measure');
+  deepEqual([cell('Residual rating', 'Residual risk estimation'), cell('Risk evaluation', 'Conclusion')], ['', { lines: [model.nodes.get('SCN-001').attributes.evaluation.trim()] }], 'an unrated residual risk likewise, and the evaluation of it in a column of its own');
   equal(view.sections[3].tables[0].rows.map((held) => held.id).join(' '), 'SCN-002 SCN-003 SCN-004', 'Maintenance holds the scenarios its tasks give rise to, in id order');
 }
 
@@ -91,33 +97,33 @@ const at = (columns, name, group = null) => columns.map(asColumn).findIndex((col
   });
   const view = buildRiskView(rated);
   const columns = view.sections[0].tables[0].columns.map(asColumn);
-  const initial = at(columns, 'Severity', 'Initial risk estimation');
+  const initial = at(columns, 'Initial severity', 'Initial risk estimation');
   deepEqual(
-    columns.slice(initial, initial + 5).map((column) => [column.text, column.group, column.narrow === true]),
+    columns.slice(initial, initial + 9).map((column) => [column.text, column.group ?? null, column.narrow === true]),
     [
-      ['Severity', 'Initial risk estimation', true],
-      ['Exposure', 'Initial risk estimation', true],
-      ['Occurrence', 'Initial risk estimation', true],
-      ['Avoidance', 'Initial risk estimation', true],
-      ['Rating', 'Initial risk estimation', true],
+      ['Initial severity', 'Initial risk estimation', true], ['Initial severity rationale', 'Initial risk estimation', false],
+      ['Initial exposure', 'Initial risk estimation', true], ['Initial exposure rationale', 'Initial risk estimation', false],
+      ['Initial occurrence', 'Initial risk estimation', true], ['Initial occurrence rationale', 'Initial risk estimation', false],
+      ['Initial avoidance', 'Initial risk estimation', true], ['Initial avoidance rationale', 'Initial risk estimation', false],
+      ['Initial rating', 'Initial risk estimation', true],
     ],
-    "under the project's method, one column per parameter headed by its name, then the rating, and no column for a rationale"
+    "under the project's method, all under the rating's name, each parameter named in full with its rationale beside it, then the rating"
   );
   const first = view.sections[0].tables[0].rows[0].cells;
-  deepEqual(first.slice(initial, initial + 4).map((held) => held.code), ['S2', 'F2', 'O3', 'A2'], 'the codes stand in their columns');
-  deepEqual([first[initial].title, first[initial].note], ['Severity: S2', 'Amputation is credible at the tool'], 'each with its parameter and value behind it, and the rationale given for it beneath');
-  deepEqual([first[initial + 1].title, first[initial + 1].note], ['Exposure: F2', ''], 'and no note where no rationale is given');
-  equal(first[initial + 4].outcome.outcome, 'RI 6 (highest)', 'and the rating it comes to');
-  equal(first[initial + 4].outcome.tone, 'high', 'with its tone');
-  equal(first[at(columns, 'Rating', 'Residual risk estimation')].outcome.outcome, 'RI 2 (lowest)', 'the residual likewise');
-  equal(first[at(columns, 'Rating', 'Residual risk estimation')].note, 'Acceptable.', 'with the risk evaluation beneath it');
+  deepEqual([0, 2, 4, 6].map((k) => first[initial + k].code), ['S2', 'F2', 'O3', 'A2'], 'the codes stand in their columns');
+  deepEqual([first[initial].title, first[initial + 1]], ['Severity: S2', { lines: ['Amputation is credible at the tool'] }], 'each with its parameter and value behind it, and the rationale given for it in the next column');
+  deepEqual([first[initial + 2].title, first[initial + 3]], ['Exposure: F2', { lines: [''] }], 'and an empty cell where no rationale is given');
+  equal(first[initial + 8].outcome.outcome, 'RI 6 (highest)', 'and the rating it comes to');
+  equal(first[initial + 8].outcome.tone, 'high', 'with its tone');
+  equal(first[at(columns, 'Residual rating', 'Residual risk estimation')].outcome.outcome, 'RI 2 (lowest)', 'the residual likewise');
+  equal(first[at(columns, 'Risk evaluation', 'Conclusion')].lines[0], 'Acceptable.', 'with the risk evaluation in its own column');
   const second = view.sections[0].tables[0].rows[1].cells;
-  deepEqual(second.slice(initial, initial + 4), [{ code: '', title: '', note: '' }, { code: '', title: '', note: '' }, { code: '', title: '', note: '' }, { code: '', title: '', note: '' }], 'an unrated scenario shows empty cells under the same columns');
-  equal(second[initial + 4].outcome.outcome, null, 'and no outcome');
-  deepEqual(ratingColumns('Initial risk estimation', 'No such method'), [{ text: 'Rating', group: 'Initial risk estimation', narrow: true }], 'an unknown method gives the rating column alone');
-  deepEqual(ratingColumns('Initial risk estimation', 'Risk matrix (ISO/TR 14121-2:2012, 6.2.2)').map((column) => column.text), ['Severity', 'Probability', 'Rating'], 'each method heads its columns by the names of its parameters');
+  deepEqual(second.slice(initial, initial + 4), [{ code: '', title: '' }, { lines: [''] }, { code: '', title: '' }, { lines: [''] }], 'an unrated scenario shows empty cells under the parameters');
+  equal(second[initial + 8].outcome.outcome, null, 'and no outcome');
+  deepEqual(ratingColumns('Initial risk estimation', 'No such method'), [{ text: 'Initial rating', group: 'Initial risk estimation', narrow: true }], 'an unknown method gives the rating column alone');
+  deepEqual(ratingColumns('Residual risk estimation', 'Risk matrix (ISO/TR 14121-2:2012, 6.2.2)').map((column) => column.text), ['Residual severity', 'Residual severity rationale', 'Residual probability', 'Residual probability rationale', 'Residual rating'], 'each method names its columns in full by the rating and its parameters, a rationale beside each');
   deepEqual(ratingCells(rated.nodes.get('SCN-001'), 'Initial risk estimation', 'No such method'), [{ outcome: null }], 'and an empty outcome');
-  deepEqual(ratingColumns('Initial risk estimation', ''), [{ text: 'Rating', group: 'Initial risk estimation' }], 'with no method chosen the typed rating is one column, wide enough for words');
+  deepEqual(ratingColumns('Initial risk estimation', ''), [{ text: 'Initial rating', group: 'Initial risk estimation' }], 'with no method chosen the typed rating is one column, wide enough for words');
   const typed = unrated();
   Object.assign(typed.nodes.get('SCN-001').attributes, { initialRating: ' Tolerable ' });
   deepEqual(ratingCells(typed.nodes.get('SCN-001'), 'Initial risk estimation', ''), ['Tolerable'], 'holding what was typed, trimmed');
@@ -132,6 +138,7 @@ equal(columnText({ text: 'V1', sub: 'Emergency Stop Test', group: 'Test' }), 'V1
 
 equal(cellText('plain', labelOf), 'plain', 'text is itself');
 equal(cellText({ entities: ['SCN-001', 'HAZ-001'] }, labelOf), 'SCN-001 [S-1] Contact with Moving Parts; HAZ-001 [H-1] Moving Parts', 'entities read as identifier and label');
+equal(cellText({ identifiers: ['SCN-001', 'HAZ-001'] }, labelOf), 'SCN-001; HAZ-001', 'identifiers read as themselves');
 equal(cellText({ code: 'S2', title: 'Severity: S2' }, labelOf), 'S2', 'a parameter is its code');
 equal(cellText({ outcome: { outcome: '6 (highest)', tone: 'high', parameters: [] } }, labelOf), '6 (highest)', 'a rating is its outcome');
 equal(cellText({ outcome: null }, labelOf), '', 'an unrated one is empty');
@@ -162,20 +169,22 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
 
 {
   equal(exportText({ entities: ['SCN-001', 'HAZ-001'] }, labelOf), 'SCN-001 [S-1] Contact with Moving Parts\nHAZ-001 [H-1] Moving Parts', 'entities on lines of their own');
+  equal(exportText({ identifiers: ['SCN-001', 'HAZ-001'] }, labelOf), 'SCN-001\nHAZ-001', 'identifiers on lines of their own');
   equal(exportText({ code: 'Serious', title: 'Severity: Serious', note: 'An injury that does not heal.' }, labelOf), 'Serious: An injury that does not heal.', 'a rating value followed by its rationale');
   equal(exportText({ outcome: { outcome: 'Low', tone: 'low', parameters: [] }, note: 'Acceptable.' }, labelOf), 'Low: Acceptable.', 'a rating followed by the evaluation');
   equal(exportText({ code: 'Serious', title: '', note: '' }, labelOf), 'Serious', 'a value alone where no text is given');
   equal(exportText({ outcome: null, note: '' }, labelOf), '', 'an unrated one empty');
   equal(exportText({ lines: ['Crushing.', ''] }, labelOf), 'Crushing.', 'text as written');
   const sheets = viewSheets(buildRiskView(model), labelOf);
-  deepEqual(sheets.map((sheet) => [sheet.name, sheet.rows.length]), [['All scenarios (4)', 4], ['[L-1] Installation (0)', 0], ['[L-2] Operation (1)', 1], ['[L-3] Maintenance (3)', 3], ['[L-4] Decommissioning (0)', 0]], 'a sheet per tab, named as the tab');
-  deepEqual([sheets[0].groups.slice(0, 4), sheets[0].headers.slice(0, 4)], [['Accident scenario', 'Accident scenario', 'Accident scenario', 'Hazardous situation'], ['Accident scenario', 'Hazardous event', 'Potential consequence', 'Single hazards']], 'with the groups and the column names');
-  equal(sheets[0].rows[0][0].text, 'SCN-001 [S-1] Contact with Moving Parts', 'and each cell as the exports write it');
+  deepEqual(sheets.map((sheet) => [sheet.name, sheet.rows.length]), [['All scenarios (4)', 4], ['Installation (0)', 0], ['Operation (1)', 1], ['Maintenance (3)', 3], ['Decommissioning (0)', 0]], 'a sheet per tab, named as the tab');
+  deepEqual([sheets[0].bands.every((band) => band === ''), sheets[0].groups.slice(4, 8), sheets[0].headers.slice(0, 8)], [true, ['Accident scenario', 'Single hazards', 'Single hazards', 'Single hazards'], ['Scenario identifier', 'Scenario designation', 'Scenario title', 'Hazardous event', 'Potential consequence', 'Hazard identifier', 'Hazard designation', 'Hazard title']], 'no band, the groups and the full column names as the two head rows, every name unique for a table');
+  equal(new Set(sheets[0].headers).size, sheets[0].headers.length, 'no two columns of the sheet share a name');
+  deepEqual([sheets[0].rows[0][0].text, sheets[0].rows[0][5].text, sheets[0].rows[0][6].text, sheets[0].rows[0][7].text], ['SCN-001', 'HAZ-001', 'H-1', 'Moving Parts'], 'and each cell as the exports write it, the identifier, the designation and the title apart');
   const view = buildRiskView(model);
   const whole = savedPart(view, 0);
   deepEqual([whole.filename, whole.built.sections.length], ['Risk assessment report.xlsx', 5], 'saved from the first tab, which holds every row, the whole view goes, every tab a sheet');
   const phase = savedPart(view, 3);
-  deepEqual([phase.filename, phase.built.sections.map((section) => section.name)], ['Risk assessment report - [L-3] Maintenance.xlsx', ['[L-3] Maintenance (3)']], 'saved from another tab, that tab alone, the file named for it');
+  deepEqual([phase.filename, phase.built.sections.map((section) => section.name)], ['Risk assessment report - Maintenance.xlsx', ['Maintenance (3)']], 'saved from another tab, that tab alone, the file named for it');
 }
 
 // --- V-TST-163 The safety function specification over the example (F-VIE-001, F-VIE-004) ---
