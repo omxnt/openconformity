@@ -1770,6 +1770,20 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .pane-view .tabs { background: var(--layer); }
 .view-scroll { flex: 1; min-height: 0; overflow: auto; padding: 16px 16px 64px; }  /* $spacing-05 */
 .pane-view .section[hidden] { display: none; }
+.view-contents { margin: 0 0 24px; }
+.view-contents .view-caption { margin-top: 0; }
+.view-contents-list { margin: 0; padding-left: 24px; }
+.view-contents-list li { margin: 4px 0; }
+.view-contents-link { color: var(--link); text-decoration: none; }
+.view-contents-link:hover { color: var(--link-hover); text-decoration: underline; }
+.view-contents-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.section.page { max-width: 261mm; }  /* the width of A4 on its side within its margins, as the document prints */
+.section.page .data.spec { max-width: none; }
+.section.page .data th { white-space: normal; }
+.section.page .data td p { min-width: 0; max-width: none; }
+.section.page .data.named { table-layout: fixed; }  /* the named rows share their columns across tables */
+.section.page .data.named th:nth-child(1), .section.page .data.spec td:first-child { width: 28ch; }
+.section.page .data.named th:nth-child(2) { width: 20ch; }
 
 /* Carbon's data table: heads on $layer-accent in $heading-compact-01,
    rows ruled by $border-subtle, cells on the type's compact sizes. A
@@ -1823,7 +1837,6 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .view-figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 .view-figure-empty { margin: 0 0 16px; }
 .data.spec { max-width: 1200px; }
-.data.spec thead { display: none; }
 .data.spec td:first-child { width: 28ch; color: var(--text-second); }
 .data.spec td:first-child p { min-width: 0; }
 .data.spec td p { max-width: 80ch; }

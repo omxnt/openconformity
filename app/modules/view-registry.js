@@ -13,6 +13,8 @@ import { SAFETY_VIEW } from './view-safety.js';
  * @property {string} title
  * @property {string[]} [exports]  the formats it saves as, every format where unset
  * @property {'first'} [wholeSheets]  the workbook saved whole comes from the first section alone
+ * @property {boolean} [contents]  a section saved as Markdown opens with a list of its parts and their tables
+ * @property {boolean} [page]  each section kept to the width of a page of A4, as the document prints
  * @property {Array<{ name: string, tables: Array<Object>, register?: Object }>} sections
  *
  * @typedef {Object} View

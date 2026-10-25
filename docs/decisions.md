@@ -953,16 +953,6 @@ Each safety function is a numbered chapter, its parts numbered within it, in the
 
 ---
 
-### D-112 The safety functions as a register in Excel
-
-`2026-09-27` `product`
-
-The safety function specification is also saved as an Excel workbook, as a register: one row per function in tree order, the function and its description first, then its relationships, then a column for each field under the name of its tab, the required integrity level as one column whatever the standard, and the notes last. Saved whole it is one sheet of every function, and from a function's tab its row alone. The diagrams stay in the Markdown.
-
-> *In a spreadsheet safety functions are compared side by side, which a register shows and blocks of small tables do not. The register reads the same tabs the specification does, so a field added there appears in both. A picture in a workbook needs a raster copy the software cannot make without drawing it, so the diagram travels with the Markdown alone.*
-
----
-
 ### D-113 The beta open to everyone
 
 `2026-09-27` `architecture` `repository`
@@ -1106,6 +1096,26 @@ Every entity type carries a Diagram tab before its Notes tab, one drawing held a
 An action on the selection opens the folders above every selected row, and the project row, before it asks or changes anything. Delete, Edit, Cut, Copy, Paste, Move up, Move down, Add relationship and Select subtree all do, from the menu, the context menu, the toolbar and the keys alike.
 
 > *A selected row under a closed folder stays selected and out of view, and an action on it then ran blind, a question about rows nobody could see, a move among siblings out of sight. The rule the library strip follows, open the pane before the action, is the same rule one level down. Settles #92.*
+
+---
+
+### D-129 A safety function specified in six chapters
+
+`2026-10-25` `product`
+
+A safety function's tab is six numbered chapters under its identifier and label. Risk assessment names the hazards, scenarios and measures the function reduces, Safety concept the function's own tabs with its diagram and notes, Architecture the functions it is part of and decomposes into and the elements it is allocated to, Requirements the system requirements expressing it, Verification the verifications of those, and Results each verification's runs. A requirement and a verification are a subsection each, headed by identifier and label, as a table of field and value over every attribute of its type in the editor's order, a drawing and a table left out and the designation and the title the heading carries. An entity of the risk assessment or the architecture is a row of identifier, designation and title, its own place holding the rest. The pane keeps a function to the width of a page of A4 on its side, the named rows sharing their columns across tables. There is no tab of every function. Saved as Markdown, a tab is one document, the function under the view's title with a contents list of its chapters and their tables.
+
+> *The specification was the function's tabs and lists of labels under one heading, which told a reader neither why the function existed nor what was demanded of it. Its readers, the designer, the verifier, the assessor and a supplier, each need one chapter, and the requirements and verifications in full, since those are what the function is held to. The hazards, scenarios, measures and elements are named only, because their fields printed in rows did not fit the width of a page, and the risk assessment report holds them. Reading a subsection from the type's definitions keeps a field added to a type in the specification without a change to it. Amends D-110 and D-111. Settles #91.*
+
+---
+
+### D-130 One file per artefact
+
+`2026-10-25` `product`
+
+A view saves as one format. The risk assessment report saves as Excel and the safety function specification as Markdown. A register of the safety functions is no longer written.
+
+> *A view laid out for two formats is laid out well for neither, and the register had become a second specification with its own shape. A spreadsheet suits the report, which is rows to filter, and a document suits the specification, which is chapters to read. A third format, such as Word, would be a view's own choice when it comes. Supersedes D-112.*
 
 ---
 
@@ -1427,6 +1437,16 @@ One document per concern, created when the need arises. `design.md` is dissolved
 Use cases complement the requirements in a document of their own, `use-cases.md`. A requirement states a capability, verifiable in isolation. A use case states a sequence, how a user reaches a goal. Neither names interface elements, which belong to the design.
 
 > *Requirements written at the level of user interaction would multiply into hundreds and constrain the implementation. The sequences live in use cases instead, keeping the requirements few and capability-shaped. Every system response in a use case should trace to a requirement, so writing the flows also surfaces the requirements that are missing.*
+
+### D-112 The safety functions as a register in Excel
+
+`2026-09-27` `product` `superseded by D-130`
+
+The safety function specification is also saved as an Excel workbook, as a register: one row per function in tree order, the function and its description first, then its relationships, then a column for each field under the name of its tab, the required integrity level as one column whatever the standard, and the notes last. Saved whole it is one sheet of every function, and from a function's tab its row alone. The diagrams stay in the Markdown.
+
+> *In a spreadsheet safety functions are compared side by side, which a register shows and blocks of small tables do not. The register reads the same tabs the specification does, so a field added there appears in both. A picture in a workbook needs a raster copy the software cannot make without drawing it, so the diagram travels with the Markdown alone.*
+
+---
 
 ## 5. References
 

@@ -111,7 +111,7 @@ export const numbered = (number, caption) => [number, caption].filter(Boolean).j
  * subcaption, a table's cells as the exports write them, prose as its
  * paragraphs, and each figure as an image linked to a diagram file
  * beside the document, which comes with the text.
- * @param {{ title: string }} built
+ * @param {{ title: string, contents?: boolean }} built
  * @param {{ tables: Array<*> }} section
  * @param {(id: string) => string} labelOf
  * @param {string} [subtitle]  the line under the title
@@ -135,7 +135,7 @@ export function sectionMarkdown(built, section, labelOf, subtitle = '') {
     }
     return { ...part, headers: table.columns.map(columnText), rows: table.rows.map((row) => row.cells.map((held) => exportText(held, labelOf))) };
   });
-  return { text: markdown(built.title, tables, { subtitle }), diagrams };
+  return { text: markdown(built.title, tables, { subtitle, contents: built.contents === true }), diagrams };
 }
 
 /**
@@ -351,7 +351,7 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
       if (back !== null && back.rowId === id) tr.classList.add('row-return');
       return tr;
     });
-    return el('table', { className: spec.spec ? 'data spec' : 'data' }, [el('thead', {}, headRows(spec.columns, key, sortable)), el('tbody', {}, rows)]);
+    return el('table', { className: ['data', spec.spec ? 'spec' : '', spec.named ? 'named' : ''].filter(Boolean).join(' ') }, [el('thead', {}, headRows(spec.columns, key, sortable)), el('tbody', {}, rows)]);
   }
 
   function renderHead(open, built) {
@@ -405,6 +405,37 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
     download(part.filename.replace(/\.md$/, '.zip'), zip([{ name: part.filename, text }, ...diagrams]), 'application/zip');
   }
 
+  /**
+   * The contents of a section as the Markdown lists them: each caption
+   * an entry, its subcaptions nested beneath it, each a link that brings
+   * its heading into view.
+   * @param {Array<{ level: number, element: HTMLElement }>} entries
+   */
+  function contents(entries) {
+    const list = el('ol', { className: 'view-contents-list' });
+    let last = null;
+    for (const entry of entries) {
+      const link = el('a', { className: 'view-contents-link', text: entry.element.textContent, attributes: { href: '#' } });
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        entry.element.scrollIntoView({ block: 'start' });
+      });
+      const item = el('li', {}, [link]);
+      if (entry.level === 1 || last === null) {
+        list.appendChild(item);
+        last = item;
+        continue;
+      }
+      let nested = last.querySelector('ol');
+      if (!nested) {
+        nested = el('ol', { className: 'view-contents-list' });
+        last.appendChild(nested);
+      }
+      nested.appendChild(item);
+    }
+    return el('nav', { className: 'view-contents', attributes: { 'aria-label': 'Contents' } }, [el('h3', { className: 'view-caption', text: 'Contents' }), list]);
+  }
+
   function render() {
     const open = store.view();
     const viewing = open !== null && store.hasProject();
@@ -430,12 +461,22 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
     }
     const scroll = el('div', { className: 'view-scroll' });
     built.sections.forEach((held, i) => {
-      const block = el('div', { className: 'section' });
+      const block = el('div', { className: built.page ? 'section page' : 'section' });
       block.hidden = i !== section;
+      /** the captions and subcaptions as they are appended, for the contents list */
+      const entries = [];
       held.tables.forEach((spec, j) => {
         if (spec.heading) block.appendChild(el('h2', { className: 'view-block-head', attributes: { 'data-id': spec.heading } }, [...(spec.chapter ? [el('span', { className: 'view-block-number', text: spec.chapter })] : []), entityRow(spec.heading)]));
-        if (spec.caption) block.appendChild(el('h3', { className: 'view-caption', text: numbered(spec.number, spec.caption) }));
-        if (spec.subcaption) block.appendChild(el('h4', { className: 'view-subcaption', text: numbered(spec.subnumber, spec.subcaption) }));
+        if (spec.caption) {
+          const caption = el('h3', { className: 'view-caption', text: numbered(spec.number, spec.caption) });
+          block.appendChild(caption);
+          entries.push({ level: 1, element: caption });
+        }
+        if (spec.subcaption) {
+          const subcaption = el('h4', { className: 'view-subcaption', text: numbered(spec.subnumber, spec.subcaption) });
+          block.appendChild(subcaption);
+          entries.push({ level: 2, element: subcaption });
+        }
         if ('prose' in spec) {
           block.appendChild(spec.prose ? el('p', { className: 'view-block-text', text: spec.prose }) : el('p', { className: 'view-figure-empty' }, [empty()]));
           return;
@@ -450,6 +491,7 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
         }
         block.appendChild(table(spec, `${built.id}/${i}/${j}`));
       });
+      if (built.contents === true && entries.filter((entry) => entry.level === 1).length > 1) block.prepend(contents(entries));
       scroll.appendChild(block);
     });
     body.appendChild(scroll);
