@@ -1,37 +1,27 @@
 /**
- * The safety function specification as a view: one section per safety
- * function, in tree order, a function followed by the functions it
- * decomposes into, depth first. A function's section is six numbered
- * chapters under its identifier and label. Risk assessment names the
- * hazards, scenarios and measures the function reduces, Safety concept
- * holds the function's own tabs, Architecture names the functions and
- * elements it stands among, Requirements holds the system requirements
- * expressing it and Verification the verifications of those, one
- * subsection each as a table of field and value over every attribute of
- * its type but a drawing and a table, a variant group as the one in
- * force under the project's choice, and Results holds each
- * verification's runs. An entity named is a row of identifier,
- * designation and title. A save from a tab takes that function alone,
- * as Markdown, the one format the view saves as. A pure function of the
+ * The safety function specification as a view: six tables over every
+ * safety function, one per tab and one per sheet of the workbook it
+ * saves as. Risk assessment names the hazards, scenarios and measures
+ * each function reduces, Safety concept holds each function's own
+ * fields, a column per attribute under its tab's name, Architecture
+ * names the functions and elements each stands among, Requirements
+ * holds one row per function and requirement expressing it with the
+ * requirement's attributes, Verification one row per function,
+ * requirement and verification of it with the verification's
+ * attributes, and Results one row per run. Every column is named in
+ * full, the function it is part of as the whole and those it
+ * decomposes into as parts, so no two columns of a sheet share a name. The functions stand in tree
+ * order, a function followed by the functions it decomposes into,
+ * depth first. An attribute column is read from the type's
+ * definitions, a drawing and a table left out, and a variant group as
+ * the one in force under the project's choice. A pure function of the
  * model.
- *
- * A part opens a block where it carries `heading`, the entity the block
- * is about. `number` and `caption` name a
- * chapter and `subnumber` and `subcaption` a table within it. A part
- * holds a table, or `prose` in its place, or `figure`, the drawing it
- * shows or null for none.
  */
 
 import { ATTRIBUTES, groupShown, isOutcome } from './attributes.js';
-import { entityLabel, relatedIds } from './queries.js';
+import { ENTITY_TYPES } from './metamodel.js';
+import { relatedIds } from './queries.js';
 import { setValues, tableRows, ratingView } from './fields.js';
-import { checkDrawing } from './drawing.js';
-
-/** The tabs of a safety function specified as fields, in the editor's order. */
-const SPECIFIED = ['Behaviour', 'Characteristics', 'Fault handling'];
-
-/** The column a relationship column is set in after. */
-const TITLE = 'Title';
 
 /**
  * A field's value as a cell: text as its lines, a choice as its tag, a
@@ -66,21 +56,23 @@ export function specifiedFields(group, values) {
 
 /**
  * A type's columns for a row of one of its entities: every attribute in
- * the editor's order but a drawing and a table, and a name shared by
- * variant groups once, read as the variant in force, a rating as its
- * outcome and a single field as its value.
+ * the editor's order but a drawing, a table and the designation and
+ * title the row opens with, each under the name of the tab it stands
+ * on, and a name shared by variant groups once, read as the variant in
+ * force, a rating as its outcome and a single field as its value.
  * @param {string} code
- * @returns {Array<{ name: string, cell: (values: Object<string, string>) => * }>}
+ * @returns {Array<{ name: string, tab: string, cell: (values: Object<string, string>) => * }>}
  */
 export function typeColumns(code) {
   const type = ATTRIBUTES[code];
+  const first = ENTITY_TYPES[code].name.split(' ').at(-1);
   const columns = [];
-  const field = (definition) => {
-    if (definition.kind === 'drawing' || definition.kind === 'table') return;
-    columns.push({ name: definition.name, cell: (values) => valueCell(definition, values[definition.key]) });
+  const field = (definition, tab) => {
+    if (['drawing', 'table'].includes(definition.kind) || ['reference', 'title'].includes(definition.key)) return;
+    columns.push({ name: definition.name, tab, cell: (values) => valueCell(definition, values[definition.key]) });
   };
   const variants = new Map();
-  const variant = (sub) => {
+  const variant = (sub, tab) => {
     if (variants.has(sub.name)) {
       variants.get(sub.name).push(sub);
       return;
@@ -89,6 +81,7 @@ export function typeColumns(code) {
     variants.set(sub.name, held);
     columns.push({
       name: sub.name,
+      tab,
       cell: (values) => {
         const shown = held.find((candidate) => groupShown(candidate, values));
         if (!shown) return { lines: [''] };
@@ -97,15 +90,15 @@ export function typeColumns(code) {
       },
     });
   };
-  const group = (held) => {
-    held.attributes.forEach(field);
+  const group = (held, tab) => {
+    held.attributes.forEach((definition) => field(definition, tab));
     for (const sub of held.groups ?? []) {
-      if (sub.when) variant(sub);
-      else group(sub);
+      if (sub.when) variant(sub, tab);
+      else group(sub, tab);
     }
   };
-  type.attributes.forEach(field);
-  type.groups.forEach(group);
+  type.attributes.forEach((definition) => field(definition, first));
+  type.groups.forEach((held) => group(held, held.tab ? held.name : first));
   return columns;
 }
 
@@ -131,104 +124,78 @@ export function buildSafetyView(model) {
   const entity = (id) => /** @type {import('./model.js').Entity|undefined} */ (model.nodes.get(id));
   const values = (held) => ({ ...model.attributes, ...held.attributes });
   const unique = (ids) => [...new Set(ids)].sort();
+  const text = (held, key) => (held?.attributes[key] ?? '').trim();
 
-  /** A relationship column: the far ends of one type from the row's entity. */
-  const related = (name, type) => ({ name, cell: (held, row) => ({ entities: relatedIds(model, row.id, type) }) });
-  /** The rows of the risk assessment and the architecture: identifier, designation and title alone, the entity's own place holding the rest. */
-  const namedRows = (ids) => ({
-    named: true,
-    sortable: false,
-    columns: ['Identifier', 'Designation', TITLE],
-    rows:
-      ids.length === 0
-        ? [{ id: null, cells: ['', '', ''] }]
-        : ids.map((id) => {
-            const held = entity(id);
-            return { id: null, cells: [{ identifier: id }, ...['reference', 'title'].map((key) => valueCell({ kind: 'text' }, held?.attributes[key]))] };
-          }),
-  });
-
-  /**
-   * A chapter of one subsection per entity, headed by its identifier
-   * and label, each a table of field and value over every column of
-   * its type but the designation and the title the heading carries,
-   * the relationship columns given first, and a dash where there is
-   * none.
-   */
-  const blocksOf = (code, ids, number, caption, extra = [], num) => {
-    if (ids.length === 0) return [{ number: num(number), caption, prose: '' }];
-    const columns = typeColumns(code);
-    const at = columns.findIndex((column) => column.name === TITLE) + 1;
-    const all = [...extra, ...columns.slice(at)];
-    return ids.map((id, i) => {
-      const held = entity(id);
-      return {
-        ...(i === 0 ? { number: num(number), caption } : {}),
-        subnumber: num(number, i + 1),
-        subcaption: [id, held ? entityLabel(held) : ''].filter(Boolean).join(' '),
-        spec: true,
-        sortable: false,
-        columns: ['Field', 'Value'],
-        rows: all.map((column) => ({ id: null, cells: [column.name, held ? column.cell(values(held), held) : ''] })),
-      };
-    });
-  };
-
-  const block = (saf) => {
-    const own = values(saf);
-    const num = (...parts) => parts.join('.');
-    const measures = ends(saf.id, 'saf-realises-prm', 'target');
-    const scenarios = unique(measures.flatMap((id) => relatedIds(model, id, 'prm-reduces-risk-of-scn')));
-    const hazards = unique([...scenarios.flatMap((id) => relatedIds(model, id, 'haz-contributes-to-scn')), ...measures.flatMap((id) => relatedIds(model, id, 'prm-eliminates-haz'))]);
-    const requirements = ends(saf.id, 'req-expresses-saf', 'source');
-    const verifications = unique(requirements.flatMap((id) => relatedIds(model, id, 'ver-verifies-req')));
-    const fields = (name) => {
-      const group = ATTRIBUTES.SAF.groups.find((held) => held.name === name);
-      return {
-        spec: true,
-        sortable: false,
-        columns: ['Field', 'Value'],
-        rows: specifiedFields(group, own).map((definition) => ({ id: null, cells: [definition.name, valueCell(definition, own[definition.key])] })),
-      };
-    };
-    const drawing = (own.drawing ?? '').trim();
-    const runs = ATTRIBUTES.VER.groups.flatMap((group) => group.attributes).find((definition) => definition.kind === 'table');
-    const results = verifications.map((id, i) => {
-      const held = entity(id);
-      return {
-        ...(i === 0 ? { number: num(6), caption: 'Results' } : {}),
-        subnumber: num(6, i + 1),
-        subcaption: [id, held ? entityLabel(held) : ''].filter(Boolean).join(' '),
-            sortable: false,
-        columns: runs.columns.map((column) => column.name),
-        rows: (held ? tableRows(runs, held.attributes[runs.key]) : []).map((row) => ({ id: null, cells: row.map((cell, j) => valueCell(runs.columns[j], cell)) })),
-      };
-    });
+  /** The three columns an entity opens its row with, under a group, each named in full by the last word of its type or the word given. */
+  const named3 = (code, group, word = ENTITY_TYPES[code].name.split(' ').at(-1)) => {
     return [
-      { heading: saf.id, number: num(1), caption: 'Risk assessment', subnumber: num(1, 1), subcaption: 'Single hazards', ...namedRows(hazards) },
-      { subnumber: num(1, 2), subcaption: 'Accident scenarios', ...namedRows(scenarios) },
-      { subnumber: num(1, 3), subcaption: 'Protective measures', ...namedRows(measures) },
-      { number: num(2), caption: 'Safety concept', subnumber: num(2, 1), subcaption: 'Description', prose: (own.description ?? '').trim() },
-      ...SPECIFIED.map((name, i) => ({ subnumber: num(2, i + 2), subcaption: name, ...fields(name) })),
-      { subnumber: num(2, 5), subcaption: 'Diagram', figure: drawing !== '' && checkDrawing(drawing).ok ? { id: saf.id, drawing } : null },
-      { subnumber: num(2, 6), subcaption: 'Notes', prose: (own.notes ?? '').trim() },
-      { number: num(3), caption: 'Architecture', subnumber: num(3, 1), subcaption: 'Part of', ...namedRows(ends(saf.id, 'saf-decomposes-into-saf', 'source')) },
-      { subnumber: num(3, 2), subcaption: 'Decomposes into', ...namedRows(ends(saf.id, 'saf-decomposes-into-saf', 'target')) },
-      { subnumber: num(3, 3), subcaption: 'Allocated to', ...namedRows(ends(saf.id, 'saf-allocated-to-elm', 'target')) },
-      ...blocksOf('REQ', requirements, 4, 'Requirements', [], num),
-      ...blocksOf('VER', verifications, 5, 'Verification', [related('Verifies', 'ver-verifies-req')], num),
-      ...(results.length > 0 ? results : [{ number: num(6), caption: 'Results', prose: '' }]),
+      { text: `${word} identifier`, group, narrow: true },
+      { text: `${word} designation`, group, narrow: true },
+      { text: `${word} title`, group },
     ];
   };
-
-  return {
-    id: 'safety',
-    title: 'Safety function specification',
-    exports: ['markdown'],
-    contents: true,
-    page: true,
-    sections: ordered.map((saf) => ({ name: entityLabel(saf) || saf.id, tables: block(saf) })),
+  const named3Cells = (held) => [held ? { identifier: held.id } : '', text(held, 'reference'), text(held, 'title')];
+  /** A list of related entities as its three cells under those columns, the identifiers, the designations and the titles, one per line each. */
+  const listed3Cells = (ids) => {
+    const field = (key) => ({ lines: ids.length === 0 ? [''] : ids.map((id) => text(entity(id), key)) });
+    return [{ identifiers: ids }, field('reference'), field('title')];
   };
+  /** A type's attribute columns, grouped by tab, and the cells of one entity under them. */
+  const attributeColumns = (code) => typeColumns(code).map((column) => ({ text: column.name, group: column.tab }));
+  const attributeCells = (code, held) => typeColumns(code).map((column) => (held ? column.cell(values(held)) : ''));
+
+  const FUNCTION = 'Safety function';
+  const measuresOf = (saf) => ends(saf.id, 'saf-realises-prm', 'target');
+  const scenariosOf = (saf) => unique(measuresOf(saf).flatMap((id) => relatedIds(model, id, 'prm-reduces-risk-of-scn')));
+  const hazardsOf = (saf) => unique([...scenariosOf(saf).flatMap((id) => relatedIds(model, id, 'haz-contributes-to-scn')), ...measuresOf(saf).flatMap((id) => relatedIds(model, id, 'prm-eliminates-haz'))]);
+  const requirementsOf = (saf) => ends(saf.id, 'req-expresses-saf', 'source');
+  const verificationsOf = (req) => relatedIds(model, req, 'ver-verifies-req');
+  const runs = ATTRIBUTES.VER.groups.flatMap((group) => group.attributes).find((definition) => definition.kind === 'table');
+
+  /** A tab of one table, one empty row where it has none. */
+  const section = (name, columns, rows) => ({ name, tables: [{ sortable: false, columns, rows: rows.length > 0 ? rows : [{ id: null, cells: columns.map(() => '') }] }] });
+  const sections = [
+    section(
+      'Risk assessment',
+      [...named3('SAF', FUNCTION), ...named3('HAZ', 'Single hazards'), ...named3('SCN', 'Accident scenarios'), ...named3('PRM', 'Protective measures')],
+      ordered.map((saf) => ({ id: saf.id, cells: [...named3Cells(saf), ...listed3Cells(hazardsOf(saf)), ...listed3Cells(scenariosOf(saf)), ...listed3Cells(measuresOf(saf))] }))
+    ),
+    section(
+      'Safety concept',
+      [...named3('SAF', FUNCTION), ...attributeColumns('SAF')],
+      ordered.map((saf) => ({ id: saf.id, cells: [...named3Cells(saf), ...attributeCells('SAF', saf)] }))
+    ),
+    section(
+      'Architecture',
+      [...named3('SAF', FUNCTION), ...named3('SAF', 'Part of', 'Whole'), ...named3('SAF', 'Decomposes into', 'Part'), ...named3('ELM', 'Allocated to')],
+      ordered.map((saf) => ({
+        id: saf.id,
+        cells: [...named3Cells(saf), ...listed3Cells(ends(saf.id, 'saf-decomposes-into-saf', 'source')), ...listed3Cells(ends(saf.id, 'saf-decomposes-into-saf', 'target')), ...listed3Cells(ends(saf.id, 'saf-allocated-to-elm', 'target'))],
+      }))
+    ),
+    section(
+      'Requirements',
+      [...named3('SAF', FUNCTION), ...named3('REQ', 'System requirement'), ...attributeColumns('REQ')],
+      ordered.flatMap((saf) => requirementsOf(saf).map((id) => ({ id: saf.id, cells: [...named3Cells(saf), ...named3Cells(entity(id)), ...attributeCells('REQ', entity(id))] })))
+    ),
+    section(
+      'Verification',
+      [...named3('SAF', FUNCTION), ...named3('REQ', 'System requirement'), ...named3('VER', 'System verification'), ...attributeColumns('VER')],
+      ordered.flatMap((saf) =>
+        requirementsOf(saf).flatMap((req) => verificationsOf(req).map((id) => ({ id: saf.id, cells: [...named3Cells(saf), ...named3Cells(entity(req)), ...named3Cells(entity(id)), ...attributeCells('VER', entity(id))] })))
+      )
+    ),
+    section(
+      'Results',
+      [...named3('SAF', FUNCTION), ...named3('VER', 'System verification'), ...runs.columns.map((column) => ({ text: column.name, group: 'Run' }))],
+      ordered.flatMap((saf) =>
+        unique(requirementsOf(saf).flatMap(verificationsOf)).flatMap((id) =>
+          tableRows(runs, entity(id)?.attributes[runs.key]).map((row) => ({ id: saf.id, cells: [...named3Cells(saf), ...named3Cells(entity(id)), ...row.map((cell, j) => valueCell(runs.columns[j], cell))] }))
+        )
+      )
+    ),
+  ];
+  return { id: 'safety', title: 'Safety function specification', exports: ['excel'], saves: /** @type {const} */ ('whole'), sections };
 }
 
 export const SAFETY_VIEW = { id: 'safety', name: 'Safety function specification', build: buildSafetyView };

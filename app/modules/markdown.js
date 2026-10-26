@@ -1,8 +1,7 @@
 /**
  * A view's section as Markdown: the view's title as the document's
  * heading, a line under it, a list of contents linking to each block
- * where there are two or more, or, where asked, to each part and its
- * tables of one block, then each part in order, under the
+ * where there are two or more, then each part in order, under the
  * numbered heading of the block it opens, its part's caption and its
  * own, written as a pipe table, as prose, or as an image linked to a
  * file beside the document. The links follow the anchors GitHub gives
@@ -100,7 +99,7 @@ export function anchor(text) {
  * A document of tables.
  * @param {string} title
  * @param {MarkdownTable[]} tables
- * @param {{ subtitle?: string, contents?: boolean }} [options]  a line under the title, and whether one block's parts are listed as contents
+ * @param {{ subtitle?: string }} [options]  a line under the title
  * @returns {string}
  */
 export function markdown(title, tables, options = {}) {
@@ -108,26 +107,9 @@ export function markdown(title, tables, options = {}) {
   if (options.subtitle) lines.push(oneLine(options.subtitle), '');
   const chapters = tables.filter((table) => table.heading);
   const numberedHeading = (table) => [table.chapter, table.heading].filter(Boolean).join(' ');
-  const link = (text) => `[${oneLine(text.replace(/[[\]]/g, ''))}](#${anchor(text)})`;
   if (chapters.length > 1) {
     lines.push('## Contents', '');
     for (const [i, table] of chapters.entries()) lines.push(`${i + 1}. [${oneLine(table.heading.replace(/[[\]]/g, ''))}](#${anchor(numberedHeading(table))})`);
-    lines.push('');
-  } else if (options.contents && tables.filter((table) => table.caption).length > 1) {
-    lines.push('## Contents', '');
-    let part = 0;
-    let sub = 0;
-    for (const table of tables) {
-      if (table.caption) {
-        part += 1;
-        sub = 0;
-        lines.push(`${part}. ${link(table.caption)}`);
-      }
-      if (table.subcaption && part > 0) {
-        sub += 1;
-        lines.push(`   ${sub}. ${link(table.subcaption)}`);
-      }
-    }
     lines.push('');
   }
   for (const table of tables) {

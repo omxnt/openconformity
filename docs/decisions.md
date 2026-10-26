@@ -1129,6 +1129,16 @@ The report holds one value per cell. The scenario stands as identifier, designat
 
 ---
 
+### D-132 The safety function specification as a workbook
+
+`2026-10-25` `product`
+
+The safety function specification is six tables over every safety function, Risk assessment, Safety concept, Architecture, Requirements, Verification and Results, one per tab of the view and one per sheet of the workbook it saves as, and it saves as Excel alone, every function whichever tab is open. Each row opens on the function's identifier, designation and title. Risk assessment names the hazards, scenarios and measures the function reduces, three columns each, a line per entity. Safety concept holds every attribute of the function, a column each under its tab's name. Architecture names what the function is part of, decomposes into and is allocated to. Requirements is one row per function and requirement expressing it with the requirement's attributes, Verification one row per function, requirement and verification with the verification's attributes, and Results one row per run. The functions stand in tree order. The pane shows each table as its sheet, so it shows no diagram. The Markdown is no longer written.
+
+> *The specification was a document per function, and its readers open a workbook, filter it and trace across its sheets, as they do the risk assessment report. Six tables over every function give them that, a function's row on every sheet joining the sheets, where a document per function could be neither filtered nor compared. The tables share the report's columns, a function, a hazard or a requirement as identifier, designation and title, so the two artefacts read alike and a project workbook can hold both. A sheet has no page, so the layout a document asks for is not asked. Amends D-129 and D-130.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

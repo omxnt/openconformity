@@ -73,15 +73,15 @@ export function columnLetters(index) {
 /** The styles by index: 0 the default, 1 a group head, 2 a column head, 3 a cell. */
 const STYLE = { group: 1, header: 2, cell: 3 };
 
-/** The stylesheet the styles above stand in, alignment and wrapping only, a group centred both ways. */
+/** The stylesheet the styles above stand in, alignment and wrapping, the head styles bold, a group centred both ways. */
 function stylesheet() {
-  const xf = (horizontal, vertical) =>
-    `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="${horizontal}" vertical="${vertical}" wrapText="1"/></xf>`;
-  const xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>', xf('center', 'center'), xf('left', 'top'), xf('left', 'top')];
+  const xf = (horizontal, vertical, font = 0) =>
+    `<xf numFmtId="0" fontId="${font}" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="${horizontal}" vertical="${vertical}" wrapText="1"/></xf>`;
+  const xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>', xf('center', 'center', 1), xf('left', 'top', 1), xf('left', 'top')];
   return (
     PROLOGUE +
     `<styleSheet xmlns="${MAIN}">` +
-    '<fonts count="1"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts>' +
+    '<fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts>' +
     '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
     '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
     '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +

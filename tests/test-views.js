@@ -193,57 +193,37 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
   const rated = loadProject(EXAMPLE_PROJECT).model;
   const ratedLabel = (id) => entityLabel(rated.nodes.get(id));
   const view = buildSafetyView(rated);
-  deepEqual([view.title, view.exports], ['Safety function specification', ['markdown']], 'titled, and saved as Markdown alone');
-  deepEqual(view.sections.map((section) => section.name), ['[SF-1] Emergency Stop', '[SF-2] Door Interlock', '[SF-2.1] Position Detection', '[SF-2.2] Safe Torque Off'], 'a tab per function, a function followed by those it decomposes into');
-  const heads = (tables) => tables.filter((table) => table.heading).map((table) => [table.chapter ?? '', table.heading]);
-  deepEqual([heads(view.sections[0].tables), heads(view.sections[1].tables)], [[['', 'SAF-001']], [['', 'SAF-002']]], "a function's tab holds it alone, under its own heading and no chapter number");
-  const outline = (tables) => tables.map((table) => [table.number ?? '', table.caption ?? '', table.subnumber ?? '', table.subcaption ?? '']);
-  const saf2 = view.sections[1].tables;
-  deepEqual(
-    outline(saf2),
-    [
-      ['1', 'Risk assessment', '1.1', 'Single hazards'], ['', '', '1.2', 'Accident scenarios'], ['', '', '1.3', 'Protective measures'],
-      ['2', 'Safety concept', '2.1', 'Description'], ['', '', '2.2', 'Behaviour'], ['', '', '2.3', 'Characteristics'], ['', '', '2.4', 'Fault handling'], ['', '', '2.5', 'Diagram'], ['', '', '2.6', 'Notes'],
-      ['3', 'Architecture', '3.1', 'Part of'], ['', '', '3.2', 'Decomposes into'], ['', '', '3.3', 'Allocated to'],
-      ['4', 'Requirements', '4.1', 'REQ-003 [R-1.2] Guard Interlocking'],
-      ['5', 'Verification', '5.1', 'VER-002 [V-2] Interlock Test'],
-      ['6', 'Results', '6.1', 'VER-002 [V-2] Interlock Test'],
-    ],
-    'six chapters, each table numbered within its chapter, a subsection per requirement, per verification and per set of runs'
-  );
-
-  const columns = (table) => table.columns.map(asColumn).map(columnText);
-  const cells = (table, i = 0) => table.rows[i].cells.map((held) => exportText(held, ratedLabel));
-  deepEqual([columns(saf2[0]), cells(saf2[0])], [['Identifier', 'Designation', 'Title'], ['HAZ-001', 'H-1', 'Moving Parts']], 'a hazard of a scenario the realised measure reduces, as a row of identifier, designation and title');
-  deepEqual([cells(saf2[1]), cells(saf2[2])], [['SCN-001', 'S-1', 'Contact with Moving Parts'], ['PRM-002', 'PM-2', 'Interlocked Guard']], 'the scenario the measure reduces and the measure the function realises, likewise');
-  deepEqual([saf2[3].prose, saf2[4].columns, cells(saf2[4]), saf2[8].prose], [rated.nodes.get('SAF-002').attributes.description, ['Field', 'Value'], ['Priority', 'Second to the emergency stop.'], rated.nodes.get('SAF-002').attributes.notes], 'the concept is the description, the tabs as field and value, and the notes');
-  const characteristics = saf2[5].rows.map((row) => row.cells[0]);
-  equal(characteristics.slice(0, 2).join(', '), 'Functional safety standard, Required integrity level', 'the required integrity level stands right after the standard it follows');
-  equal(characteristics.filter((name) => name === 'Required integrity level').length, 1, 'once, the variant of the standard in force');
+  deepEqual([view.title, view.exports, view.saves], ['Safety function specification', ['excel'], 'whole'], 'titled, saved as Excel alone, every function whichever tab is open');
+  deepEqual(view.sections.map((section) => [section.name, section.tables.length, section.tables[0].rows.length]), [['Risk assessment', 1, 4], ['Safety concept', 1, 4], ['Architecture', 1, 4], ['Requirements', 1, 2], ['Verification', 1, 2], ['Results', 1, 2]], 'six tabs of one table each, a row per function on the first three, a row per requirement, verification and run on the rest');
+  const columns = (i) => view.sections[i].tables[0].columns.map(asColumn);
+  const cells = (i, r = 0) => view.sections[i].tables[0].rows[r].cells.map((held) => exportText(held, ratedLabel));
+  for (const [i, section] of view.sections.entries()) {
+    equal(new Set(columns(i).map((column) => column.text)).size, columns(i).length, `${section.name}: no two columns share a name`);
+    deepEqual(columns(i).slice(0, 3).map((column) => [column.text, column.group]), [['Function identifier', 'Safety function'], ['Function designation', 'Safety function'], ['Function title', 'Safety function']], `${section.name}: every row opens on the function`);
+    ok(section.tables[0].sortable === false, `${section.name}: in tree order, never sorted`);
+  }
+  deepEqual(view.sections[0].tables[0].rows.map((row) => row.id), ['SAF-001', 'SAF-002', 'SAF-003', 'SAF-004'], 'a function followed by the functions it decomposes into, depth first');
+  deepEqual(columns(0).map((column) => column.group).filter((group, i, all) => all.indexOf(group) === i), ['Safety function', 'Single hazards', 'Accident scenarios', 'Protective measures'], 'the risk assessment names the hazards, scenarios and measures the function reduces');
+  deepEqual(cells(0, 1), ['SAF-002', 'SF-2', 'Door Interlock', 'HAZ-001', 'H-1', 'Moving Parts', 'SCN-001', 'S-1', 'Contact with Moving Parts', 'PRM-002', 'PM-2', 'Interlocked Guard'], 'the measure the function realises, the scenario it reduces and its hazard, as identifier, designation and title each');
+  deepEqual(cells(0, 0).slice(3, 6), ['HAZ-001\nHAZ-003', 'H-1\nH-3', 'Moving Parts\nUnexpected Start-up'], 'several entities a line each, in step across the three columns');
+  const concept = columns(1);
+  deepEqual([concept[3], concept.filter((column) => column.group === 'Behaviour').length, concept.filter((column) => column.group === 'Characteristics').length, concept.filter((column) => column.group === 'Fault handling').length, concept.at(-1)], [{ text: 'Description', group: 'Function' }, 8, 10, 8, { text: 'Notes', group: 'Notes' }], "the safety concept holds every attribute of the function under its tab's name, the designation and title in the opening columns, the drawing left out");
+  const level = concept.findIndex((column) => column.text === 'Required integrity level');
+  deepEqual([concept[level - 1].text, cells(1, 1)[level]], ['Environmental conditions', 'PL d'], 'the required integrity level stands once, as the variant of the standard in force reads it');
   const group = ATTRIBUTES.SAF.groups.find((held) => held.name === 'Characteristics');
   deepEqual([specifiedFields(group, { standard: 'EN IEC 62061:2021' })[1].key, specifiedFields(group, {})[1].key], ['sil', 'ownLevel'], 'under the other standard the level in SIL, under none the level typed');
-  deepEqual(saf2[7].figure, { id: 'SAF-002', drawing: rated.nodes.get('SAF-002').attributes.drawing.trim() }, 'the diagram is the drawing the function holds, once it passes the check');
+  deepEqual(columns(2).slice(3).map((column) => [column.text, column.group]).filter((held, i) => i % 3 === 0), [['Whole identifier', 'Part of'], ['Part identifier', 'Decomposes into'], ['Element identifier', 'Allocated to']], 'the architecture names the whole the function is part of, its parts and its elements');
+  deepEqual([cells(2, 1).slice(6, 9), cells(2, 2).slice(3, 6), cells(2, 1).slice(9)], [['SAF-003\nSAF-004', 'SF-2.1\nSF-2.2', 'Position Detection\nSafe Torque Off'], ['SAF-002', 'SF-2', 'Door Interlock'], ['ELM-003', 'M-1.1.1', 'Safety Controller']], 'a function lists its parts, a part its whole, and each its elements');
+  deepEqual(columns(3).slice(3).map((column) => column.text), ['Requirement identifier', 'Requirement designation', 'Requirement title', 'Type', 'Verification method', 'Requirement', 'Rationale', 'Notes'], "a requirement's row carries the requirement and every attribute of its type");
+  deepEqual(cells(3, 1).slice(0, 6), ['SAF-002', 'SF-2', 'Door Interlock', 'REQ-003', 'R-1.2', 'Guard Interlocking'], 'one row per function and requirement expressing it');
+  deepEqual(columns(4).slice(6).map((column) => column.text), ['Verification identifier', 'Verification designation', 'Verification title', 'Verification method', 'Responsible party', 'Verification setup', 'Verification procedure', 'Acceptance criteria', 'Notes'], "a verification's row carries the requirement it verifies, the verification and every attribute of its type but its runs");
+  deepEqual(cells(4, 1).slice(3, 9), ['REQ-003', 'R-1.2', 'Guard Interlocking', 'VER-002', 'V-2', 'Interlock Test'], 'one row per function, requirement and verification');
+  deepEqual([columns(5).slice(6).map((column) => [column.text, column.group]), cells(5, 1).slice(3)], [[['Date', 'Run'], ['By', 'Run'], ['Result', 'Run'], ['Remarks', 'Run']], ['VER-002', 'V-2', 'Interlock Test', '2026-09-20', 'Commissioning engineer', 'Passed', 'Lock released after standstill on every attempt.']], 'the results are one row per run of a verification of the function');
   const bare = unrated();
-  delete bare.nodes.get('SAF-001').attributes.drawing;
-  equal(buildSafetyView(bare).sections[0].tables[7].figure, null, 'and nothing where it holds none');
-  deepEqual([columns(saf2[9]), cells(saf2[9]), cells(saf2[10]), cells(saf2[10], 1)], [['Identifier', 'Designation', 'Title'], ['', '', ''], ['SAF-003', 'SF-2.1', 'Position Detection'], ['SAF-004', 'SF-2.2', 'Safe Torque Off']], 'a function in the architecture is a row of identifier, designation and title, one empty row where there is none');
-  deepEqual(cells(view.sections[2].tables[9]).slice(0, 2), ['SAF-002', 'SF-2'], 'and a part names the function it is part of');
-  deepEqual([columns(saf2[11]), cells(saf2[11])], [['Identifier', 'Designation', 'Title'], ['ELM-003', 'M-1.1.1', 'Safety Controller']], "an element's row likewise, the element's own place holding the rest");
-  const fields = (table) => table.rows.map((row) => row.cells[0]);
-  deepEqual([columns(saf2[12]), fields(saf2[12])], [['Field', 'Value'], ['Type', 'Verification method', 'Requirement', 'Rationale', 'Notes']], "a requirement is a subsection of field and value over every attribute of its type but the designation and the title its heading carries");
-  deepEqual(fields(saf2[13]), ['Verifies', 'Verification method', 'Responsible party', 'Verification setup', 'Verification procedure', 'Acceptance criteria', 'Notes'], "a verification likewise, naming the requirement it verifies first, its runs left to the results");
-  deepEqual([cells(saf2[12], 2), cells(saf2[13], 0)], [['Requirement', 'While the drives can move, the machine shall keep the guard door locked closed.'], ['Verifies', 'REQ-003 [R-1.2] Guard Interlocking']], 'the requirement expressing the function and the verification verifying it');
-  deepEqual([columns(saf2[14]), cells(saf2[14])], [['Date', 'By', 'Result', 'Remarks'], ['2026-09-20', 'Commissioning engineer', 'Passed', 'Lock released after standstill on every attempt.']], "the results are the verification's runs, one row each");
-  const saf21 = view.sections[2].tables;
-  deepEqual([cells(saf21[0]), outline(saf21).slice(-3), saf21.slice(-3).every((table) => 'prose' in table)], [['', '', ''], [['4', 'Requirements', '', ''], ['5', 'Verification', '', ''], ['6', 'Results', '', '']], true], 'a part realising nothing shows empty rows, and no requirement gives the last three chapters a dash each');
-  ok(saf2.every((table) => 'figure' in table || 'prose' in table || table.sortable === false) && saf2.filter((table) => table.spec).length === 5, 'no table sorts, and the field and value tables alone read as forms');
-
-  const saved = sectionMarkdown(view, view.sections[1], ratedLabel, 'Example project, saved 27 September 2026');
-  ok(saved.text.startsWith('# Safety function specification\n\nExample project, saved 27 September 2026\n\n## Contents\n\n1. [1 Risk assessment](#1-risk-assessment)\n   1. [1.1 Single hazards](#11-single-hazards)\n   2. [1.2 Accident scenarios](#12-accident-scenarios)\n   3. [1.3 Protective measures](#13-protective-measures)\n2. [2 Safety concept](#2-safety-concept)\n'), 'the Markdown opens on the view, the line under it, and a contents list of the six chapters with their tables');
-  ok(saved.text.includes('6. [6 Results](#6-results)\n   1. [6.1 VER-002 V-2 Interlock Test](#61-ver-002-v-2-interlock-test)\n\n## SAF-002 \\[SF-2\\] Door Interlock\n\n### 1 Risk assessment\n\n#### 1.1 Single hazards\n\n| Identifier | Designation | Title |'), 'then the function as the one chapter, its chapters and tables numbered beneath it');
-  ok(saved.text.includes('#### 2.5 Diagram\n\n![Diagram of SAF-002 SF-2 Door Interlock](diagrams/SAF-002.svg)'), 'the diagram as an image linked to its file');
-  deepEqual(saved.diagrams.map((file) => file.name), ['diagrams/SAF-002.svg'], "which comes with the text, the function's alone");
-  deepEqual([savedPart(view, 0, 'md').filename, savedPart(view, 2, 'md').filename], ['Safety function specification.md', 'Safety function specification - [SF-2.1] Position Detection.md'], 'saved under the view\'s name from the first tab, and the function\'s from another');
+  for (const [key, relationship] of [...bare.relationships.entries()]) if (relationship.type === 'req-expresses-saf') bare.relationships.delete(key);
+  deepEqual(buildSafetyView(bare).sections.slice(3).map((section) => section.tables[0].rows), [[{ id: null, cells: columns(3).map(() => '') }], [{ id: null, cells: columns(4).map(() => '') }], [{ id: null, cells: columns(5).map(() => '') }]], 'a tab with nothing to list shows one empty row');
+  deepEqual([savedPart(view, 0).filename, savedPart(view, 2).filename, savedPart(view, 2).built.sections.length], ['Safety function specification.xlsx', 'Safety function specification.xlsx', 6], 'a save takes every tab whichever is open, under the view\'s name');
+  deepEqual(viewSheets(view, ratedLabel).map((sheet) => [sheet.name, sheet.rows.length, new Set(sheet.headers).size === sheet.headers.length]), [['Risk assessment', 4, true], ['Safety concept', 4, true], ['Architecture', 4, true], ['Requirements', 2, true], ['Verification', 2, true], ['Results', 2, true]], 'the workbook is the six tabs as sheets, every column name unique on its sheet');
 }
 
 // --- V-TST-174 A section name is trimmed without backtracking (N-SEC-011) ---

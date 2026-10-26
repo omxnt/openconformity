@@ -111,7 +111,7 @@ function unzip(bytes) {
   ok(part('[Content_Types].xml').includes('PartName="/docProps/app.xml"') && part('_rels/.rels').includes('Target="docProps/app.xml"'), 'declared and related from the package root');
   ok(!unzip(workbook([{ name: 'A', groups: [''], headers: ['H'], rows: [] }])).entries.some((entry) => entry.name === 'docProps/app.xml'), 'a workbook without an application carries no properties part');
   const styles = part('xl/styles.xml');
-  ok(styles.includes('<cellXfs count="4">') && !styles.includes('patternType="solid"') && !styles.includes('<b/>') && !styles.includes('style="thin"'), 'the formatting is wrapping and alignment only, with no fill, no bold and no borders');
+  ok(styles.includes('<cellXfs count="4">') && !styles.includes('patternType="solid"') && styles.includes('<font><b/>') && !styles.includes('style="thin"'), 'the formatting is wrapping and alignment, the head styles bold, with no fill and no borders');
 }
 
 // --- V-TST-183 A cell is cut at Excel's limit (F-VIE-001) ---------------------
