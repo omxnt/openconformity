@@ -899,7 +899,7 @@ select.field-input[size] {
 .cell-table .data td.field select.field-input { width: auto; min-width: 9em; }
 .cell-table .data td.field textarea.field-input { resize: none; overflow: hidden; min-height: 32px; line-height: 1.42857; }
 .cell-table .data th.fit, .cell-table .data td.fit { width: 1%; white-space: nowrap; }
-.cell-table .data th.brief, .cell-table .data td.brief { width: 10em; }
+.cell-table .data th.brief, .cell-table .data td.brief { white-space: nowrap; }
 .cell-table .data td.prose { white-space: pre-wrap; }
 .cell-table .data td.remove { width: 1%; padding: 4px 8px; vertical-align: middle; }
 .cell-table .ghost-button .icon { width: 16px; height: 16px; fill: currentColor; }

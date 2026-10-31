@@ -179,15 +179,15 @@ function isValidOrder(order) {
  * @param {any} data
  * @returns {string[]}
  */
-function keywordProblems(data) {
+function keywordProblems(data, version) {
   const problems = [];
 
   checkKeys(data, V1_FILE_KEYS, 'The file', problems, V1_FILE_OPTIONAL_KEYS);
   if (Object.hasOwn(data, 'format') && data.format !== 'openconformity-project') {
     problems.push('The format does not mark an openconformity project.');
   }
-  if (Object.hasOwn(data, 'schemaVersion') && data.schemaVersion !== 1) {
-    problems.push('The schemaVersion is not 1.');
+  if (Object.hasOwn(data, 'schemaVersion') && data.schemaVersion !== version) {
+    problems.push(`The schemaVersion is not ${version}.`);
   }
   if (Object.hasOwn(data, 'name') && typeof data.name !== 'string') {
     problems.push('The name is not text.');
@@ -427,10 +427,23 @@ function proseProblems(data) {
  */
 function validateVersion1(data) {
   if (!isPlainObject(data)) return ['The file does not hold an object.'];
-  const problems = keywordProblems(data);
+  const problems = keywordProblems(data, 1);
+  if (problems.length > 0) return problems;
+  return proseProblems(data);
+}
+
+/**
+ * Schema version 2 has the structure of version 1 under the constant 2,
+ * the change between them being in the project's attribute keys alone.
+ * @param {any} data
+ * @returns {string[]}
+ */
+function validateVersion2(data) {
+  if (!isPlainObject(data)) return ['The file does not hold an object.'];
+  const problems = keywordProblems(data, 2);
   if (problems.length > 0) return problems;
   return proseProblems(data);
 }
 
 /** The schema versions this validator holds a transcription of. */
-const VERSIONS = { 1: validateVersion1 };
+const VERSIONS = { 1: validateVersion1, 2: validateVersion2 };

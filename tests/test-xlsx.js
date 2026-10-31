@@ -110,6 +110,11 @@ function unzip(bytes) {
   ok(part('docProps/app.xml').includes('<Application>openconformity 1.0.0-test</Application>'), 'the document properties name the software and its version');
   ok(part('[Content_Types].xml').includes('PartName="/docProps/app.xml"') && part('_rels/.rels').includes('Target="docProps/app.xml"'), 'declared and related from the package root');
   ok(!unzip(workbook([{ name: 'A', groups: [''], headers: ['H'], rows: [] }])).entries.some((entry) => entry.name === 'docProps/app.xml'), 'a workbook without an application carries no properties part');
+  ok(!parts.some((entry) => entry.name === 'docProps/core.xml'), 'nor core properties without a title and description');
+  const described = unzip(workbook([{ name: 'A', groups: [''], headers: ['H'], rows: [] }], 'openconformity 1.0.0-test', { title: 'Mixer line, risk assessment report', description: 'Mixer line, revision 2 of 1 May 2026, saved 2 May 2026 by openconformity 1.0.0-test & co' })).entries;
+  const core = text(described.find((entry) => entry.name === 'docProps/core.xml').data);
+  ok(core.includes('<dc:title>Mixer line, risk assessment report</dc:title>') && core.includes('<dc:description>Mixer line, revision 2 of 1 May 2026, saved 2 May 2026 by openconformity 1.0.0-test &amp; co</dc:description>'), 'the core properties carry the title and the description, escaped');
+  ok(text(described.find((entry) => entry.name === '[Content_Types].xml').data).includes('PartName="/docProps/core.xml"') && text(described.find((entry) => entry.name === '_rels/.rels').data).includes('Target="docProps/core.xml"'), 'declared and related from the package root');
   const styles = part('xl/styles.xml');
   ok(styles.includes('<cellXfs count="4">') && !styles.includes('patternType="solid"') && styles.includes('<font><b/>') && !styles.includes('style="thin"'), 'the formatting is wrapping and alignment, the head styles bold, with no fill and no borders');
 }

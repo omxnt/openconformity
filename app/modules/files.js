@@ -20,19 +20,42 @@
 import { ENTITY_TYPES } from './metamodel.js';
 import { createModel, addEntity, addFolder, relate, renameProject, restoreCounters } from './model.js';
 import { validate, isPlainObject } from './validator.js';
+import { joinTable } from './fields.js';
 
 /** The schema version this software writes. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /** The format marker of a project file. */
 const FILE_FORMAT = 'openconformity-project';
 
+/** The project's five revision keys of schema version 1, in the column order of the revisions table that holds them from version 2. */
+export const REVISION_KEYS_V1 = ['version', 'date', 'author', 'role', 'changes'];
+
+/**
+ * Version 1 to 2: the project's five revision values become the first
+ * row of its revisions table, under the key revisions, and the five keys
+ * leave. A file with none of the five filled gets no row. Everything
+ * else is carried as written, so the step says nothing.
+ * @param {any} data
+ * @returns {{ data: any, notices: string[] }}
+ */
+function migrate1to2(data) {
+  const attributes = { ...(data.attributes ?? {}) };
+  const row = REVISION_KEYS_V1.map((key) => attributes[key] ?? '');
+  for (const key of REVISION_KEYS_V1) delete attributes[key];
+  const revisions = joinTable({ columns: REVISION_KEYS_V1.map((key) => ({ key })) }, [row]);
+  if (revisions !== '') attributes.revisions = revisions;
+  const migrated = { ...data, schemaVersion: 2 };
+  if (Object.hasOwn(data, 'attributes') || revisions !== '') migrated.attributes = attributes;
+  return { data: migrated, notices: [] };
+}
+
 /**
  * The migration chain: one step per schema version, from that version to
- * the next. Empty until a schema version 2 exists.
+ * the next.
  * @type {Object<number, (data: any) => { data: any, notices: string[] }>}
  */
-const MIGRATIONS = {};
+const MIGRATIONS = { 1: migrate1to2 };
 
 /**
  * @typedef {Object} LoadResult

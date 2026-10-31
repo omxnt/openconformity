@@ -5,7 +5,7 @@
  * from this directory.
  */
 
-import { SCHEMA_VERSION, toFileObject, serialise, openProject, loadProject, filenameFor } from '../app/modules/files.js';
+import { SCHEMA_VERSION, REVISION_KEYS_V1, toFileObject, serialise, openProject, loadProject, filenameFor } from '../app/modules/files.js';
 import { createModel, addEntity, addFolder, updateEntity, relate, file, nodeOf, childrenOf, setProjectAttribute } from '../app/modules/model.js';
 import { ok, equal, deepEqual, summary } from './harness.js';
 
@@ -194,13 +194,42 @@ deepEqual(opened.notices, [], 'with no migration notices while the chain is empt
 // --- V-TST-190 A full file of each schema version stays as a fixture (F-PER-004, F-PER-007) ---
 
 {
-  const held = JSON.parse(readFile('fixtures/schema-1.json'));
-  equal(held.schemaVersion, 1, 'the fixture is the example as saved at schema version 1, never edited');
-  const opened = openProject(JSON.stringify(held));
-  ok(opened.ok, `and opens through every gate${opened.ok ? '' : `: ${opened.problems.join(' | ')}`}`);
-  deepEqual([held.name, held.folders.length, held.entities.length, held.relationships.length], ['Example project', 16, 91, 166], 'holding the example project, its sixteen folders, ninety-one entities and one hundred and sixty-six relationships');
-  equal(opened.model.nodes.size, 107, 'every folder and entity landing in the model');
-  equal(JSON.stringify(JSON.parse(serialise(opened.model))), JSON.stringify(held), 'and saving it again writes the same file, byte for byte in meaning');
+  for (const version of [1, 2]) {
+    const held = JSON.parse(readFile(`fixtures/schema-${version}.json`));
+    equal(held.schemaVersion, version, `the fixture is the example as saved at schema version ${version}, never edited`);
+    const opened = openProject(JSON.stringify(held));
+    ok(opened.ok, `and opens through every gate${opened.ok ? '' : `: ${opened.problems.join(' | ')}`}`);
+    deepEqual([held.name, held.folders.length, held.entities.length, held.relationships.length], ['Example project', 16, 91, 166], 'holding the example project, its sixteen folders, ninety-one entities and one hundred and sixty-six relationships');
+    equal(opened.model.nodes.size, 107, 'every folder and entity landing in the model');
+  }
+  const current = JSON.parse(readFile(`fixtures/schema-${SCHEMA_VERSION}.json`));
+  equal(JSON.stringify(JSON.parse(serialise(openProject(JSON.stringify(current)).model))), JSON.stringify(current), 'and saving the current version again writes the same file, byte for byte in meaning');
+}
+
+// --- V-TST-213 Version 1 to 2, the revision fields into the revisions table (F-PER-004, F-PER-007, F-PER-009) ---
+
+{
+  const before = JSON.parse(readFile('fixtures/schema-1.json'));
+  const after = JSON.parse(readFile('fixtures/schema-2.json'));
+  const opened = loadProject(before);
+  ok(opened.ok, 'a version 1 file opens');
+  deepEqual(opened.notices, [], 'silently, every value placed and nothing left as legacy');
+  const written = toFileObject(opened.model);
+  equal(written.schemaVersion, 2, 'and is written at version 2');
+  deepEqual(REVISION_KEYS_V1.map((key) => written.attributes[key]), [undefined, undefined, undefined, undefined, undefined], 'the five revision keys gone');
+  equal(written.attributes.revisions, [before.attributes.version, before.attributes.date, before.attributes.author, before.attributes.role, before.attributes.changes].join('\t'), 'their values the first row of the revisions table, in column order');
+  const rest = (data) => ({ ...data, schemaVersion: 0, attributes: Object.fromEntries(Object.entries(data.attributes).filter(([key]) => ![...REVISION_KEYS_V1, 'revisions'].includes(key))) });
+  deepEqual(rest(written), rest(before), 'and everything else carried as written');
+  const example = JSON.parse(readFile('fixtures/schema-2.json'));
+  deepEqual({ ...rest(written), attributes: { ...rest(written).attributes, revisions: written.attributes.revisions.split('\n')[0] } }, { ...rest(after), attributes: { ...rest(after).attributes, revisions: after.attributes.revisions.split('\n')[0] } }, 'the version 2 fixture being the same example, its first revision the one migrated');
+  ok(example.attributes.revisions.split('\n').length === 2, 'the version 2 example carrying two revisions');
+
+  const bare = loadProject({ ...before, attributes: { designation: 'X' } });
+  deepEqual(toFileObject(bare.model).attributes, { designation: 'X' }, 'a version 1 file with none of the five filled gets no row');
+  const partial = loadProject({ ...before, attributes: { author: 'A "quoted"\nname' } });
+  equal(toFileObject(partial.model).attributes.revisions, '\t\t"A ""quoted""\nname"\t\t', 'one with some filled gets a row with the rest empty, a cell quoted where the table stores it so');
+  const none = loadProject({ format: before.format, schemaVersion: 1, name: '', counters: before.counters, folders: [], entities: [], relationships: [] });
+  ok(none.ok, 'a version 1 file without attributes opens');
 }
 
 summary('test-files');

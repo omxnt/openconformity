@@ -21,7 +21,7 @@
  * @property {number} [min]  the least a number may be
  * @property {number} [max]  the greatest a number may be
  * @property {string} [method]  the estimation method a computed value is read by, from `risk.js`
- * @property {Array<{ key: string, name: string, kind: 'text'|'multiline'|'date'|'choice'|'number', values?: string[] }>} [columns]  a table's columns, in order
+ * @property {Array<{ key: string, name: string, kind: 'text'|'multiline'|'date'|'choice'|'number', values?: string[], help?: string }>} [columns]  a table's columns, in order
  * @property {string} [help]  a sentence or two shown on the information glyph beside the name
  * @property {string} [parameter]  the parameter a rationale is given for, by key, within the same rating
  * @property {string} [relationship]  the relationship type a record of entities reads, by id
@@ -652,7 +652,7 @@ export function typeOf(code) {
 
 /**
  * The project's own attributes, as chapter 2 of the document has them: the
- * project and its revision on the first tab, the methods every scenario
+ * project on the first tab, its revisions as a table on the next, the methods every scenario
  * and safety function reads through its project attributes, and the
  * notes. The name is the model's own and stands among the first, as a
  * row of its own after the designation and the organisation.
@@ -663,13 +663,27 @@ export const PROJECT = {
     { key: 'designation', name: 'Designation', kind: 'text', help: 'A short name or number of your own for the project.' },
     { key: 'organisation', name: 'Organisation', kind: 'text', help: 'Who the project is done by, or for.' },
     { key: 'description', name: 'Description', kind: 'multiline', help: 'What the project covers.' },
-    { key: 'version', name: 'Version', kind: 'text', help: 'The revision this file is, as you number it.' },
-    { key: 'date', name: 'Date', kind: 'date', help: 'When this revision was made.' },
-    { key: 'author', name: 'Author', kind: 'text', help: 'Who prepared this revision.' },
-    { key: 'role', name: 'Role', kind: 'text', help: 'The capacity in which the author prepared it.' },
-    { key: 'changes', name: 'Changes', kind: 'multiline', help: 'What changed in this revision since the last.' },
   ],
   groups: [
+    {
+      name: 'Revisions',
+      tab: true,
+      attributes: [
+        {
+          key: 'revisions',
+          name: 'Revisions',
+          kind: 'table',
+          columns: [
+            { key: 'revision', name: 'Revision', kind: 'text', help: 'The revision this row is, as you number it.' },
+            { key: 'date', name: 'Date', kind: 'date', help: 'When the revision was made.' },
+            { key: 'author', name: 'Author', kind: 'text', help: 'Who prepared the revision.' },
+            { key: 'role', name: 'Role', kind: 'text', help: 'The capacity in which the author prepared it.' },
+            { key: 'changes', name: 'Changes', kind: 'multiline', help: 'What changed in the revision since the last.' },
+          ],
+          help: 'Each revision of the project, the latest last, with when, by whom and what changed.',
+        },
+      ],
+    },
     {
       name: 'Settings',
       tab: true,

@@ -10,7 +10,7 @@ import './shim.js';
 import { createActions } from '../app/modules/actions.js';
 import { createStore } from '../app/modules/store.js';
 import { hiddenContent, unknownContent } from '../app/modules/project.js';
-import { loadProject } from '../app/modules/files.js';
+import { loadProject, REVISION_KEYS_V1 } from '../app/modules/files.js';
 import { LIBRARY } from '../app/library/data.js';
 import { EXAMPLE_PROJECT } from '../app/modules/example.js';
 import { ENTITY_TYPES, RELATIONSHIP_TYPES } from '../app/modules/metamodel.js';
@@ -142,7 +142,7 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
 
 {
   ok(sources.every(([, source]) => !/window\.print\(/.test(source)) && !sheet.includes('@media print') && !sheet.includes('@page'), 'no module prints and the stylesheet holds no print layout');
-  ok(readFile('../app/modules/views.js').includes("download(part.filename, workbook(viewSheets(part.built, labelOf), WRITER)"), 'the view saves as an Excel workbook');
+  ok(readFile('../app/modules/views.js').includes("download(part.filename, workbook(viewSheets(part.built, labelOf), WRITER, about)"), 'the view saves as an Excel workbook');
 }
 
 // --- V-INS-010 The way to report a vulnerability is published where tools look (C-PRJ-006) ---
@@ -389,10 +389,12 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
   ok(!readFile('../app/modules/columns.js').includes('Storage'), 'the column widths dragged in a table die with the visit, never stored');
 }
 
-// --- V-INS-025 Every name a version 1 file can contain still exists (F-PER-004, F-PER-007) ---
+// --- V-INS-025 Every name a file of each version can contain still exists, or is placed by a migration (F-PER-004, F-PER-007) ---
 
-{
-  const published = JSON.parse(readFile('fixtures/schema-1-names.json'));
+for (const version of [1, 2]) {
+  const published = JSON.parse(readFile(`fixtures/schema-${version}-names.json`));
+  /** The keys a migration from this version places, so a file holding them keeps its meaning without the definition. */
+  const placed = version === 1 ? { PROJECT: REVISION_KEYS_V1 } : {};
   const missing = [];
   for (const code of published.entityTypes) if (!Object.hasOwn(ENTITY_TYPES, code)) missing.push(`entity type ${code}`);
   for (const [id, ends] of Object.entries(published.relationshipTypes)) {
@@ -405,14 +407,14 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
     for (const [key, values] of Object.entries(keys)) {
       const definition = definitions.get(key);
       if (!definition) {
-        missing.push(`${code} attribute ${key}`);
+        if (!(placed[code] ?? []).includes(key)) missing.push(`${code} attribute ${key}`);
         continue;
       }
       for (const value of values) if (!(definition.values ?? []).includes(value)) missing.push(`${code} attribute ${key} value ${value}`);
     }
   }
-  ok(published.schemaVersion === 1 && published.entityTypes.length === 18 && Object.keys(published.relationshipTypes).length === 44, 'the frozen list is the one version 1 published, eighteen entity types and forty-four relationship types');
-  ok(missing.length === 0, `every type code, relationship type with its ends, attribute key and choice value version 1 published still exists, so a version 1 file keeps its meaning${missing.length > 0 ? ` (missing: ${missing.join(', ')})` : ''}`);
+  ok(published.schemaVersion === version && published.entityTypes.length === 18 && Object.keys(published.relationshipTypes).length === 44, `the frozen list is the one version ${version} published, eighteen entity types and forty-four relationship types`);
+  ok(missing.length === 0, `every type code, relationship type with its ends, attribute key and choice value version ${version} published still exists or is placed by a migration, so a version ${version} file keeps its meaning${missing.length > 0 ? ` (missing: ${missing.join(', ')})` : ''}`);
 }
 
 summary('test-pins');

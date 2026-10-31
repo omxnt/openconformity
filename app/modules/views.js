@@ -23,20 +23,46 @@ import { markdown } from './markdown.js';
 import { zip } from './zip.js';
 import { dataUrl } from './drawing.js';
 import { VERSION } from './version.js';
+import { attributesFor } from './attributes.js';
+import { tableRows } from './fields.js';
 
 /** The software and its version, as a saved view names what wrote it. */
 const WRITER = `openconformity ${VERSION}`;
 
+/** A date as the saved line writes it. */
+const longDate = (date) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+
 /**
- * The line under a saved Markdown's title: the project, when it was
- * saved, and what wrote it, so a reader can fetch the version behind it.
- * @param {string} name  the project's name, or '' for none
- * @param {Date} date
+ * The project's latest revision as the saved line names it: its mark
+ * and its date, whichever are filled, or '' where the project has no
+ * revision.
+ * @param {import('./model.js').Model} model
  * @returns {string}
  */
-export function savedLine(name, date) {
-  const saved = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
-  return `${name.trim() || 'Untitled'}, saved ${saved} by ${WRITER}`;
+export function latestRevision(model) {
+  const definition = attributesFor('PROJECT').find((held) => held.key === 'revisions');
+  if (!definition) return '';
+  const rows = tableRows(definition, model.attributes[definition.key]);
+  if (rows.length === 0) return '';
+  const [version, date] = rows[rows.length - 1];
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(date) ? longDate(new Date(`${date}T00:00:00`)) : date;
+  if (version === '' && parsed === '') return '';
+  if (version === '') return `revision of ${parsed}`;
+  return parsed === '' ? `revision ${version}` : `revision ${version} of ${parsed}`;
+}
+
+/**
+ * The line under a saved view's title: the project, its latest revision
+ * where it has one, when it was saved, and what wrote it, so a reader
+ * can match the document to the project it came from and fetch the
+ * version behind it.
+ * @param {string} name  the project's name, or '' for none
+ * @param {Date} date
+ * @param {string} [revision]  the latest revision as latestRevision names it
+ * @returns {string}
+ */
+export function savedLine(name, date, revision = '') {
+  return `${name.trim() || 'Untitled'}, ${revision === '' ? '' : `${revision}, `}saved ${longDate(date)} by ${WRITER}`;
 }
 
 /** A column as an object, a bare name being its text. */
@@ -397,7 +423,9 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
     const view = VIEWS.find((held) => held.id === open.id) ?? VIEWS[0];
     const built = view.build(store.model());
     const part = savedPart(built, Math.min(open.section, built.sections.length - 1));
-    download(part.filename, workbook(viewSheets(part.built, labelOf), WRITER), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    const model = store.model();
+    const about = { title: `${model.name.trim() || 'Untitled'}, ${part.built.title.toLowerCase()}`, description: savedLine(model.name, new Date(), latestRevision(model)) };
+    download(part.filename, workbook(viewSheets(part.built, labelOf), WRITER, about), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   }
 
   /** The open section saved as Markdown, the first section holding every block, and as a zip with its diagrams beside it where it has any. */
@@ -408,7 +436,7 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
     const built = view.build(store.model());
     const index = Math.min(open.section, built.sections.length - 1);
     const part = savedPart(built, index, 'md');
-    const { text, diagrams } = sectionMarkdown(built, built.sections[index], labelOf, savedLine(store.model().name, new Date()));
+    const { text, diagrams } = sectionMarkdown(built, built.sections[index], labelOf, savedLine(store.model().name, new Date(), latestRevision(store.model())));
     if (diagrams.length === 0) {
       download(part.filename, text, 'text/markdown;charset=utf-8');
       return;

@@ -27,6 +27,8 @@ const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const RELATIONSHIPS = 'http://schemas.openxmlformats.org/package/2006/relationships';
 const DOCUMENT = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const EXTENDED = 'http://schemas.openxmlformats.org/officeDocument/2006/extended-properties';
+const CORE = 'http://schemas.openxmlformats.org/package/2006/metadata/core-properties';
+const DUBLIN = 'http://purl.org/dc/elements/1.1/';
 const PROLOGUE = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 
 /**
@@ -214,9 +216,10 @@ export function sheetXml(sheet) {
  * The workbook's bytes: one sheet per table, in order.
  * @param {Sheet[]} sheets
  * @param {string} [application]  the software that wrote the workbook, with its version, kept in the document properties
+ * @param {{ title: string, description: string }|null} [about]  the workbook's title and description, kept in the core properties
  * @returns {Uint8Array}
  */
-export function workbook(sheets, application = '') {
+export function workbook(sheets, application = '', about = null) {
   const taken = new Set();
   const names = sheets.map((sheet) => sheetName(sheet.name, taken));
   const parts = sheets.map((sheet, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, text: sheetXml(sheet) }));
@@ -232,6 +235,7 @@ export function workbook(sheets, application = '') {
         '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
         '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
         (application ? '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>' : '') +
+        (about ? '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' : '') +
         overrides +
         '</Types>',
     },
@@ -240,10 +244,14 @@ export function workbook(sheets, application = '') {
       text:
         `${PROLOGUE}<Relationships xmlns="${RELATIONSHIPS}"><Relationship Id="rId1" Type="${DOCUMENT}/officeDocument" Target="xl/workbook.xml"/>` +
         (application ? `<Relationship Id="rId2" Type="${DOCUMENT}/extended-properties" Target="docProps/app.xml"/>` : '') +
+        (about ? `<Relationship Id="rId3" Type="${RELATIONSHIPS}/metadata/core-properties" Target="docProps/core.xml"/>` : '') +
         '</Relationships>',
     },
     ...(application
       ? [{ name: 'docProps/app.xml', text: `${PROLOGUE}<Properties xmlns="${EXTENDED}"><Application>${xmlText(application)}</Application></Properties>` }]
+      : []),
+    ...(about
+      ? [{ name: 'docProps/core.xml', text: `${PROLOGUE}<cp:coreProperties xmlns:cp="${CORE}" xmlns:dc="${DUBLIN}"><dc:title>${xmlText(about.title)}</dc:title><dc:description>${xmlText(about.description)}</dc:description></cp:coreProperties>` }]
       : []),
     {
       name: 'xl/workbook.xml',

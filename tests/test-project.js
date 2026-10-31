@@ -8,6 +8,8 @@
 import './shim.js';
 import { projectSweep, hiddenContent, unknownContent } from '../app/modules/project.js';
 import { createModel, addEntity } from '../app/modules/model.js';
+import { attributesFor } from '../app/modules/attributes.js';
+import { numbered } from '../app/modules/table-control.js';
 import { ok, equal, deepEqual, summary } from './harness.js';
 
 const MATRIX = 'Risk matrix (ISO/TR 14121-2:2012, 6.2.2)';
@@ -82,6 +84,15 @@ ok(projectSweep(model, { ...same, estimationMethod: '' }).entities.every((held) 
   addEntity(strange, 'ESR', { attributes: { title: 'Noise', applicable: 'Maybe' } });
   addEntity(strange, 'ESR', { attributes: { title: 'Guards', applicable: 'No' } });
   deepEqual(unknownContent(strange).slice(2), [{ id: 'ESR-001', keys: ['applicable'] }], 'and a choice whose stored value is not among its options, by its key, while a stored option is known');
+}
+
+// --- V-TST-214 The revisions table names its rows, the runs count theirs (F-MOD-003) ---
+
+{
+  const revisions = attributesFor('PROJECT').find((definition) => definition.key === 'revisions');
+  const runs = attributesFor('VER').find((definition) => definition.kind === 'table');
+  equal(numbered(revisions), false, 'a table opening with a text, the revisions with their mark, is not numbered');
+  equal(numbered(runs), true, 'one opening with a date, the runs, is');
 }
 
 summary('test-project');

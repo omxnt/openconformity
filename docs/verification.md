@@ -104,6 +104,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-TST-038 | Headless | [test-files.js](../tests/test-files.js) | The blob path |
 | V-TST-039 | Headless | [test-files.js](../tests/test-files.js) | The project's attribute bag rides the file |
 | V-TST-190 | Headless | [test-files.js](../tests/test-files.js) | A full file of each schema version stays as a fixture |
+| V-TST-213 | Headless | [test-files.js](../tests/test-files.js) | Version 1 to 2, the revision fields into the revisions table |
 | V-TST-040 | Headless | [test-flows.js](../tests/test-flows.js) | The landing, one action to a project |
 | V-TST-041 | Headless | [test-flows.js](../tests/test-flows.js) | A pristine creation collapses on cancel |
 | V-TST-042 | Headless | [test-flows.js](../tests/test-flows.js) | A saved-once entity survives cancel |
@@ -184,6 +185,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-TST-098 | Headless | [test-project.js](../tests/test-project.js) | What saving the project sweeps |
 | V-TST-099 | Headless | [test-project.js](../tests/test-project.js) | What a file holds under choices not in force |
 | V-TST-100 | Headless | [test-project.js](../tests/test-project.js) | What no definition presents |
+| V-TST-214 | Headless | [test-project.js](../tests/test-project.js) | The revisions table names its rows, the runs count theirs |
 | V-TST-101 | Headless | [test-queries.js](../tests/test-queries.js) | The offer follows the metamodel and the model |
 | V-TST-102 | Headless | [test-queries.js](../tests/test-queries.js) | Composition narrows the offer |
 | V-TST-103 | Headless | [test-queries.js](../tests/test-queries.js) | The full surface |
@@ -293,7 +295,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-INS-022 | Pin | [test-pins.js](../tests/test-pins.js) | Pointer targets |
 | V-INS-023 | Pin | [test-pins.js](../tests/test-pins.js) | Text carries AA contrast in both themes |
 | V-INS-024 | Pin | [test-pins.js](../tests/test-pins.js) | The typefaces, vendored and applied |
-| V-INS-025 | Pin | [test-pins.js](../tests/test-pins.js) | Every name a version 1 file can contain still exists |
+| V-INS-025 | Pin | [test-pins.js](../tests/test-pins.js) | Every name a file of each version can contain still exists, or is placed by a migration |
 
 ### 2.3 Demonstrations
 
@@ -430,7 +432,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | F-WSP-012 | Selecting many | V-TST-198, V-TST-199, V-TST-195, V-TST-197, V-TST-194, V-TST-193, V-DEM-021 | Partly |
 | F-MOD-001 | Entity creation | V-TST-002, V-TST-031, V-TST-041, V-TST-044, V-TST-077, V-TST-079, V-TST-177, V-TST-104, V-TST-156 | Tested |
 | F-MOD-002 | Relationship creation | V-TST-199, V-TST-201, V-TST-010, V-TST-011, V-TST-031, V-TST-044, V-TST-200, V-TST-202, V-TST-078, V-TST-088, V-INS-004, V-TST-101, V-TST-102, V-TST-103, V-TST-104, V-TST-113, V-TST-114, V-TST-116, V-TST-156, V-DEM-022, V-DEM-023, V-DEM-025 | Partly |
-| F-MOD-003 | Attribute definition | V-TST-005, V-TST-006, V-TST-007, V-TST-008, V-TST-009, V-TST-026, V-TST-191, V-TST-031, V-TST-123, V-TST-124, V-TST-125, V-TST-126, V-TST-172 | Tested |
+| F-MOD-003 | Attribute definition | V-TST-005, V-TST-006, V-TST-007, V-TST-008, V-TST-009, V-TST-026, V-TST-191, V-TST-031, V-TST-214, V-TST-123, V-TST-124, V-TST-125, V-TST-126, V-TST-172 | Tested |
 | F-MOD-004 | Edit confirmation | V-TST-201, V-TST-024, V-TST-041, V-TST-042, V-TST-046, V-TST-047, V-TST-195, V-TST-196, V-TST-202, V-TST-203, V-TST-206, V-TST-210, V-TST-181, V-TST-053, V-TST-082, V-TST-209, V-DEM-017, V-DEM-023 | Partly |
 | F-MOD-005 | Entity deletion | V-TST-002, V-TST-013, V-TST-197, V-TST-211, V-TST-052, V-TST-088, V-DEM-026 | Partly |
 | F-MOD-006 | Composition deletion | V-TST-013, V-TST-014 | Tested |
@@ -448,12 +450,12 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | F-PER-001 | Project persistence | V-TST-029, V-TST-030, V-TST-032, V-TST-033, V-TST-034, V-TST-037, V-TST-039, V-TST-050, V-TST-181, V-TST-076, V-INS-013, V-TST-157, V-DEM-017, V-DEM-018 | Partly |
 | F-PER-002 | Library persistence | V-TST-069 | Tested |
 | F-PER-003 | Schema version | V-TST-033 | Tested |
-| F-PER-004 | Version migration | V-TST-035, V-TST-190, V-INS-025 | Tested |
+| F-PER-004 | Version migration | V-TST-035, V-TST-190, V-TST-213, V-INS-025 | Tested |
 | F-PER-005 | Unsupported version | V-TST-035 | Tested |
 | F-PER-006 | Invalid file | V-TST-029, V-TST-035, V-TST-036, V-TST-058, V-TST-085, V-TST-175, V-TST-138, V-TST-152, V-TST-153, V-TST-154, V-TST-155, V-TST-176, V-TST-170 | Tested |
-| F-PER-007 | Migration preservation | V-TST-190, V-INS-025 | Tested |
+| F-PER-007 | Migration preservation | V-TST-190, V-TST-213, V-INS-025 | Tested |
 | F-PER-008 | Version increment | V-ANA-022 | Manual |
-| F-PER-009 | Migration notice | None | None |
+| F-PER-009 | Migration notice | V-TST-213 | Tested |
 | F-PER-010 | Attribute preservation | V-TST-191, V-TST-032, V-TST-048, V-TST-080, V-TST-100 | Tested |
 | F-PER-011 | Project templates | None | None |
 | F-PER-012 | Shipped library | V-TST-069, V-TST-180, V-TST-205, V-TST-178, V-DEM-024 | Partly |
@@ -501,9 +503,9 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 |---|---|---|---|---|---|
 | Constraints | 24 | 6 | 4 | 14 | 0 |
 | Graphical | 7 | 3 | 1 | 3 | 0 |
-| Functional | 53 | 31 | 18 | 2 | 2 |
+| Functional | 53 | 32 | 18 | 2 | 1 |
 | Non-functional | 27 | 12 | 11 | 4 | 0 |
-| All | 111 | 52 | 34 | 23 | 2 |
+| All | 111 | 53 | 34 | 23 | 1 |
 
 Every other test block says in its header that it names no requirement, and pins a choice made within one.
 
@@ -511,7 +513,6 @@ Every other test block says in its header that it names no requirement, and pins
 
 | Requirement | Why |
 |---|---|
-| F-PER-009 | Waits on the first migration |
 | F-PER-011 | Waits on the function |
 
 ## 5. References

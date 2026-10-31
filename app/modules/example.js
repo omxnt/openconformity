@@ -22,17 +22,13 @@
 
 export const EXAMPLE_PROJECT = {
   "format": "openconformity-project",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "name": "Example project",
   "attributes": {
     "designation": "EX-1",
     "organisation": "openconformity",
     "description": "The example machine that ships with the software: a small production machine with a drive unit behind guarding, an interlocked access door and an emergency stop, assessed under the Machinery Regulation. Every entity type and relationship the metamodel offers is used, and every field holds something, so the example shows what goes where and serves as a fixture for testing. The content is illustrative and carries no engineering judgement about any real machine.",
-    "version": "1.0",
-    "date": "2026-09-26",
-    "author": "Claude Code",
-    "role": "Coding assistant",
-    "changes": "Every attribute filled and every relationship type used. The Regulation's clauses taken from the catalogue with their headings. Elimination reserved for the one inherently safe design measure, the extra-low voltage controls. The scenarios rated by the risk matrix.",
+    "revisions": "1.0\t2026-09-26\tClaude Code\tCoding assistant\tEvery attribute filled and every relationship type used. The Regulation's clauses taken from the catalogue with their headings. Elimination reserved for the one inherently safe design measure, the extra-low voltage controls. The scenarios rated by the risk matrix.\n1.1\t2026-10-31\tClaude Code\tCoding assistant\tThe revisions kept as a table.",
     "estimationMethod": "Risk matrix (ISO/TR 14121-2:2012, 6.2.2)",
     "notes": "Reload the example from the File menu at any time to see it as shipped."
   },

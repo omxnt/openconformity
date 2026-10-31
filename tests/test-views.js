@@ -13,7 +13,7 @@ import { buildModelView, listed } from '../app/modules/view-model.js';
 import { typeColumns } from '../app/modules/type-columns.js';
 import { ENTITY_TYPES, RELATIONSHIP_TYPES } from '../app/modules/metamodel.js';
 import { ATTRIBUTES } from '../app/modules/attributes.js';
-import { asColumn, columnText, cellText, exportText, viewSheets, savedPart, sectionMarkdown, sortRows, groupEdges, savedLine } from '../app/modules/views.js';
+import { asColumn, columnText, cellText, exportText, viewSheets, savedPart, sectionMarkdown, sortRows, groupEdges, savedLine, latestRevision } from '../app/modules/views.js';
 import { VERSION } from '../app/modules/version.js';
 import { VIEWS } from '../app/modules/view-registry.js';
 import { EXAMPLE_PROJECT } from '../app/modules/example.js';
@@ -239,7 +239,8 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
   deepEqual(view.sections.map((section) => section.name), ['Project', ...Object.keys(ENTITY_TYPES).map(listed), 'Relationships'], 'the project, a tab per entity type in metamodel order, and the relationships');
   deepEqual([listed('LEG'), listed('NTB'), listed('HAZ'), listed('CAS')], ['European legislation', 'Notified bodies', 'Single hazards', 'Conformity assessments'], 'a tab is named by its type in the plural, legislation being its own');
   const project = view.sections[0].tables[0];
-  deepEqual([project.columns, project.rows[0].cells, project.rows[1].cells, project.rows.length], [['Field', 'Value'], ['Name', 'Example project'], ['Designation', { lines: ['EX-1'] }], 11], "the project as field and value, its name first, then every attribute of the project's tabs");
+  deepEqual([project.columns, project.rows[0].cells, project.rows[1].cells, project.rows.length], [['Field', 'Value'], ['Name', 'Example project'], ['Designation', { lines: ['EX-1'] }], 7], "the project as field and value, its name first, then every attribute of the project's tabs");
+  deepEqual(project.rows[4].cells, ['Revisions', { lines: ['1.0, 2026-09-26, Claude Code, Coding assistant, Every attribute filled and every relationship type used. The Regulation\'s clauses taken from the catalogue with their headings. Elimination reserved for the one inherently safe design measure, the extra-low voltage controls. The scenarios rated by the risk matrix.', '1.1, 2026-10-31, Claude Code, Coding assistant, The revisions kept as a table.'] }], 'the revisions a line per row, the cells parted by commas');
   const tab = (code) => view.sections.find((section) => section.name === listed(code)).tables[0];
   const columns = (code) => tab(code).columns.map(asColumn);
   const hazards = tab('HAZ');
@@ -284,5 +285,17 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
 
 equal(savedLine('Mixer line', new Date(2026, 9, 14)), `Mixer line, saved 14 October 2026 by openconformity ${VERSION}`, 'the line under the title names the project, the date and the software with its version');
 equal(savedLine('   ', new Date(2026, 0, 1)), `Untitled, saved 1 January 2026 by openconformity ${VERSION}`, 'an unnamed project is Untitled');
+equal(savedLine('Mixer line', new Date(2026, 9, 14), latestRevision(model)), `Mixer line, revision 1.1 of 31 October 2026, saved 14 October 2026 by openconformity ${VERSION}`, "and the project's latest revision, its mark and date, stands between the name and the saving");
+{
+  const held = { ...model, attributes: { ...model.attributes } };
+  held.attributes.revisions = 'B\t\tA\t\t';
+  equal(latestRevision(held), 'revision B', 'a revision without a date is its mark alone');
+  held.attributes.revisions = '\t2026-02-03\t\t\t';
+  equal(latestRevision(held), 'revision of 3 February 2026', 'one without a mark its date alone');
+  held.attributes.revisions = 'A\tspring\t\t\t';
+  equal(latestRevision(held), 'revision A of spring', 'a date not written as a date stands as written');
+  delete held.attributes.revisions;
+  equal(latestRevision(held), '', 'and a project without a revision adds nothing to the line');
+}
 
 summary('test-views');

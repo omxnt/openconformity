@@ -61,8 +61,8 @@ Most of the first layer is data. The library and the example are about 6,000 lin
 | `library/data.js` | 1 | The shipped library, a copy of `sources/library.json` |
 | `example.js` | 1 | The example project, a copy of `sources/example.json` |
 | `model.js` | 2 | The model and every change to it, each with a check and an act, and the index of each node's children |
-| `validator.js` | 2 | The frozen transcription of schema version 1, and the constraints the schema cannot express |
-| `files.js` | 2 | Serialisation, and the gates a file passes on the way in |
+| `validator.js` | 2 | The frozen transcription of each schema version, and the constraints the schema cannot express |
+| `files.js` | 2 | Serialisation, the gates a file passes on the way in, and the migration chain |
 | `history.js` | 2 | Undo and redo over snapshots of the model |
 | `queries.js` | 2 | Derivations over the model for the flows, the actions and the panes |
 | `relate.js` | 2 | What a pick means while picking |

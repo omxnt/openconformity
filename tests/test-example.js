@@ -23,8 +23,8 @@ import { fakeStorage, stubEditor } from './helpers.js';
 
 const loaded = loadProject(EXAMPLE_PROJECT);
 {
-  const judged = validate(EXAMPLE_PROJECT, 1);
-  ok(judged.ok, 'the example passes the schema-1 validator');
+  const judged = validate(EXAMPLE_PROJECT, 2);
+  ok(judged.ok, 'the example passes the schema-2 validator');
   ok(loaded.ok, 'the example passes the open gates and the replay');
   deepEqual(loaded.notices, [], 'with nothing migrated and nothing to flag');
 }

@@ -64,11 +64,12 @@ Each entity type shall be written using the template below. A sentence or two ma
 | Project | Organisation | text |  | Who the project is done by, or for. | organisation |
 | Project | Name | text |  | The name of the project, which the file is named for. | name |
 | Project | Description | multiline |  | What the project covers. | description |
-| Project | Version | text |  | The revision this file is, as you number it. | version |
-| Project | Date | date |  | When this revision was made. | date |
-| Project | Author | text |  | Who prepared this revision. | author |
-| Project | Role | text |  | The capacity in which the author prepared it. | role |
-| Project | Changes | multiline |  | What changed in this revision since the last. | changes |
+| Revisions | Revisions | table |  | Each revision of the project, the latest last, with when, by whom and what changed. | revisions |
+| Revisions | Revision | text |  | The revision this row is, as you number it. | revisions.revision |
+| Revisions | Date | date |  | When the revision was made. | revisions.date |
+| Revisions | Author | text |  | Who prepared the revision. | revisions.author |
+| Revisions | Role | text |  | The capacity in which the author prepared it. | revisions.role |
+| Revisions | Changes | multiline |  | What changed in the revision since the last. | revisions.changes |
 | Settings | Risk estimation method | choice | Risk matrix (ISO/TR 14121-2:2012, 6.2.2); Risk graph (ISO/TR 14121-2:2012, 6.3.2); Numerical scoring (ISO/TR 14121-2:2012, 6.4.2) | The method every scenario's initial and residual risk is rated by, or none to type them freely. Changing it removes the ratings made under the old one. | estimationMethod |
 | Notes | Notes | multiline |  | Anything worth keeping that no field holds, such as how something was assessed. | notes |
 

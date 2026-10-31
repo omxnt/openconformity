@@ -11,12 +11,16 @@ import { tableRows, joinTable } from './fields.js';
 /** How wide a column is: as its values and no wider for a date, a choice or a number, brief for a text, and a multiline taking the rest. */
 const columnWidth = (column) => (column.kind === 'date' || column.kind === 'choice' || column.kind === 'number' ? 'fit' : column.kind === 'text' ? 'brief' : '');
 
-/** A table attribute's table: the row number, then a head per column, the cells given per row, each column as wide as its kind wants. */
+/** Whether a table's rows are numbered: a table opening with a text names its rows itself, one opening with a date, a choice or a number does not. */
+export const numbered = (definition) => definition.columns[0]?.kind !== 'text';
+
+/** A table attribute's table: the row number where the table is numbered, then a head per column, the cells given per row, each column as wide as its kind wants. */
 export function tableOf(definition, rows, trailing = null) {
   for (const cells of rows) cells.forEach((cell, c) => cell.classList.add(...[columnWidth(definition.columns[c])].filter(Boolean)));
+  const number = numbered(definition);
   return el('table', { className: 'data rows' }, [
-    el('thead', {}, [el('tr', {}, [el('th', { className: 'no', text: 'No.' }), ...definition.columns.map((column) => el('th', { className: columnWidth(column), text: column.name })), ...(trailing ? [el('th', { text: '' })] : [])])]),
-    el('tbody', {}, rows.map((cells, i) => el('tr', {}, [el('td', { className: 'no', text: String(i + 1) }), ...cells, ...(trailing ? [trailing(i)] : [])]))),
+    el('thead', {}, [el('tr', {}, [...(number ? [el('th', { className: 'no', text: 'No.' })] : []), ...definition.columns.map((column) => el('th', { className: columnWidth(column), text: column.name })), ...(trailing ? [el('th', { text: '' })] : [])])]),
+    el('tbody', {}, rows.map((cells, i) => el('tr', {}, [...(number ? [el('td', { className: 'no', text: String(i + 1) })] : []), ...cells, ...(trailing ? [trailing(i)] : [])]))),
   ]);
 }
 
@@ -50,16 +54,23 @@ export function tableControl(definition, value) {
       for (const choice of column.values ?? []) field.appendChild(el('option', { text: choice, attributes: { value: choice } }));
       field.value = (column.values ?? []).includes(rows[r][c]) ? rows[r][c] : '';
     } else if (column.kind === 'multiline') {
-      field = el('textarea', { className: 'field-input', attributes: { rows: '1', 'aria-label': label } });
+      field = el('textarea', { className: 'field-input', attributes: { rows: '1', cols: '48', 'aria-label': label } });
       field.value = rows[r][c];
       const grow = () => {
         field.style.height = 'auto';
         field.style.height = `${field.scrollHeight}px`;
       };
       field.addEventListener('input', grow);
-      requestAnimationFrame(grow);
+      let width = 0;
+      new ResizeObserver((entries) => {
+        const seen = entries[0].contentRect.width;
+        if (seen === width) return;
+        width = seen;
+        grow();
+      }).observe(field);
     } else {
       field = el('input', { className: 'field-input', attributes: { type: column.kind === 'date' ? 'date' : column.kind === 'number' ? 'number' : 'text', 'aria-label': label } });
+      if (column.kind === 'text') field.setAttribute('size', String(Math.min(24, Math.max(6, rows.reduce((longest, row) => Math.max(longest, row[c].length), column.name.length) + 2))));
       field.value = rows[r][c];
     }
     for (const kind of ['input', 'change']) {

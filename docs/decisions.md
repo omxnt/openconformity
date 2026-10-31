@@ -1149,6 +1149,16 @@ The model workbook is a view of the whole model, a tab per entity type in metamo
 
 ---
 
+### D-134 The revisions as a table, the first migration
+
+`2026-10-31` `product`
+
+The project's five revision fields, version, date, author, role and changes, become one table named Revisions on a tab of its own, a row per revision with the columns revision, date, author, role and changes, the way a verification's runs are. The rows are not numbered, the revision being the row's own mark, where the runs keep their running number, by the rule that a table opening with a text names its rows itself. A text column is as wide as its content, so the mark stays narrow. The schema moves to version 2, the structure unchanged and the constant alone raised, with the first step of the migration chain carrying a version 1 file's five values into the table's first row and removing the five keys, silently, since every value is placed. A saved view names the latest revision, its mark and date, in its saved line and in a workbook's core properties beside the software that wrote it. The example carries two revisions. The version 1 pin accepts the keys the migration places, and a version 2 fixture and names list stand beside the version 1 ones.
+
+> *A technical file is kept under revision, and a reader of a document from it asks which revision it came from. One revision on the project, overwritten by the next, kept no record, and the undo history is a session's. A table is the shape the runs already have, so no new control is built. The tab is named Revisions and not Changelog since a row is a revision, the help texts say so, and the software's own release record is the changelog. Author and role stay apart since a reviewer asks in what capacity a revision was made. A field on the first tab showing the latest row was considered and left out, as a second place for one fact in an editor with no read-only field. The migration is real although small, since the five keys become one and an older release would otherwise show five empty fields with the revisions kept as unknown content, where F-PER-005 wants it to refuse the file as newer. Doing it at the beta, with few users, is what the freeze of version 1 was written for, and the first migration is best made on a case where every value lands. The step says nothing because F-PER-009 asks for a notice where content is kept as legacy or left unplaced, and nothing is. Settles #93.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

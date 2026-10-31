@@ -1,6 +1,6 @@
 {
   "format": "openconformity-project",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "name": "From a later version",
   "views": [
     { "id": "VIEW-001", "kind": "hazard-list" }

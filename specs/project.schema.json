@@ -10,7 +10,7 @@
     },
     "schemaVersion": {
       "description": "The schema version the file conforms to.",
-      "const": 1
+      "const": 2
     },
     "name": {
       "description": "The project's name. May be empty: a project exists before it is named.",
