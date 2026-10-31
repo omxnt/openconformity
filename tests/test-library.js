@@ -6,7 +6,8 @@
  */
 
 import './shim.js';
-import { libraryRows, checkState, togglePick, importPlan, importInto, isCatalogue } from '../app/modules/library.js';
+import { libraryRows, checkState, togglePick, importPlan, importInto, isCatalogue, fileAsCatalogue } from '../app/modules/library.js';
+import { EXAMPLE_PROJECT } from '../app/modules/example.js';
 import { ACTS, addressOf } from '../app/library/index.js';
 import { LIBRARY } from '../app/library/data.js';
 import { loadProject } from '../app/modules/files.js';
@@ -293,6 +294,39 @@ equal([...library.model.relationships.values()].filter((held) => held.source ===
   deepEqual(machinery, { reference: 'Regulation (EU) 2023/1230', title: 'Machinery Regulation (MR)', address: 'https://eur-lex.europa.eu/eli/reg/2023/1230/oj' }, 'the Machinery Regulation reads like the others');
   equal(addressOf('Directive 2011/65/EU'), 'https://eur-lex.europa.eu/eli/dir/2011/65/oj', 'a directive resolves to its identifier');
   equal(addressOf('Regulation (EC) No 765/2008'), null, 'a reference in neither form gives no address, so the library\'s own link stands in');
+}
+
+// --- V-TST-215 A project file as the library's source (F-PER-013, F-MOD-010) ---
+
+{
+  const picked = loadProject(EXAMPLE_PROJECT);
+  ok(picked.ok, 'a file picked as the source passes the gates a project passes');
+  const before = picked.model.nodes.size;
+  const roots = childrenOf(picked.model, null).map((node) => node.id);
+  ok(fileAsCatalogue(picked.model, 'My standard').ok, 'and stands as one catalogue');
+  const catalogues = childrenOf(picked.model, null);
+  deepEqual(catalogues.map((node) => [node.kind, node.name, isCatalogue(node)]), [['folder', 'My standard', true]], 'named for the file');
+  deepEqual(childrenOf(picked.model, catalogues[0].id).map((node) => node.id), roots, "holding what the file had at its root, folders and entities alike, in the file's order");
+  equal(picked.model.nodes.size, before + 1, 'and nothing else added');
+  const rows = libraryRows(picked.model, '', new Set([catalogues[0].id]));
+  equal(rows[0].node.id, catalogues[0].id, 'the pane opens on the catalogue row');
+  equal(rows.filter((row) => row.depth === 1).length, roots.length, "with the file's root beneath it");
+
+  const picks = new Set();
+  togglePick(picked.model, picks, catalogues[0].id);
+  equal(picks.size, before, 'checking the catalogue picks everything in the file');
+  equal(importPlan(picked.model, picks).length, before, 'and the catalogue itself never travels');
+
+  const project = createModel();
+  const one = new Set(['ELM-001', 'ELM-002', 'HAZ-001']);
+  const outcome = importInto(project, picked.model, one, null);
+  ok(outcome.ok && outcome.added.length === 3, 'picks from the file land as copies');
+  equal(nodeOf(project, outcome.added[1]).parent, outcome.added[0], 'with their filing among themselves');
+  ok(outcome.related >= 1, 'and the relationships among them');
+
+  const empty = createModel();
+  const framed = fileAsCatalogue(empty, '');
+  ok(framed.ok && childrenOf(empty, null)[0].name === 'Untitled' && framed.id === childrenOf(empty, null)[0].id, 'a project with no name stands as Untitled, the row given back');
 }
 
 summary('test-library');

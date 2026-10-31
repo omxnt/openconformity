@@ -87,7 +87,7 @@ export function hiddenContent(model) {
   }
   const lines = [...held].map(([line, count]) => {
     const [code, value] = line.split('\u0000');
-    return `${plural(count, ENTITY_TYPES[code].name.toLowerCase())} under ${value}`;
+    return `${plural(count, ENTITY_TYPES[code].name.toLowerCase())} filled in under ${value}`;
   });
   return { entities, count: entities.length, lines };
 }

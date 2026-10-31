@@ -267,7 +267,7 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
     unsavedButton.addEventListener('click', () => {
       if (saveAction.enabled()) saveAction.run({ anchor: unsavedButton });
     });
-    tooltipOn(unsavedButton, 'Save to file…', { align: 'end', label: 'Unsaved changes, save to file' });
+    tooltipOn(unsavedButton, 'Save project…', { align: 'end', label: 'Unsaved changes, save the project' });
   }
   const metamodelAction = actions.find((action) => action.id === 'metamodel');
   if (metamodelAction) {

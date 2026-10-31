@@ -20,18 +20,23 @@
  * folder travels as a folder, so a catalogue can hold a project structure.
  * A catalogue itself is a shelf: checking it picks everything in it, and
  * it never travels.
+ *
+ * A project of the user's own, read from a file through the gates a
+ * project passes, can be the library for one opening in place of the
+ * shipped one, shown as it is filed under one row that stands for the
+ * project, labelled as the navigator labels it and previewed as the
+ * editor shows it. It lives in memory for the pane alone, goes when the
+ * pane closes, and is never stored.
  */
 
-import { nodeOf, childrenOf, filedBeneath, addEntity, addFolder, relate } from './model.js';
+import { nodeOf, childrenOf, filedBeneath, addEntity, addFolder, relate, file } from './model.js';
 import { entityLabel, entityMatches } from './queries.js';
-import { TYPE_ICONS, FOLDER_ICON, CATALOGUE_ICON } from './icons.js';
+import { TYPE_ICONS, FOLDER_ICON, CATALOGUE_ICON, PROJECT_ICON } from './icons.js';
 import { ENTITY_TYPES } from './metamodel.js';
 import { plural } from './text.js';
-import { APPLE } from './platform.js';
 import { loadProject } from './files.js';
 import { el, icon } from './dom.js';
 import { splitter } from './splitter.js';
-import { headSearch } from './pane.js';
 
 /**
  * Whether a node answers a filter: an entity as the navigator matches
@@ -60,6 +65,26 @@ function nodeMatches(node, filter) {
  */
 export function isCatalogue(node) {
   return Boolean(node) && node.kind === 'folder' && node.parent === null;
+}
+
+/**
+ * A project from a file as one catalogue: everything at the project's
+ * root, folders and entities alike, filed under one folder named for the
+ * project, so the project shows as it is filed and the catalogue rules
+ * hold, the row standing for the project itself.
+ * @param {import('./model.js').Model} model  the project's model, changed in place
+ * @param {string} name  the project's label
+ * @returns {{ ok: boolean, id?: string, reason?: string }}
+ */
+export function fileAsCatalogue(model, name) {
+  const roots = childrenOf(model, null).map((node) => node.id);
+  const added = addFolder(model, name === '' ? 'Untitled' : name);
+  if (!added.ok) return added;
+  for (const id of roots) {
+    const filed = file(model, id, added.folder.id);
+    if (!filed.ok) return filed;
+  }
+  return { ok: true, id: added.folder.id };
 }
 
 /**
@@ -211,7 +236,6 @@ export function importInto(project, library, picks, targetId = null) {
 }
 
 /** The modifier that picks one entity as the platform names it, Option on Apple's keyboards and Alt elsewhere. */
-const ALT_KEY = APPLE ? 'Option' : 'Alt';
 
 /** The tree's floor, the navigator's own, and the preview's, the widest tab row of the shipped library, which the supported viewport still gives with the tree and the navigator at their floors; the splitter's width; the tree's preset. A tab row wider than the preview scrolls. */
 const TREE_FLOOR = 300;
@@ -223,7 +247,7 @@ const TREE_PRESET = 400;
  * The picker as a mode of the editor pane, with the navigator alive
  * beside it. The head carries the title with what a pick would import,
  * the filter behind its magnifier, the Import button and the close. The
- * body carries, on the left under a Catalogues head, the library as one
+ * body carries, on the left under the filter, the library as one
  * tree with the catalogues open at its root and a checkbox per row, the
  * picks one set across them, and on the right under a
  * Preview head the entity under the highlight as the editor shows it,
@@ -238,13 +262,16 @@ const TREE_PRESET = 400;
  * @param {HTMLElement} context.body  the editor pane's body
  * @param {Object} context.library  the shipped library in the project file's shape
  * @param {(node: import('./model.js').Entity, into: HTMLElement) => void} context.showEntity  the editor's view of an entity, into a container
+ * @param {(model: import('./model.js').Model, into: HTMLElement) => void} context.showProject  the editor's view of a project, into a container
  * @param {(chosen: { library: import('./model.js').Model, picks: Set<string> }) => void} context.onImport
  * @param {() => void} context.onClose
  */
-export function createLibraryPane({ store, head, body, library, showEntity, onImport, onClose }) {
-  /** @type {{ ok: boolean, model?: import('./model.js').Model, statement?: string }|null} the library once read, on first use */
+export function createLibraryPane({ store, head, body, library, showEntity, showProject, onImport, onClose }) {
+  /** @type {{ ok: boolean, model?: import('./model.js').Model, statement?: string }|null} the shipped library once read, on first use */
   let loaded = null;
   const libraryOf = () => {
+    const source = store.librarySource();
+    if (source !== null) return { ok: true, model: source.model };
     if (loaded === null) {
       const result = loadProject(library);
       loaded = result.ok ? { ok: true, model: result.model } : { ok: false, statement: result.statement };
@@ -253,7 +280,6 @@ export function createLibraryPane({ store, head, body, library, showEntity, onIm
   };
 
   let filter = '';
-  let searchOpen = false;
   /** @type {number|null} the tree's width once the splitter has been dragged */
   let treeWidth = null;
   /** @type {Set<string>} the picked rows, across the catalogues */
@@ -264,8 +290,6 @@ export function createLibraryPane({ store, head, body, library, showEntity, onIm
   let highlight = null;
   let list = null;
   let preview = null;
-  let treeHead = null;
-  let sheetHead = null;
   let count = null;
   let shown = false;
 
@@ -277,69 +301,39 @@ export function createLibraryPane({ store, head, body, library, showEntity, onIm
     });
   }
 
-  function filedText() {
-    const selected = nodeOf(store.model(), store.selection());
-    if (!selected) return 'Filed at the root of the project';
-    if (selected.kind === 'folder') return `Filed in the folder ${selected.name}`;
-    const label = entityLabel(selected);
-    return `Filed under ${label ? `${selected.id} ${label}` : selected.id}`;
-  }
-
   /**
-   * The tree's filter in the Catalogues head, on demand: a magnifier
-   * opens a compact field, focused; Escape closes and clears, so does
-   * leaving it empty.
+   * The tree's filter, a field across the top of the tree as the
+   * navigator has it, its clear button shown while it holds text.
    */
-  function searchControl() {
-    return headSearch({
-      open: searchOpen,
-      label: 'Filter the library',
-      value: filter,
-      onOpen: () => {
-        searchOpen = true;
-        renderTreeHead();
-        treeHead.querySelector('.head-search')?.focus();
-      },
-      onChange: (value) => {
-        filter = value;
-        renderList();
-      },
-      onClose: () => {
-        searchOpen = false;
-        filter = '';
-        renderTreeHead();
-        renderList();
-      },
+  function filterRow() {
+    const input = el('input', { className: 'search-input', attributes: { type: 'search', placeholder: 'Filter', autocomplete: 'off', 'aria-label': 'Filter the library' } });
+    input.value = filter;
+    const clear = el('button', { className: 'search-clear', attributes: { type: 'button', 'aria-label': 'Clear the filter' } }, [icon('i-close')]);
+    clear.hidden = filter === '';
+    input.addEventListener('input', () => {
+      filter = input.value;
+      clear.hidden = filter === '';
+      renderList();
     });
-  }
-
-  function renderTreeHead() {
-    treeHead.textContent = '';
-    treeHead.append(el('span', { className: 'library-side-title', text: 'Catalogues' }), el('span', { className: 'toolbar-spacer' }), el('div', { className: 'pane-head-actions' }, [searchControl()]));
-  }
-
-  /**
-   * The preview's head as the editor's: the highlighted entity's type,
-   * identifier and label, a folder's or a catalogue's icon and name, and
-   * the word Preview while nothing is highlighted.
-   * @param {import('./model.js').Node|null} node
-   */
-  function renderSheetHead(node) {
-    sheetHead.textContent = '';
-    if (!node) {
-      sheetHead.appendChild(el('span', { className: 'library-side-title', text: 'Preview' }));
-      return;
-    }
-    const parts = [];
-    if (node.kind === 'folder') {
-      parts.push(icon(isCatalogue(node) ? CATALOGUE_ICON : FOLDER_ICON), el('span', { className: 'subhead-kind', text: isCatalogue(node) ? 'Catalogue' : 'Folder' }), el('span', { className: 'subhead-title', text: node.name }));
-    } else {
-      const type = ENTITY_TYPES[node.type];
-      parts.push(icon(TYPE_ICONS[node.type], type.pillar), el('span', { className: 'subhead-kind', text: type.name }), el('span', { className: 'mono designation', text: node.id }));
-      const label = entityLabel(node);
-      if (label) parts.push(el('span', { className: 'subhead-title', text: label }));
-    }
-    sheetHead.appendChild(el('div', { className: 'pane-head-name' }, parts));
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || input.value === '') return;
+      event.preventDefault();
+      event.stopPropagation();
+      input.value = '';
+      filter = '';
+      clear.hidden = true;
+      renderList();
+    });
+    clear.addEventListener('click', () => {
+      input.value = '';
+      filter = '';
+      clear.hidden = true;
+      renderList();
+      input.focus();
+    });
+    const glass = icon('i-search');
+    glass.classList.add('search-icon');
+    return el('div', { className: 'search library-filter' }, [glass, input, clear]);
   }
 
   function renderCount() {
@@ -348,7 +342,8 @@ export function createLibraryPane({ store, head, body, library, showEntity, onIm
     const entities = plan.filter((node) => node.kind === 'entity').length;
     const folders = plan.length - entities;
     const parts = [entities > 0 ? plural(entities, 'entity') : '', folders > 0 ? plural(folders, 'folder') : ''].filter(Boolean);
-    count.textContent = plan.length === 0 ? 'Nothing picked' : `${parts.join(' and ')} to import`;
+    count.textContent = plan.length === 0 ? '' : `${parts.join(' and ')} picked`;
+    count.hidden = plan.length === 0;
     const button = /** @type {HTMLButtonElement|null} */ (head.querySelector('.library-import'));
     if (button) button.disabled = plan.length === 0;
   }
@@ -368,9 +363,9 @@ export function createLibraryPane({ store, head, body, library, showEntity, onIm
     const cancel = el('button', { className: 'ghost-button', text: 'Cancel', attributes: { type: 'button' } });
     cancel.addEventListener('click', onClose);
     head.append(
-      el('span', { className: 'head-title', text: 'Import from library' }),
-      count,
+      el('span', { className: 'head-title', text: store.librarySource() === null ? 'Import from library' : `Import from ${store.librarySource().name}` }),
       el('span', { className: 'toolbar-spacer' }),
+      count,
       el('div', { className: 'pane-head-actions' }, [cancel, importButton])
     );
     renderCount();
@@ -430,7 +425,8 @@ export function createLibraryPane({ store, head, body, library, showEntity, onIm
         });
       }
 
-      const box = el('input', { attributes: { type: 'checkbox', tabindex: '-1', 'aria-label': node.kind === 'folder' ? (isCatalogue(node) ? `Pick everything in ${node.name}` : `Pick ${node.name}`) : `Pick ${node.id}` } });
+      const project = store.librarySource()?.rootId === node.id;
+      const box = el('input', { attributes: { type: 'checkbox', tabindex: '-1', 'aria-label': node.kind === 'folder' ? (project ? 'Pick everything in the project' : isCatalogue(node) ? `Pick everything in ${node.name}` : `Pick ${node.name}`) : `Pick ${node.id}` } });
       box.checked = state === 'checked';
       box.indeterminate = state === 'mixed';
       const check = el('span', { className: 'pick' }, [box, el('span', { className: `checkbox${state === 'mixed' ? ' mixed' : ''}` }, [icon('i-checkmark')])]);
@@ -445,7 +441,7 @@ export function createLibraryPane({ store, head, body, library, showEntity, onIm
       row.append(twisty, check);
       box.addEventListener('click', (event) => event.preventDefault());
       if (node.kind === 'folder') {
-        row.append(icon(isCatalogue(node) ? CATALOGUE_ICON : FOLDER_ICON), el('span', { className: 'row-title', text: node.name }));
+        row.append(icon(project ? PROJECT_ICON : isCatalogue(node) ? CATALOGUE_ICON : FOLDER_ICON), el('span', { className: 'row-title', text: node.name }));
       } else {
         row.append(icon(TYPE_ICONS[node.type], ENTITY_TYPES[node.type].pillar), el('span', { className: 'mono designation', text: node.id }));
         const label = entityLabel(node);
@@ -483,20 +479,26 @@ export function createLibraryPane({ store, head, body, library, showEntity, onIm
     renderCount();
   }
 
+  /**
+   * The preview: the highlighted row's own tabs and fields, the project
+   * from a file as the editor shows a project, an entity as it shows an
+   * entity, and in their place the one label in the head row for a
+   * folder, a catalogue or nothing highlighted.
+   */
   function renderPreview() {
     preview.textContent = '';
     const held = libraryOf();
     const node = held.ok ? nodeOf(held.model, highlight) : null;
-    renderSheetHead(node);
-    if (!node) {
-      preview.appendChild(el('p', { className: 'library-note', text: 'Select a row to see its attributes.' }));
+    const source = store.librarySource();
+    if (node && source !== null && node.id === source.rootId) {
+      showProject(source.model, preview);
       return;
     }
-    if (node.kind === 'folder') {
-      preview.appendChild(el('p', { className: 'library-note', text: isCatalogue(node) ? 'Check the catalogue to pick everything in it.' : 'Check the folder to pick it and everything in it.' }));
+    if (node && node.kind === 'entity') {
+      showEntity(node, preview);
       return;
     }
-    showEntity(node, preview);
+    preview.appendChild(el('div', { className: 'library-preview-head', text: 'Nothing to preview' }));
   }
 
   /** Everything the picker holds for one opening, dropped when it closes so it opens fresh. */
@@ -506,7 +508,6 @@ export function createLibraryPane({ store, head, body, library, showEntity, onIm
     expanded = new Set(held.ok ? childrenOf(held.model, null).filter(isCatalogue).map((node) => node.id) : []);
     highlight = null;
     filter = '';
-    searchOpen = false;
   }
 
   function render() {
@@ -521,12 +522,9 @@ export function createLibraryPane({ store, head, body, library, showEntity, onIm
     body.textContent = '';
     list = el('div', { className: 'library-list', attributes: { role: 'tree', 'aria-label': 'The library' } });
     preview = el('div', { className: 'library-preview' });
-    treeHead = el('div', { className: 'library-side-head' });
-    renderTreeHead();
-    const tree = el('div', { className: 'library-side library-tree' }, [treeHead, list]);
+    const tree = el('div', { className: 'library-side library-tree' }, [filterRow(), list]);
     if (treeWidth !== null) tree.style.flexBasis = `${treeWidth}px`;
-    sheetHead = el('div', { className: 'library-side-head' });
-    const sheet = el('div', { className: 'library-side' }, [sheetHead, preview]);
+    const sheet = el('div', { className: 'library-side' }, [preview]);
     const divider = el('div', {
       className: 'splitter splitter-vertical',
       attributes: { role: 'separator', 'aria-orientation': 'vertical', 'aria-label': 'Resize the library', tabindex: '0' },
@@ -545,7 +543,7 @@ export function createLibraryPane({ store, head, body, library, showEntity, onIm
       },
       keys: ['ArrowLeft', 'ArrowRight'],
     });
-    body.appendChild(el('div', { className: 'library' }, [split, el('p', { className: 'library-into' }, [el('span', { text: filedText() }), el('span', { className: 'library-hint', text: `${ALT_KEY} and click picks one entity without what is beneath it.` })])]));
+    body.appendChild(el('div', { className: 'library' }, [split]));
     renderList();
     renderPreview();
     list.scrollTop = scrollTop;

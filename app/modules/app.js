@@ -109,6 +109,7 @@ const library = createLibraryPane({
   body: document.getElementById('editor-body'),
   library: LIBRARY,
   showEntity: (node, into) => editor.showEntity(node, into),
+  showProject: (model, into) => editor.showProject(model, into),
   onImport: (chosen) => flows.importPicks(chosen),
   onClose: () => flows.closeLibrary(),
 });

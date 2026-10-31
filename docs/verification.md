@@ -125,7 +125,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-TST-048 | Headless | [test-flows.js](../tests/test-flows.js) | A file holding hidden or unknown content is cleared and stated on opening |
 | V-TST-049 | Headless | [test-flows.js](../tests/test-flows.js) | A file the browser cannot read is told, not opened |
 | V-TST-050 | Headless | [test-flows.js](../tests/test-flows.js) | Save asks every time, and cancel costs nothing |
-| V-TST-181 | Headless | [test-flows.js](../tests/test-flows.js) | Save to file waits for an open edit |
+| V-TST-181 | Headless | [test-flows.js](../tests/test-flows.js) | Save project waits for an open edit |
 | V-TST-051 | Headless | [test-flows.js](../tests/test-flows.js) | A changed record marked reviewed |
 | V-TST-052 | Headless | [test-flows.js](../tests/test-flows.js) | Every deletion asks first |
 | V-TST-053 | Headless | [test-flows.js](../tests/test-flows.js) | Cancel asks like Escape when the draft is dirty |
@@ -152,6 +152,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-TST-207 | Headless | [test-library.js](../tests/test-library.js) | A check under a filter picks what the filter shows |
 | V-TST-205 | Headless | [test-library.js](../tests/test-library.js) | Picks across the catalogues |
 | V-TST-178 | Headless | [test-library.js](../tests/test-library.js) | The acts the library ships, as About names them |
+| V-TST-215 | Headless | [test-library.js](../tests/test-library.js) | A project file as the library's source |
 | V-TST-073 | Headless | [test-markdown.js](../tests/test-markdown.js) | A cell and its text |
 | V-TST-074 | Headless | [test-markdown.js](../tests/test-markdown.js) | A document of tables |
 | V-TST-169 | Headless | [test-markdown.js](../tests/test-markdown.js) | What a renderer would autolink or restructure is escaped |
@@ -318,16 +319,17 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-DEM-014 | Drive | The software in a browser | The file surface stays on the baseline. The pre-paint theme script speaks the store's literals. A browser without IndexedDB. Run the example and a drawing in the current Chrome, Edge, Firefox and Safari |
 | V-DEM-015 | Drive | [drives.py](../tests/drives.py) | Open a project and select nothing. The relationship pane keeps its head, with the Graph and List tabs, the filter and Add relationship disabled and the collapse button working, over the empty state that asks for an entity. Select an entity, open the filter, and find its clear button once it holds text, clearing and closing it |
 | V-DEM-016 | Drive | [drives.py](../tests/drives.py) | Collapse a folder, then select one of its entities in the graph, and again from the risk assessment view. Each time the folder opens, the row is highlighted and the tree scrolls it into view |
-| V-DEM-017 | Drive | [drives.py](../tests/drives.py) | Edit an entity and type a value. Save to file stands down in the File menu, Escape from the tree asks to discard, and once the edit is left Save to file is offered again |
+| V-DEM-017 | Drive | [drives.py](../tests/drives.py) | Edit an entity and type a value. Save project stands down in the File menu, Escape from the tree asks to discard, and once the edit is left Save project is offered again |
 | V-DEM-018 | Drive | The software in a browser | Drag a column of the relationship list and double click its handle, and find the column at its default width. With unsaved changes, press the shell's unsaved button and find the save question. On a Mac, in the library picker and in the tree while picking, press Alt Space on an entity and find it picked alone |
 | V-DEM-019 | Drive | [drives.py](../tests/drives.py) | Select a row in the tree, press Cmd X on a Mac or Ctrl X elsewhere, and find the row dimmed. Select a folder, press Cmd V, and find the row filed inside it and the dimming gone. Cut a row, press Escape, and find the cut forgotten. Find Cut and Paste in the context menu and the Edit menu, Paste greyed while nothing is cut. Then drag a row onto the project row and find it filed at the root |
 | V-DEM-020 | Drive | [drives.py](../tests/drives.py) | Select an entity holding others, press Cmd C on a Mac or Ctrl C elsewhere, select a folder, press Cmd V, and find a copy with new identifiers, the same attributes and no relationships filed inside the folder and selected. Press Cmd V again and find a second copy. Find Copy in the context menu and the Edit menu |
 | V-DEM-021 | Drive | [drives.py](../tests/drives.py) | Select several rows with Shift click, Cmd click, Shift ↑ ↓, Cmd ↑ ↓ with Cmd Space, Cmd A and Shift Cmd A, and find the set drawn with its anchor and the focus. Edit with several entities of one type opens the form empty, Save for N sets what is filled on all, the toast offers Undo, and a mixed selection disables Edit with the types named. Delete, Cut, Copy and drag act on the set, a folder with its contents and an entity alone |
 | V-DEM-022 | Drive | [drives.py](../tests/drives.py) | Open Add relationship on an entity, then click a row that is not a candidate, press the arrows and Home and End, and find the selection still on the subject and the focus moving. Space picks the focused candidate, and Escape leaves |
 | V-DEM-023 | Drive | [drives.py](../tests/drives.py) | Open each mode in turn, an edit, a picking, the library and a view, and find the Edit menu's changers and the views greyed under each, Add relationship and Import among them. Leave each by its own button or Escape |
-| V-DEM-024 | Drive | [drives.py](../tests/drives.py) | Open the library and highlight an act, then a catalogue. The preview shows the act as the editor shows it, its tabs and every field of the type, an empty tab with its dashes and no notice, and a catalogue row says what checking it does |
+| V-DEM-024 | Drive | [drives.py](../tests/drives.py) | Open the library and highlight an act, then a catalogue. The preview shows the act as the editor shows it, its tabs and every field of the type, an empty tab with its dashes and no notice, and a catalogue row leaves the preview with its label |
 | V-DEM-025 | Drive | [drives.py](../tests/drives.py) | Click the chevron at the end of the navigator toolbar and find the pane folded to a strip one button wide, the chevron at the top, the tree gone and the column wider. Reload and find it still folded. Press Cmd F on a Mac or Ctrl F elsewhere and find the pane open with the filter focused. Fold it, press the magnifier at the foot of the strip and find the pane open on the filter. Fold it, press New folder in the strip and find the pane open with the question up. Open it again by the chevron. Select an entity, fold the pane, press Add relationship and find the pane open with the candidates pickable |
 | V-DEM-026 | Drive | [drives.py](../tests/drives.py) | Select a row inside a folder, collapse the folder, and press Delete. The folder opens and the row stands selected in view under the question. Cancel and find it still in view |
+| V-DEM-027 | Drive | [drives.py](../tests/drives.py) | Choose Import from project and pick the example. The picker opens with the project named in its head and as its one root row with the project's icon, the preview row reads Nothing to preview until a row is highlighted, the project row previews the project's own tabs in that row and an entity its own, a pick is counted in the head and imports as a copy, and Import from library opens on the shipped catalogues with the project gone |
 
 ### 2.4 Analyses
 
@@ -440,7 +442,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | F-MOD-007 | Cascade confirmation | V-TST-012, V-TST-052, V-TST-095, V-INS-004, V-TST-107 | Tested |
 | F-MOD-008 | Undo action | V-TST-002, V-TST-043, V-TST-062, V-TST-063, V-TST-064, V-TST-065, V-TST-066, V-TST-067, V-TST-131 | Tested |
 | F-MOD-009 | Redo action | V-TST-002, V-TST-062, V-TST-063, V-TST-064, V-TST-067 | Tested |
-| F-MOD-010 | Library import | V-TST-201, V-TST-203, V-TST-057, V-TST-059, V-TST-180, V-TST-070, V-TST-071, V-TST-072, V-TST-207, V-TST-205, V-DEM-018, V-DEM-023, V-DEM-024 | Partly |
+| F-MOD-010 | Library import | V-TST-201, V-TST-203, V-TST-057, V-TST-059, V-TST-180, V-TST-070, V-TST-071, V-TST-072, V-TST-207, V-TST-205, V-TST-215, V-DEM-018, V-DEM-023, V-DEM-024, V-DEM-027 | Partly |
 | F-MOD-011 | Record of related measures | V-TST-028, V-TST-051, V-TST-109, V-TST-110, V-TST-111, V-TST-112 | Tested |
 | F-MOD-012 | Bulk edit | V-TST-198, V-TST-196, V-DEM-021 | Partly |
 | F-VIE-001 | Model views | V-TST-201, V-TST-054, V-TST-073, V-TST-074, V-INS-009, V-TST-158, V-TST-159, V-TST-160, V-TST-161, V-TST-162, V-TST-163, V-TST-212, V-TST-184, V-TST-164, V-TST-165, V-TST-166, V-TST-167, V-TST-168, V-TST-183, V-DEM-007, V-DEM-023 | Partly |
@@ -459,7 +461,8 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | F-PER-009 | Migration notice | V-TST-213 | Tested |
 | F-PER-010 | Attribute preservation | V-TST-191, V-TST-032, V-TST-048, V-TST-080, V-TST-100 | Tested |
 | F-PER-011 | Project templates | None | None |
-| F-PER-012 | Shipped library | V-TST-069, V-TST-180, V-TST-205, V-TST-178, V-DEM-024 | Partly |
+| F-PER-012 | Import from library | V-TST-069, V-TST-180, V-TST-205, V-TST-178, V-DEM-024 | Partly |
+| F-PER-013 | Import from project | V-TST-215, V-DEM-027 | Partly |
 | F-DRW-001 | Drawing check | V-TST-020, V-TST-021, V-TST-022, V-TST-023, V-TST-171, V-TST-189 | Tested |
 | F-DRW-002 | Drawing storage | V-TST-019, V-TST-182, V-TST-021 | Tested |
 | F-DRW-003 | External drawing editor | V-TST-003, V-TST-016, V-TST-018, V-TST-019, V-DEM-008 | Partly |
@@ -504,9 +507,9 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 |---|---|---|---|---|---|
 | Constraints | 24 | 6 | 4 | 14 | 0 |
 | Graphical | 7 | 3 | 1 | 3 | 0 |
-| Functional | 53 | 32 | 18 | 2 | 1 |
+| Functional | 54 | 32 | 19 | 2 | 1 |
 | Non-functional | 27 | 12 | 11 | 4 | 0 |
-| All | 111 | 53 | 34 | 23 | 1 |
+| All | 112 | 53 | 35 | 23 | 1 |
 
 Every other test block says in its header that it names no requirement, and pins a choice made within one.
 

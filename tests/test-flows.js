@@ -622,7 +622,7 @@ function flowsOver(store) {
   };
   const declined = await run(false);
   equal(declined.asked[0].title, 'Clear values that no longer apply?', 'a file holding values under choices not in force raises the clearing question before it opens');
-  deepEqual([...declined.asked[0].body.querySelectorAll('li')].map((li) => li.textContent), ['1 accident scenario under Risk graph (ISO/TR 14121-2:2012, 6.3.2)', '1 safety function under EN IEC 62061:2021'], 'listing what is held, by type and the value it stood under');
+  deepEqual([...declined.asked[0].body.querySelectorAll('li')].map((li) => li.textContent), ['1 accident scenario filled in under Risk graph (ISO/TR 14121-2:2012, 6.3.2)', '1 safety function filled in under EN IEC 62061:2021'], 'listing what is held, by type and the value it stood under');
   equal(declined.asked[0].confirmLabel, 'Clear and open', 'the primary action names both');
   equal(declined.store.hasProject(), false, 'and declining opens nothing');
   equal(declined.opened.length, 0, 'and states nothing');
@@ -709,7 +709,7 @@ function flowsOver(store) {
   equal(saved.at(-1).filename, 'mixer-line.json', 'and saves under it unchanged');
 }
 
-// --- V-TST-181 Save to file waits for an open edit (F-MOD-004, F-PER-001) -----
+// --- V-TST-181 Save project waits for an open edit (F-MOD-004, F-PER-001) -----
 
 {
   const store = createStore({ storage: fakeStorage() });
@@ -722,7 +722,7 @@ function flowsOver(store) {
   store.commit((model) => addEntity(model, 'ELM', { attributes: { title: 'Drive' } }));
   store.setEditing(true);
   await flows.saveProject();
-  equal(prompts + saved.length, 0, 'under an edit Save to file asks nothing and saves nothing, the action standing down until the edit is saved or cancelled');
+  equal(prompts + saved.length, 0, 'under an edit Save project asks nothing and saves nothing, the action standing down until the edit is saved or cancelled');
   store.setEditing(false);
   await flows.saveProject();
   equal(prompts, 1, 'once the edit is closed the file name is asked');
@@ -979,7 +979,7 @@ function flowsOver(store) {
   };
   const declined = await run(['SCN-001', 'SAF-001'], false);
   equal(declined.asked[0].title, 'Clear values that no longer apply?', 'picks holding values under choices not in force raise the clearing question before the copy');
-  deepEqual([...declined.asked[0].body.querySelectorAll('li')].map((li) => li.textContent), ['1 accident scenario under Risk graph (ISO/TR 14121-2:2012, 6.3.2)', '1 safety function under EN IEC 62061:2021'], 'listing what is held, by type and the value it stood under');
+  deepEqual([...declined.asked[0].body.querySelectorAll('li')].map((li) => li.textContent), ['1 accident scenario filled in under Risk graph (ISO/TR 14121-2:2012, 6.3.2)', '1 safety function filled in under EN IEC 62061:2021'], 'listing what is held, by type and the value it stood under');
   deepEqual([declined.asked[0].confirmLabel, declined.asked[0].danger], ['Clear and import', true], 'the primary action names both, in the danger colour');
   equal(declined.store.model().nodes.size, 0, 'and declining copies nothing');
   const accepted = await run(['SCN-001', 'SAF-001'], true);

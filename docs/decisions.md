@@ -1169,6 +1169,16 @@ Each release carries one asset, a zip of `app/` as it stands at the tag, named o
 
 ---
 
+### D-136 Import from a project
+
+`2026-10-31` `product`
+
+Import from project stands beside Import from library, in the Edit menu, the context menu and the toolbar. It asks for a project file first, reads it through the gates a project passes, and opens the picker on that project alone, named in the head as the navigator labels a project and standing as the one root row with the project's icon, its tree as the project is filed, root folders and root entities alike. The row previews the project's own tabs, so the revision taken from can be read, and never travels, as a catalogue never does. Picking and importing are what they are for a catalogue. The project lives in memory for the pane alone, goes when the pane closes, and nothing of it is stored. The picker's head holds its title, the count of what is picked, silent while nothing is, and the two buttons. The tree's filter is a field across its top on the navigator's row, and the preview column opens on the highlighted row's own tabs in the same row, the label Nothing to preview standing there for a folder, a catalogue or nothing highlighted.
+
+> *A user who enters a standard with its requirements wants it in the next project, and F-PER-002 said a library of the user's own is built as a project is, when that function comes. The word is project, as Open project says it and as a file holds one, so the entry, the head and the row say project and the file's name is said by the dialog alone. Projects of the user's own are expected to be the common source, so the way in is one click to the file dialog, not a pane and then a control. Two projects open at once was considered and left out, since the workspace, the history, the selection and the storage are one project's by design, and what the user wants is a copy across, which is an import. Storing the project for the visit was considered and left out, since a file on disk costs one dialog to pick again, stored means stated under the security model, and a stored copy goes stale. One pane with a source control, a source head, then a source tag, then the file as a catalogue beside the shipped ones, was built and read as words and modes for what are two entries. Two toolbar buttons rather than a menu button since both are frequent and Carbon gives a frequent action its own button. The count says what is picked, not what will be imported, as Carbon's batch action bar says what is selected and the button says what will happen. The preview took a head of its own for two rounds, the word Preview and then the editor's name line, and lost both, the first as ambiguous and the second as a third row naming what the tree row beside it already names. Save to file was renamed Save project with this change, so every entry names the project and the word file is the browser's alone. Settles #95.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

@@ -43,6 +43,8 @@ import { VIEWS } from './view-registry.js';
 import { plural } from './text.js';
 import { projectSweep, hiddenContent, unknownContent } from './project.js';
 import { serialise, openProject, loadProject, toFileObject, filenameFor } from './files.js';
+import { fileAsCatalogue } from './library.js';
+import { projectLabel } from './queries.js';
 import { EXAMPLE_PROJECT } from './example.js';
 import { importInto } from './library.js';
 import { TYPE_ICONS } from './icons.js';
@@ -1042,7 +1044,7 @@ export function createFlows({ store, overlay, dialogs, editor, fileInput, saveFi
     if (hidden.count === 0) return true;
     const confirmed = await dialogs.confirm({
       title: 'Clear values that no longer apply?',
-      message: 'The file holds values under choices not in force, which the software does not show. Opening the file clears them, and saving writes the file without them.',
+      message: 'This file holds values filled in under a setting the project does not use, so they cannot be shown. Opening clears them, and saving writes the file without them.',
       body: el('ul', { className: 'doomed-list' }, hidden.lines.map((line) => el('li', { text: line }))),
       confirmLabel: 'Clear and open',
       danger: true,
@@ -1081,6 +1083,41 @@ export function createFlows({ store, overlay, dialogs, editor, fileInput, saveFi
   }
 
   /**
+   * Import from a project: a project file picked and read through the
+   * gates a project passes, a refusal presented as on opening, then the
+   * picker opened over the editor pane on that project alone, the
+   * project as the one catalogue row, labelled as the navigator labels
+   * a project, and kept nowhere else. An older file migrates on the
+   * way, silently, since it is not opened as the project.
+   */
+  async function importFromFile() {
+    if (!store.hasProject()) return;
+    const file = await pickFile();
+    if (file === null) return;
+    let text;
+    try {
+      text = await file.text();
+    } catch {
+      dialogs.toast('Could not open', 'The browser could not read the file.');
+      return;
+    }
+    const result = openProject(text);
+    if (!result.ok) {
+      await presentRefusal(result);
+      return;
+    }
+    const name = projectLabel(result.model) || 'Untitled';
+    const framed = fileAsCatalogue(result.model, name);
+    if (!framed.ok) {
+      dialogs.toast('Could not import', framed.reason ?? 'The file could not be shown as a catalogue.');
+      return;
+    }
+    if (!(await confirmDiscard())) return;
+    endEditSession();
+    store.setLibraryOpen(true, { model: result.model, name, rootId: framed.id });
+  }
+
+  /**
    * The picks copied into the project where the selection stands, as one
    * change the history can undo. The copies are first made on a trial
    * copy of the project, and what they would hold under choices not in
@@ -1102,7 +1139,7 @@ export function createFlows({ store, overlay, dialogs, editor, fileInput, saveFi
     if (hidden.count > 0) {
       const confirmed = await dialogs.confirm({
         title: 'Clear values that no longer apply?',
-        message: 'The picks hold values under choices not in force in this project, which the software does not show. Importing clears them.',
+        message: 'Some of the picks were filled in under a setting this project does not use, so those values cannot be shown here. Importing clears them and keeps everything else.',
         body: el('ul', { className: 'doomed-list' }, hidden.lines.map((line) => el('li', { text: line }))),
         confirmLabel: 'Clear and import',
         danger: true,
@@ -1164,7 +1201,7 @@ export function createFlows({ store, overlay, dialogs, editor, fileInput, saveFi
     if (store.mode() !== null) return;
     const fallback = store.model().name;
     const typed = await dialogs.prompt({
-      title: 'Save to file',
+      title: 'Save project',
       label: 'File name',
       value: stem(fallback),
       confirmLabel: 'Save',
@@ -1262,6 +1299,7 @@ export function createFlows({ store, overlay, dialogs, editor, fileInput, saveFi
     loadExample,
     markReviewed,
     importFromLibrary,
+    importFromFile,
     importPicks,
     closeLibrary,
     saveProject,

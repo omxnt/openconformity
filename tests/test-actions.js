@@ -39,7 +39,7 @@ function enabledIds(actions) {
 
   deepEqual(
     actions.map((action) => action.id),
-    ['view-risk', 'view-safety', 'view-model', 'new-project', 'open', 'save', 'load-example', 'clear-browser-data', 'save-aside-copy', 'discard-aside', 'about', 'metamodel', 'edit', 'new-entity', 'new-related', 'new-folder', 'relate', 'import', 'move-up', 'move-down', 'cut', 'copy', 'paste', 'select-below', 'delete', 'undo', 'redo'],
+    ['view-risk', 'view-safety', 'view-model', 'new-project', 'open', 'save', 'load-example', 'clear-browser-data', 'save-aside-copy', 'discard-aside', 'about', 'metamodel', 'edit', 'new-entity', 'new-related', 'new-folder', 'relate', 'import', 'import-file', 'move-up', 'move-down', 'cut', 'copy', 'paste', 'select-below', 'delete', 'undo', 'redo'],
     'the list holds every offer once, in surface order'
   );
   deepEqual(
@@ -67,7 +67,7 @@ function enabledIds(actions) {
   );
   deepEqual(
     actions.filter((action) => ['project', 'example', 'browser'].includes(action.group)).map((action) => action.label),
-    ['New project', 'Open project…', 'Save to file…', 'Load example', 'Clear stored data'],
+    ['New project', 'Open project…', 'Save project…', 'Load example', 'Clear stored data'],
     'named as the File menu reads, top to bottom'
   );
   deepEqual(
@@ -101,6 +101,7 @@ function enabledIds(actions) {
       'new-related': false,
       'new-folder': true,
       import: true,
+      'import-file': true,
       relate: false,
       'move-up': false,
       'move-down': false,
@@ -220,7 +221,7 @@ function enabledIds(actions) {
   const actions = createActions({ store, flows: {} });
   deepEqual(
     actions.filter((action) => action.toolbar).map((action) => action.id),
-    ['new-entity', 'new-related', 'new-folder', 'import', 'move-up', 'move-down', 'delete'],
+    ['new-entity', 'new-related', 'new-folder', 'import', 'import-file', 'move-up', 'move-down', 'delete'],
     'the tree toolbar holds the tree actions and the import from a library: relating lives in the relationship pane, undo and redo in the shell'
   );
   const runs = [];
@@ -261,7 +262,7 @@ function enabledIds(actions) {
   store.commit((model) => addFolder(model, 'Zone'));
   store.selectMany(['ELM-001', 'ELM-002'], 'ELM-002');
   const many = enabled();
-  ok(['new-entity', 'new-related', 'new-folder', 'relate', 'import', 'move-up', 'move-down', 'paste', 'select-below'].every((id) => many[id] === false), 'with several rows selected the actions that need one row stand down');
+  ok(['new-entity', 'new-related', 'new-folder', 'relate', 'import', 'import-file', 'move-up', 'move-down', 'paste', 'select-below'].every((id) => many[id] === false), 'with several rows selected the actions that need one row stand down');
   ok(many.edit && many.delete && many.cut && many.copy, 'while edit, delete, cut and copy act on the set');
   equal(actions.find((action) => action.id === 'edit').describe(), 'Edit 2 selected', 'edit says how many');
   equal(actions.find((action) => action.id === 'delete').describe(), 'Delete 2 rows', 'as does delete');
@@ -291,7 +292,7 @@ function enabledIds(actions) {
   store.commit((model) => addEntity(model, 'HAZ'));
   store.select('ELM-001');
   const enabled = () => Object.fromEntries(actions.map((action) => [action.id, action.enabled()]));
-  const guarded = ['edit', 'select-below', 'new-entity', 'new-related', 'new-folder', 'import', 'move-up', 'move-down', 'cut', 'copy', 'paste', 'delete'];
+  const guarded = ['edit', 'select-below', 'new-entity', 'new-related', 'new-folder', 'import', 'import-file', 'move-up', 'move-down', 'cut', 'copy', 'paste', 'delete'];
   const before = enabled();
   ok(before.edit && before['new-entity'] && before.delete && before.cut, 'with a row selected the model actions are offered');
   store.beginPicking('ELM-001');
@@ -312,7 +313,7 @@ function enabledIds(actions) {
   store.commit((model) => addEntity(model, 'ELM'));
   store.commit((model) => addEntity(model, 'HAZ'));
   store.select('ELM-001');
-  const changers = ['edit', 'select-below', 'new-entity', 'new-related', 'new-folder', 'relate', 'import', 'move-up', 'move-down', 'cut', 'copy', 'paste', 'delete'];
+  const changers = ['edit', 'select-below', 'new-entity', 'new-related', 'new-folder', 'relate', 'import', 'import-file', 'move-up', 'move-down', 'cut', 'copy', 'paste', 'delete'];
   const stay = ['about', 'metamodel'];
   const waits = ['undo', 'redo', 'save', 'open', 'new-project', 'load-example'];
   equal(store.mode(), null, 'with nothing open there is no mode');

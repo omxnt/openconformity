@@ -100,7 +100,7 @@ export function createActions({ store, flows }) {
     {
       id: 'save',
       icon: 'i-save',
-      label: 'Save to file…',
+      label: 'Save project…',
       hint: SAVE_HINT,
       group: 'project',
       toolbar: false,
@@ -237,13 +237,23 @@ export function createActions({ store, flows }) {
     },
     {
       id: 'import',
-      icon: 'i-import',
+      icon: 'i-catalogue',
       label: 'Import from library',
       group: 'library',
       toolbar: true,
       context: true,
       enabled: () => free() && single() && store.hasProject(),
       run: () => flows.importFromLibrary(),
+    },
+    {
+      id: 'import-file',
+      icon: 'i-import',
+      label: 'Import from project…',
+      group: 'library',
+      toolbar: true,
+      context: true,
+      enabled: () => free() && single() && store.hasProject(),
+      run: () => flows.importFromFile(),
     },
     {
       id: 'move-up',

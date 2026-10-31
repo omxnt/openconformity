@@ -63,7 +63,7 @@ ok(projectSweep(model, { ...same, estimationMethod: '' }).entities.every((held) 
   const hidden = hiddenContent(held);
   deepEqual(hidden.entities, [{ id: 'SCN-001', keys: ['initialS', 'residualRating'] }, { id: 'SCN-002', keys: ['initialS'] }, { id: 'SAF-001', keys: ['sil', 'ownLevel'] }, { id: 'SAF-002', keys: ['sil'] }], "every entity holding a value under a choice not in force, the project's or its own, with the keys it holds");
   equal(hidden.count, 4, 'counted by entity');
-  deepEqual(hidden.lines, ['2 accident scenarios under ' + GRAPH, '1 accident scenario under no risk estimation method', '2 safety functions under EN IEC 62061:2021', '1 safety function under no functional safety standard'], 'one line per type and the value the content stood under, an unset choice named as none, a function without a standard counted under the one its level belongs to');
+  deepEqual(hidden.lines, ['2 accident scenarios filled in under ' + GRAPH, '1 accident scenario filled in under no risk estimation method', '2 safety functions filled in under EN IEC 62061:2021', '1 safety function filled in under no functional safety standard'], 'one line per type and the value the content stood under, an unset choice named as none, a function without a standard counted under the one its level belongs to');
   ok(hiddenContent(held).entities.every(({ keys }) => !keys.includes('initialSeverity') && !keys.includes('plr')), 'what the choice in force shows is never listed');
   const unrated = createModel();
   addEntity(unrated, 'SCN', { attributes: { initialRating: 'Tolerable' } });

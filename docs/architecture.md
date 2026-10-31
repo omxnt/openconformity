@@ -102,7 +102,7 @@ Most of the first layer is data. The library and the example are about 6,000 lin
 | `editor.js` | 5 | The attributes of the selection, view-only until Edit and applied on Save |
 | `relationships.js` | 5 | The relationship pane, its list, the picker rows and the messages |
 | `graph.js` | 5 | The neighbourhood graph and its layout |
-| `library.js` | 5 | The library picker over the editor pane |
+| `library.js` | 5 | The library picker over the editor pane, its source the shipped library or a file picked for one opening |
 | `views.js` | 5 | The views pane over the workspace |
 | `flows.js` | 6 | Every flow, a line of questions ending in one commit |
 | `actions.js` | 6 | The one list of actions every menu and toolbar draws from |

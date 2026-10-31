@@ -481,7 +481,7 @@ body {
   display: flex;
   align-items: center;
   gap: 2px;
-  height: 32px;             /* $spacing-07 */
+  height: 33px;             /* a button's 32px and the border, the height a pane head with buttons takes */
   padding: 0 4px;           /* $spacing-02 */
   background: var(--layer);
   border-bottom: 1px solid var(--border-subtle);
@@ -1366,13 +1366,10 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .library-split { flex: 1; min-height: 0; display: flex; border-bottom: 1px solid var(--border-subtle); }
 .library-side { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .library-side.library-tree { flex: 0 0 40%; }
-.library-side-head { display: flex; align-items: center; gap: 8px; flex: none; height: 32px; padding: 0 16px; background: var(--layer); border-bottom: 1px solid var(--border-subtle); }  /* $spacing-07, $spacing-05, $heading-compact-01 */
-.library-side-head .library-side-title { font-weight: 600; }  /* $heading-compact-01 */
-.library-side-head .pane-head-name { min-width: 0; font-weight: 400; }
-.library-side-head .designation { flex: none; white-space: nowrap; }
-.library-side-head .pane-head-actions { margin-right: -16px; }  /* the magnifier flush with the edge, as in a pane head */
-.library-list { flex: 1; min-height: 0; overflow: auto; padding: 8px 0; }  /* $spacing-03 */
+.library-list { flex: 1; min-height: 0; overflow: auto; padding: 4px 0; }  /* $spacing-02, the navigator's tree padding, so the two trees' rows stand level */
 .library-preview { flex: 1; min-height: 0; overflow: auto; padding-bottom: 16px; }  /* $spacing-05 */
+.library-preview-head { display: flex; align-items: center; height: 32px; padding: 0 16px; color: var(--text-second); background: var(--layer); border-bottom: 1px solid var(--border-subtle); }
+.library-preview-head .pane-head-name { min-width: 0; color: var(--text); }  /* $spacing-07, $spacing-05, $heading-compact-01 */
 /* The select-all box in a picker's head, with the count beside it: what is shown picked or cleared as one. */
 .head-count { color: var(--text-second); }
 .library-row { display: flex; align-items: center; gap: 8px; height: var(--row); padding-right: 16px; white-space: nowrap; cursor: default; }  /* $spacing-03, $spacing-05 */
@@ -1387,8 +1384,6 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .library-preview .cells { grid-template-columns: minmax(0, 1fr); }  /* one column, the preview being narrow */
 .library-preview .tabs { overflow-x: auto; scrollbar-width: none; }  /* a tab row wider than the preview scrolls */
 .library-note { margin: 0; padding: 16px; color: var(--text-second); }  /* $spacing-05 */
-.library-into { display: flex; justify-content: space-between; gap: 16px; margin: 8px 16px; color: var(--text-second); }  /* $spacing-03, $spacing-05 */
-.library-hint { font-size: 12px; letter-spacing: 0.32px; color: var(--text-helper); }  /* $helper-text-01 */
 
 /* ---------- Diagram editor ---------- */
 

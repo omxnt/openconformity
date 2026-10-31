@@ -945,13 +945,23 @@ When the user chooses a project template, the software shall fetch it from the h
 
 ---
 
-#### F-PER-012 Shipped library
+#### F-PER-012 Import from library
 
 `ubiquitous`
 
 The software shall ship a library with it, and shall offer each root folder of the library as a catalogue to import from, the picks of all catalogues importing together.
 
 > *The library is what makes a new project start from something, the legislation, a project structure, the phases of a machine's life. It ships as a module because the software fetches nothing (N-OPS-002), and it is one project file so that one schema and one loader serve it (F-PER-002). What an import copies is F-MOD-010.*
+
+---
+
+#### F-PER-013 Import from project
+
+`event driven`
+
+When the user imports from a project, the software shall read the project's file through the checks a project file passes and shall offer the project in the library as its one catalogue, keeping nothing of it once the library closes.
+
+> *A user who enters a standard with its requirements wants it in the next project, and F-PER-002 said a library of the user's own is built as a project is, when that function comes. The file passes the same gates as a file that opens as the project, version, validity and migration, so it can never bypass what a file cannot. The project lives in memory for the library alone, since a file on disk costs one dialog to pick again, since what the software keeps it states (N-SEC-005), and since a kept copy goes stale. Two projects open at once would double the workspace, the history and the storage for what is a copy across, which is an import (F-MOD-010).*
 
 ### 4.7 Drawings
 

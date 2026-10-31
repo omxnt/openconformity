@@ -330,14 +330,14 @@ def drive_017(page):
       const input = document.querySelector('input.field-input, textarea.field-input');
       input.value = input.value + ' typed'; input.dispatchEvent(new Event('input', { bubbles: true }));
       byText('.menubar-item', 'File').click(); await wait(250);
-      must(byText('.menu-entry', 'Save to file')?.disabled === true, 'under an edit Save to file stands down');
+      must(byText('.menu-entry', 'Save project')?.disabled === true, 'under an edit Save project stands down');
       document.body.click(); await wait(200);
       key(document.querySelector('.tree-row.selected') ?? document.body, { key: 'Escape' }); await wait(300);
       must(dialogTitle() === 'Discard the changes?', 'Escape from the tree asks to discard the dirty draft');
       byText('.dialog-button', 'Discard').click(); await wait(300);
       must(!document.querySelector('.form-button.button-primary'), 'and leaves the edit');
       byText('.menubar-item', 'File').click(); await wait(250);
-      must(byText('.menu-entry', 'Save to file')?.disabled === false, 'Save to file is offered again');
+      must(byText('.menu-entry', 'Save project')?.disabled === false, 'Save project is offered again');
       document.body.click(); await wait(200);
     """))
 
@@ -528,7 +528,7 @@ def drive_024(page):
       must(empty.join() === '–,–', 'an empty tab shows its fields with the dash: ' + empty.join());
       must(!document.querySelector('.library-preview .notice'), 'and no notice is placed');
       document.querySelector('.library-row[data-id="F-19"]').click(); await wait(200);
-      must(document.querySelector('.library-preview .library-note').textContent === 'Check the catalogue to pick everything in it.', 'a catalogue row says what checking it does');
+      must(document.querySelector('.library-preview .library-preview-head').textContent === 'Nothing to preview', 'a catalogue row leaves the preview with its label');
     """))
 
 
@@ -590,6 +590,54 @@ def drive_026(page):
     """))
 
 
+
+def drive_027(page):
+    page.eval(script("""
+      await loadExample();
+      const entity = await firstEntity();
+      entity.click(); await wait(300);
+      byText('.menubar-item', 'Edit').click(); await wait(250);
+      must(byText('.menu-entry', 'Import from project…'), 'the Edit menu offers Import from project beside Import from library');
+    """))
+    # The entry is clicked through the browser's input layer, so the click counts as the user's and the file input may open.
+    page.call('Page.setInterceptFileChooserDialog', {'enabled': True}, session=True)
+    box = page.eval("(() => { const r = [...document.querySelectorAll('.menu-entry')].find((e) => e.textContent.trim() === 'Import from project…').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()")
+    for kind in ('mousePressed', 'mouseReleased'):
+        page.call('Input.dispatchMouseEvent', {'type': kind, 'x': box[0], 'y': box[1], 'button': 'left', 'clickCount': 1}, session=True)
+    root = page.call('DOM.getDocument', {}, session=True)['root']['nodeId']
+    node = page.call('DOM.querySelector', {'nodeId': root, 'selector': '#file-input'}, session=True)['nodeId']
+    page.call('DOM.setFileInputFiles', {'nodeId': node, 'files': [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'schema-2.json')]}, session=True)
+    page.eval(script("""
+      await wait(800);
+      must(byText('#pane-editor .head-title', 'Import from [EX-1] Example project') && document.querySelector('#pane-editor .head-count').hidden, 'the picker opens on the project, named in the head, the count silent: ' + document.querySelector('#pane-editor .head-title')?.textContent);
+      const shelves = [...document.querySelectorAll('.library-row.catalogue')];
+      must(shelves.length === 1 && shelves[0].textContent.includes('[EX-1] Example project') && shelves[0].querySelector('use[href="#i-project"]'), 'the project stands as the one root row, with its icon and label');
+      must(shelves[0].nextElementSibling?.getAttribute('aria-level') === '2', "with the file's root beneath it");
+      must(byText('#pane-editor .library-preview-head', 'Nothing to preview'), 'the preview row carries its one label while nothing is highlighted');
+      shelves[0].click(); await wait(300);
+      const projectTabs = [...document.querySelectorAll('.library-preview .tabs .tab')].map((t) => t.textContent);
+      must(!document.querySelector('#pane-editor .library-preview-head') && projectTabs.join() === 'Project,Revisions,Settings,Notes', "the project row previews the project's own tabs in that row: " + projectTabs.join());
+      const counted = () => parseInt(document.querySelector('#status-size').textContent, 10);
+      const before = counted();
+      const fileEntity = () => [...document.querySelectorAll('.library-row')].find((row) => !row.dataset.id.startsWith('F-'));
+      for (let i = 0; i < 40 && !fileEntity(); i += 1) {
+        const closed = [...document.querySelectorAll('.library-row[aria-expanded="false"]')][0];
+        if (!closed) break;
+        closed.querySelector('.twisty').click(); await wait(100);
+      }
+      must(fileEntity(), 'the file opens to its entities');
+      fileEntity().click(); await wait(300);
+      must(!document.querySelector('#pane-editor .library-preview-head') && document.querySelector('#pane-editor .library-preview .tabs'), 'a highlighted entity previews its own tabs in that row');
+      fileEntity().querySelector('.pick').dispatchEvent(new MouseEvent('click', { bubbles: true, altKey: true })); await wait(200);
+      must(document.querySelector('#pane-editor .head-count').textContent === '1 entity picked', 'the count says what is picked: ' + document.querySelector('#pane-editor .head-count').textContent);
+      byText('#pane-editor .button-primary', 'Import').click(); await wait(600);
+      must(counted() === before + 1, 'a pick lands as one copy in the project: ' + document.querySelector('#status-size').textContent);
+      byText('#pane-editor .ghost-button', 'Cancel').click(); await wait(300);
+      await menu('Edit', 'Import from library'); await wait(500);
+      must(byText('#pane-editor .head-title', 'Import from library') && document.querySelectorAll('.library-row.catalogue').length >= 3, 'Import from library opens on the shipped catalogues, the project gone');
+    """))
+
+
 DRIVES = [
     ('V-DEM-001', 'Pane headers are landmarks', drive_001),
     ('V-DEM-002', 'The minimum viewport notice', drive_002),
@@ -598,7 +646,7 @@ DRIVES = [
     ('V-DEM-006', 'A selected entity shows its attributes', drive_006),
     ('V-DEM-015', 'The relationship pane keeps its head when nothing is selected', drive_015),
     ('V-DEM-016', 'Selecting from the list reveals the entity in the tree', drive_016),
-    ('V-DEM-017', 'Save to file waits for an open edit', drive_017),
+    ('V-DEM-017', 'Save project waits for an open edit', drive_017),
     ('V-DEM-019', 'Cut and paste in the tree', drive_019),
     ('V-DEM-020', 'Copy and paste in the tree', drive_020),
     ('V-DEM-021', 'Select several rows and act on the set', drive_021),
@@ -607,6 +655,7 @@ DRIVES = [
     ('V-DEM-024', 'The library preview is the editor\'s view', drive_024),
     ('V-DEM-025', 'The navigator folds to its toolbar', drive_025),
     ('V-DEM-026', 'An action reveals the selection it acts on', drive_026),
+    ('V-DEM-027', 'Import from a project', drive_027),
 ]
 
 

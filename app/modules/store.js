@@ -163,6 +163,8 @@ export function createStore({ storage, session = null, retention = memoryRetenti
   let messagesOpen = false;
   /** Whether the library picker stands over the editor pane: opened from the toolbar, closed by its X or Escape, never kept across a reload. */
   let libraryOpen = false;
+  /** @type {{ model: import('./model.js').Model, name: string, rootId: string }|null} a project from a file the library shows for this opening, its name as the navigator labels a project, and the row it stands under */
+  let librarySource = null;
   /** Whether the diagram editor stands over the whole workspace: opened from a diagram in an edit, closed by Apply or Cancel, never kept across a reload. */
   let drawingOpen = false;
   /** Whether the editor holds an open edit, told by the editor so the actions can ask the store alone. */
@@ -530,6 +532,7 @@ export function createStore({ storage, session = null, retention = memoryRetenti
       relationshipView = 'graph';
       messagesOpen = false;
       libraryOpen = false;
+      librarySource = null;
       drawingOpen = false;
       for (const code of Object.keys(chosenTabs)) delete chosenTabs[code];
       persistFailed = false;
@@ -1039,11 +1042,16 @@ export function createStore({ storage, session = null, retention = memoryRetenti
      * to the editor.
      * @param {boolean} open
      */
-    setLibraryOpen(open) {
-      if (open === libraryOpen) return;
+    setLibraryOpen(open, source = null) {
+      const next = open ? source : null;
+      if (open === libraryOpen && next === librarySource) return;
       libraryOpen = open;
+      librarySource = next;
       notify();
     },
+
+    /** The project from a file the open library shows in place of the shipped one, or null for the shipped one. */
+    librarySource: () => librarySource,
 
     /** Whether the messages stand over the relationship pane. */
     messagesOpen: () => messagesOpen,

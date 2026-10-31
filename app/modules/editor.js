@@ -794,6 +794,17 @@ export function createEditor({
     mount(node.id, node.type, node.attributes, false, { into });
   }
 
+  /**
+   * A project's tabs and fields read into a container, as the project
+   * view shows the open project, for a project previewed from a file.
+   * @param {import('./model.js').Model} model
+   * @param {HTMLElement} into
+   */
+  function showProject(model, into) {
+    current = null;
+    mount(null, 'PROJECT', { name: model.name, ...model.attributes }, false, { into });
+  }
+
   function renderEdit(node) {
     current = node;
     renderHead(node, saveCancel(save));
@@ -938,5 +949,5 @@ export function createEditor({
   /** Save the open edit as its Save button would, for the keys that mean save. */
   const submit = () => /** @type {HTMLElement|null} */ (head.querySelector('.form-button.button-primary'))?.click();
 
-  return { render, beginEdit, beginBulkEdit, endEdit, hasUnconfirmedEdit, submit, save, showEntity, editing: () => mode === 'edit' };
+  return { render, beginEdit, beginBulkEdit, endEdit, hasUnconfirmedEdit, submit, save, showEntity, showProject, editing: () => mode === 'edit' };
 }
