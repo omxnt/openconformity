@@ -79,7 +79,7 @@ Each scenario shall carry a status, whether what remains of it is acceptable, wi
 | `app/` at the released commit | The software, as the host serves it. |
 | `app/_headers` | The response headers the host applies to the software. |
 | The main branch | The source the host deploys. |
-| The release process | The checks a commit passes before it reaches main. |
+| The release process | The checks a commit passes before it reaches main, and the workflow that attaches the software to a release. |
 
 ### 2.2 Out of scope
 
@@ -346,7 +346,7 @@ Each scenario shall carry a status, whether what remains of it is acceptable, wi
 | CT-27 | Retired. A saved file's name shall hold letters, digits and dashes only. |  | `files.js` `filenameFor` |  |  |
 | CT-28 | Nothing shall change the model while a drawing is open in the editor. | [F-DRW-003](../specs/requirements.md#f-drw-003-external-drawing-editor) | `actions.js` `createActions` | [V-TST-003](verification.md#21-tests), [V-TST-016](verification.md#21-tests), [V-TST-018](verification.md#21-tests), [V-TST-019](verification.md#21-tests), [V-DEM-008](verification.md#23-demonstrations) | Partly |
 | CT-29 | The host shall serve each file as the released commit holds it, with no feature that rewrites or injects, verified at each release. | [C-DEV-007](../specs/requirements.md#c-dev-007-deployment-integrity) | The host's settings | [V-ANA-011](verification.md#24-analyses) | Manual |
-| CT-30 | A commit shall reach main only after the test suite and the browser drives pass on GitHub, which a rule on main requires of the commit pushed. | [C-DEV-006](../specs/requirements.md#c-dev-006-release-verification) | `.github/workflows/check.yml`, the rule on main | [V-ANA-010](verification.md#24-analyses) | Manual |
+| CT-30 | A commit shall reach main only after the test suite and the browser drives pass on GitHub, which a rule on main requires of the commit pushed. The release workflow is the one job with write access to the repository, it runs on a pushed version tag alone, and it writes nothing but the zip of `app/` at that tag onto the release. | [C-DEV-006](../specs/requirements.md#c-dev-006-release-verification) | `.github/workflows/check.yml`, `.github/workflows/release.yml`, the rule on main | [V-ANA-010](verification.md#24-analyses) | Manual |
 | CT-31 | Every change shall be reviewed by the maintainer before it enters the repository. | [C-DEV-008](../specs/requirements.md#c-dev-008-change-review) | The repository's working rules | [V-ANA-012](verification.md#24-analyses) | Manual |
 | CT-32 | Vulnerabilities shall be reportable privately, with the scope, the accepted risks, how to test and a response aim published where tools look. | [C-PRJ-006](../specs/requirements.md#c-prj-006-vulnerability-reporting) | `SECURITY.md`, `.well-known/security.txt` on both origins, the repository's settings | [V-INS-010](verification.md#22-inspections), [V-ANA-005](verification.md#24-analyses) | Partly |
 | CT-33 | Every third-party asset shall be recorded with its source, version and licence. | [C-TEC-005](../specs/requirements.md#c-tec-005-third-party-assets) | `app/assets/*/ORIGIN.md` | [V-INS-015](verification.md#22-inspections), [V-INS-017](verification.md#22-inspections), [V-ANA-016](verification.md#24-analyses) | Partly |

@@ -1,0 +1,32 @@
+# The offline copy on each release: on a pushed version tag, app/ zipped
+# as it stands at the tag and attached to the release of that tag, the
+# release drafted first where none exists yet. The one job with write
+# access, and it runs on a tag alone, never on a branch. Nothing here
+# enters the software.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip the software at the tag
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          cp -r app "openconformity-$version"
+          zip -r "openconformity-$version.zip" "openconformity-$version"
+          echo "asset=openconformity-$version.zip" >> "$GITHUB_ENV"
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --title "$GITHUB_REF_NAME" --notes "Unzip and serve the folder, for example with python3 -m http.server 8000 from inside it, then open http://localhost:8000."
+          gh release upload "$GITHUB_REF_NAME" "$asset" --repo "$GITHUB_REPOSITORY" --clobber

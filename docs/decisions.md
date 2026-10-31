@@ -1159,6 +1159,16 @@ The project's five revision fields, version, date, author, role and changes, bec
 
 ---
 
+### D-135 The software attached to each release
+
+`2026-10-31` `repository`
+
+Each release carries one asset, a zip of `app/` as it stands at the tag, named openconformity-<version>.zip and unzipping to a folder of that name. A workflow builds it on a pushed version tag and attaches it to the release of that tag, drafting the release where none exists yet, so the maintainer publishes the draft with the changelog entry. The release notes say that the folder is served, not opened, with the one-line command that does it. The zip holds `app/` alone, since the licence and the project schema already ride inside it.
+
+> *A technical file is kept for years after the last unit is placed on the market, and a citation of a software version is worth something only if the version can be produced. A tag is enough for a developer and not for a manufacturer or a reviewer, who wants a file to download. The zip is built by a workflow from the tag so no one can attach the wrong files, and the workflow is the one job with write access, scoped to a tag, which the security model records. The software is ES modules and a browser will not load them from disk, so the note is honest about serving the folder. A single-file build or a desktop wrapper would be a different piece of work and neither is in the stack. Settles #44.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.
