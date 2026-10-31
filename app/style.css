@@ -440,7 +440,7 @@ body {
   display: flex;
   align-items: center;
   gap: 16px;                /* $spacing-05 */
-  min-height: 32px;         /* $spacing-07 */
+  height: 33px;             /* a button's 32px and the border, the same for every head and toolbar so the rows beneath stand level */
   padding: 0 0 0 16px;      /* $spacing-05 */
   background: var(--layer);
   border-bottom: 1px solid var(--border-subtle);

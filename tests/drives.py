@@ -659,6 +659,25 @@ def drive_028(page):
     """))
 
 
+def drive_029(page):
+    page.eval(script("""
+      await loadExample();
+      const filter = document.querySelector('#navigator-filter'); filter.value = 'ELM-001'; filter.dispatchEvent(new Event('input', { bubbles: true })); await wait(400);
+      [...document.querySelectorAll('.tree-row')].find((x) => x.dataset.id === 'ELM-001').click(); await wait(300);
+      const edit = () => [...document.querySelectorAll('#editor-head button')].find((b) => b.querySelector('use[href="#i-edit"]'));
+      edit().click(); await wait(400);
+      byText('#editor-head .ghost-button', 'Cancel').click(); await wait(400);
+      must(!dialogTitle() && edit(), 'an untouched edit of an entity with a diagram closes on Cancel with no question');
+      edit().click(); await wait(400);
+      byText('#editor-head .button-primary', 'Save').click(); await wait(400);
+      must(!dialogTitle() && edit(), 'and saves with no question');
+      byText('#editor-body .tab', 'Diagram').click(); await wait(300);
+      must(document.querySelector('#editor-body .drawing-image'), 'the diagram still there afterwards');
+      const r = (sel) => Math.round(document.querySelector(sel).getBoundingClientRect().bottom);
+      must(r('#navigator-toolbar') === r('#editor-head') && r('#navigator-search') === r('#editor-body .tabs'), 'the navigator toolbar and filter stand level with the editor head and tabs: ' + [r('#navigator-toolbar'), r('#editor-head'), r('#navigator-search'), r('#editor-body .tabs')].join());
+    """))
+
+
 DRIVES = [
     ('V-DEM-001', 'Pane headers are landmarks', drive_001),
     ('V-DEM-002', 'The minimum viewport notice', drive_002),
@@ -678,6 +697,7 @@ DRIVES = [
     ('V-DEM-026', 'An action reveals the selection it acts on', drive_026),
     ('V-DEM-027', 'Import from a project', drive_027),
     ('V-DEM-028', 'Messages as a tab of the relationship pane', drive_028),
+    ('V-DEM-029', 'An untouched edit asks nothing, and the panes stand level', drive_029),
 ]
 
 

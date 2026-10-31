@@ -29,6 +29,7 @@ import { editDrawing } from './drawing-editor.js';
 export function drawingCell({ value, editing, definition = null, dialogs = null, store = null, surface = null, subject = () => 'the entity' }) {
   let text = value ?? '';
   const hidden = editing ? el('input', { attributes: { type: 'hidden', 'data-key': definition.key } }) : null;
+  if (hidden) hidden.value = text;
   const body = el('div', { className: 'drawing-body' });
   const ghost = (label, glyph, onPick, danger = false) => {
     const node = el('button', { className: `ghost-button${danger ? ' ghost-danger' : ''}`, attributes: { type: 'button' } }, [icon(glyph), el('span', { text: label })]);
