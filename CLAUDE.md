@@ -45,6 +45,7 @@ The interface follows the IBM Carbon Design System, its colour tokens, spacing s
 | `docs/security.md` | Security model, threats and controls | Changing what enters, leaves or is stored |
 | `docs/verification.md` | Each requirement mapped to its tests | Adding a requirement or a test block |
 | `specs/shortcuts.md` | Every keyboard path through the software | Adding or changing a key |
+| `specs/release.md` | Release procedure | Making a release |
 | `specs/template.md` | Document form and structure | Writing or updating a document |
 
 ## Verification
