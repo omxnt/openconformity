@@ -66,6 +66,8 @@ export async function showAbout(dialogs, store = null) {
             text(' · '),
             link('LICENSE.txt', 'EUPL-1.2'),
             text(' · '),
+            link('project.schema.json', 'Project schema'),
+            text(' · '),
             link('https://openconformity.org', 'openconformity.org'),
             text(' · '),
             link('https://github.com/omxnt/openconformity', 'Source on GitHub'),

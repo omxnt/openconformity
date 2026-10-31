@@ -185,9 +185,9 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
 {
   const files = [...(globalThis.arguments ?? [])];
   ok(files.includes('index.html') && files.includes('404.html') && files.includes('modules/app.js'), `run.sh hands over the ${files.length} files under app/`);
-  const kinds = new Set(['html', 'css', 'js', 'svg', 'png', 'woff2', 'txt', 'md']);
+  const kinds = new Set(['html', 'css', 'js', 'svg', 'png', 'woff2', 'txt', 'md', 'json']);
   const foreign = files.filter((path) => path !== '_headers' && !kinds.has(path.slice(path.lastIndexOf('.') + 1)));
-  ok(foreign.length === 0, `every file is markup, style, script, an image, a font or a text${foreign.length > 0 ? ` (not: ${foreign.join(', ')})` : ''}`);
+  ok(foreign.length === 0, `every file is markup, style, script, an image, a font, a text or a schema${foreign.length > 0 ? ` (not: ${foreign.join(', ')})` : ''}`);
   ok(files.every((path) => !path.startsWith('functions/') && path !== '_worker.js' && path !== '_routes.json'), 'and none is code the host would run');
   const code = (source) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   ok(sources.every(([, source]) => [...code(source).matchAll(/\b(?:from|import) '([^']+)'/g)].every(([, target]) => target.startsWith('.')) && !/\bimport\(/.test(code(source))), 'every import is a relative path to a file of the software, none loaded on demand');
@@ -218,6 +218,13 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
   ok(readFile('../app/LICENSE.txt').includes('EUROPEAN UNION PUBLIC LICENCE v. 1.2'), 'the EUPL-1.2 text is reachable at LICENSE.txt');
   ok(readFile('../app/assets/fonts/LICENSE.txt').includes('SIL OPEN FONT LICENSE'), 'the OFL rides with the fonts');
   ok(readFile('../app/assets/icons/LICENSE.txt').includes('Apache License'), 'the Apache licence rides with the icons');
+}
+
+// --- V-INS-026 The project schema rides with the software (F-PER-001) --------
+
+{
+  ok(readFile('../app/project.schema.json') === readFile('../specs/project.schema.json'), 'the schema served beside the software is the specification, byte for byte');
+  ok(readFile('../app/modules/about.js').includes("link('project.schema.json', 'Project schema')"), 'and About links it');
 }
 
 // --- V-INS-016 No standard's content is transcribed (C-PRJ-005) --------------

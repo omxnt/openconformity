@@ -286,6 +286,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-INS-013 | Pin | [test-pins.js](../tests/test-pins.js) | The file surface stays on the baseline |
 | V-INS-014 | Pin | [test-pins.js](../tests/test-pins.js) | The shipped data opens without a question |
 | V-INS-015 | Pin | [test-pins.js](../tests/test-pins.js) | The licences ride with the software |
+| V-INS-026 | Pin | [test-pins.js](../tests/test-pins.js) | The project schema rides with the software |
 | V-INS-016 | Pin | [test-pins.js](../tests/test-pins.js) | No standard's content is transcribed |
 | V-INS-017 | Pin | [test-pins.js](../tests/test-pins.js) | Every glyph drawn is in the sprite, with its provenance |
 | V-INS-018 | Pin | [test-pins.js](../tests/test-pins.js) | The ways into a project are the actions themselves |
@@ -447,7 +448,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | F-VIE-003 | Risk assessment | V-TST-159, V-TST-160 | Tested |
 | F-VIE-004 | Safety function specification | V-TST-163 | Tested |
 | F-VIE-005 | Model workbook | V-TST-212 | Tested |
-| F-PER-001 | Project persistence | V-TST-029, V-TST-030, V-TST-032, V-TST-033, V-TST-034, V-TST-037, V-TST-039, V-TST-050, V-TST-181, V-TST-076, V-INS-013, V-TST-157, V-DEM-017, V-DEM-018 | Partly |
+| F-PER-001 | Project persistence | V-TST-029, V-TST-030, V-TST-032, V-TST-033, V-TST-034, V-TST-037, V-TST-039, V-TST-050, V-TST-181, V-TST-076, V-INS-013, V-INS-026, V-TST-157, V-DEM-017, V-DEM-018 | Partly |
 | F-PER-002 | Library persistence | V-TST-069 | Tested |
 | F-PER-003 | Schema version | V-TST-033 | Tested |
 | F-PER-004 | Version migration | V-TST-035, V-TST-190, V-TST-213, V-INS-025 | Tested |

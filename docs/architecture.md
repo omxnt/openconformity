@@ -30,6 +30,7 @@ This document describes how the software in `app/` is built. It names the princi
 | `_headers` | The response headers the host sends, the policy among them |
 | `.well-known/security.txt` | Where to report a vulnerability, in the form security tools read |
 | `LICENSE.txt` | The software's licence, served beside it |
+| `project.schema.json` | The project file's schema, a copy of `specs/project.schema.json`, served beside the software and linked from About |
 
 ### 2.2 Layers
 
