@@ -1742,25 +1742,6 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
    $layer-accent with a $border-strong divider, the open one on $layer
    with the $border-interactive top edge, the body beneath on that same
    layer. */
-.view-head { padding-left: 0; background: var(--background); border-bottom: none; align-items: flex-end; }
-.contained-tabs { display: flex; flex: 1; align-self: stretch; padding-left: 16px; }  /* $spacing-05 */
-.ctab {
-  height: 40px;
-  padding: 0 16px;          /* $spacing-05 */
-  border: none;
-  border-right: 1px solid var(--border-strong);
-  background: var(--layer-accent);
-  color: var(--text-second);
-  font: inherit;            /* $body-compact-01 */
-  letter-spacing: inherit;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.ctab:last-child { border-right: none; }
-.ctab:hover { background: var(--hover); color: var(--text); }
-.ctab[aria-selected="true"] { background: var(--layer); color: var(--text); font-weight: 600; box-shadow: inset 0 2px 0 var(--accent); }
-.ctab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.view-head .pane-head-actions { align-self: stretch; }
 .pane-view .pane-body { display: flex; flex-direction: column; background: var(--layer); overflow: hidden; }
 .pane-view .tabs { background: var(--layer); }
 .view-scroll { flex: 1; min-height: 0; overflow: auto; padding: 16px 16px 64px; }  /* $spacing-05 */

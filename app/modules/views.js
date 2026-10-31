@@ -2,8 +2,8 @@
  * The views pane, showing the open view over the whole workspace, and
  * the pure parts a view's description is read with. A view is a pure
  * description built from the model; this module renders any such
- * description as Carbon data tables under contained tabs for the views
- * and line tabs for the sections, sortable by column, an entity in a
+ * description as Carbon data tables under a head naming the view and
+ * line tabs for the sections, sortable by column, an entity in a
  * cell a way to the editor, a block's headings above its tables and its
  * figures, and
  * saves it as the view offers: as an Excel workbook, a sheet per
@@ -13,7 +13,7 @@
  * function specification reads a field as.
  */
 
-import { el, icon, tooltipOn, download } from './dom.js';
+import { el, icon, download } from './dom.js';
 import { ENTITY_TYPES } from './metamodel.js';
 import { TYPE_ICONS } from './icons.js';
 import { entityLabel } from './queries.js';
@@ -391,28 +391,28 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
     return el('table', { className: spec.spec ? 'data spec' : 'data' }, [el('thead', {}, headRows(spec.columns, key, sortable)), el('tbody', {}, rows)]);
   }
 
+  /**
+   * The head as every pane's: the open view's name, then Close and
+   * Export at the right, Export as Markdown before them where a view
+   * offers it. The view is switched from the View menu alone.
+   */
   function renderHead(open, built) {
     head.textContent = '';
-    const tabs = el('nav', { className: 'contained-tabs', attributes: { 'aria-label': 'Views' } });
-    for (const view of VIEWS) {
-      const tab = el('button', { className: 'ctab', text: view.name, attributes: { type: 'button', role: 'tab', 'aria-selected': String(view.id === open.id) } });
-      tab.addEventListener('click', () => store.openView(view.id));
-      tabs.appendChild(tab);
-    }
-    head.appendChild(tabs);
+    const view = VIEWS.find((held) => held.id === open.id) ?? VIEWS[0];
+    head.appendChild(el('span', { className: 'head-title', text: view.name }));
+    head.appendChild(el('span', { className: 'toolbar-spacer' }));
     const exports = built.exports ?? ['excel'];
-    const saves = [];
-    if (exports.includes('excel')) saves.push(saveButton('Save as Excel', saveExcel));
-    if (exports.includes('markdown')) saves.push(saveButton('Save as Markdown', saveMarkdown));
-    const close = tooltipOn(el('button', { className: 'ghost-button ghost-icon', attributes: { type: 'button' } }, [icon('i-close')]), 'Close the view', { align: 'end' });
-    close.addEventListener('click', onClose);
-    head.appendChild(el('div', { className: 'pane-head-actions' }, [...saves, close]));
+    const actions = [];
+    if (exports.includes('markdown')) actions.push(actionButton('Export as Markdown', 'ghost-button', saveMarkdown));
+    actions.push(actionButton('Close', 'ghost-button', onClose));
+    if (exports.includes('excel')) actions.push(actionButton('Export', 'form-button button-primary', saveExcel));
+    head.appendChild(el('div', { className: 'pane-head-actions' }, actions));
   }
 
-  /** A save action in the view's head. */
-  function saveButton(text, save) {
-    const button = el('button', { className: 'ghost-button', attributes: { type: 'button' } }, [el('span', { text })]);
-    button.addEventListener('click', save);
+  /** An action in the view's head. */
+  function actionButton(text, className, act) {
+    const button = el('button', { className, text, attributes: { type: 'button' } });
+    button.addEventListener('click', act);
     return button;
   }
 

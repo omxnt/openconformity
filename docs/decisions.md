@@ -1189,6 +1189,16 @@ The messages are the third tab of the relationship pane, after Graph and List, n
 
 ---
 
+### D-139 The views pane headed as every pane is
+
+`2026-10-31` `product`
+
+The views pane shows one view at a time under a head like every pane's, the view's name at the left and Close and Export at the right, Export the primary button and Close the ghost, with the view's sheets as a tab row beneath. The views are switched from the View menu alone. The contained tabs that named the three views in the head, the Save as Excel link and the close icon are gone.
+
+> *The other modes put their title and their actions in a head and their parts in a tab row beneath, and the views pane was the one that put a switch in its head and its actions in the tab row's margin. One view at a time is how an export is used, opened, read, saved, closed, and the artefact tabs doubled the View menu with the one tab style the app used nowhere else. Close rather than Cancel since the view holds nothing to drop. Export rather than Save since the requirement calls them exportable views and Save is the project's word, and the format is unnamed while every export is Excel, the file saying .xlsx, with Export as Markdown to stand beside it should that return.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

@@ -487,8 +487,8 @@ def drive_023(page):
       must(viewing.Edit === true && viewing.New === true && viewing.Delete === true, 'while a view is open the changers stand down: ' + JSON.stringify(viewing));
       const viewEntry = async () => { for (let i = 0; i < 2; i += 1) { byText('.menubar-item', 'View').click(); await wait(250); const e = byText('.menu-entry', 'Risk assessment report'); if (e) { const state = e.disabled; document.body.click(); await wait(200); return state; } } return 'absent'; };
       must((await viewEntry()) === false, 'while switching views stays offered');
-      const closeView = [...document.querySelectorAll('#pane-view button')].find((b) => (b.getAttribute('aria-label') || '').startsWith('Close'));
-      must(closeView, 'the view offers Close');
+      const closeView = byText('#pane-view .ghost-button', 'Close');
+      must(closeView && byText('#pane-view .head-title', 'Risk assessment report') && byText('#pane-view .button-primary', 'Export'), 'the view head names the view and offers Close and Export');
       closeView.click(); await wait(400);
       must(document.querySelector('#pane-view').hidden, 'and closes');
       [...document.querySelectorAll('#editor-head button')].find((b) => b.querySelector('use[href="#i-edit"]')).click(); await wait(300);
