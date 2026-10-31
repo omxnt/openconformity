@@ -1219,6 +1219,16 @@ In a pane's head, Cancel and Close are Carbon's secondary button, filled gray, s
 
 ---
 
+### D-142 The relationship tabs always offered, the head's buttons filling the row
+
+`2026-10-31` `product`
+
+Graph, List and Messages are offered whatever is selected. With no entity selected Graph and List show the empty state, Nothing selected, and only the filter stands down. In a pane's head the filled buttons fill the row's height, touch each other and sit flush with the edge, as the icon buttons do.
+
+> *With the project row selected the head showed Graph at full strength as the selected tab, List greyed as disabled and Messages live, three states for two tabs. Disabled is Carbon's word for content that is not there, and the content is there, an empty state the body already shows, so the tabs stay live. The filled buttons stood a pixel short of the row with air before the edge, a margin the ghost buttons once needed, where Carbon's footer buttons fill their row and touch.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

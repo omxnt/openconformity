@@ -758,8 +758,7 @@ select.field-input.wide { max-width: none; }
 .form-button.button-primary:hover:not(:disabled) { background: var(--button-primary-hover); }
 .form-button.button-primary:active:not(:disabled) { background: var(--button-primary-active); }
 .form-button.button-primary:disabled { background: var(--button-disabled); color: var(--on-color-disabled); cursor: not-allowed; }
-.pane-head-actions .form-button { align-self: center; margin-right: 4px; }  /* $spacing-02 */
-.pane-head-actions .form-button.button-secondary { margin-right: 0; }  /* the secondary touches the primary, as Carbon's modal footer has it */
+.pane-head-actions .form-button { align-self: stretch; height: auto; margin: 0; }  /* a button fills the row, touches its neighbour and sits flush with the edge, as Carbon's modal footer has them */
 
 .field { padding: 12px 16px 0; }  /* $spacing-04, $spacing-05 */
 .field:last-child { padding-bottom: 16px; }

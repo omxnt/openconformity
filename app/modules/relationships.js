@@ -251,8 +251,9 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
   /**
    * The head: the view tabs, the filter, Add relationship or the picker's
    * Done and Cancel, and the collapse toggle. Idle, with no entity
-   * selected, the head stays and every control but the collapse toggle
-   * is disabled, so the layout holds and the controls stay in view.
+   * selected, the head stays with its tabs live over the empty state,
+   * and every other control but the collapse toggle is disabled, so the
+   * layout holds and the controls stay in view.
    * @param {boolean} picking
    * @param {boolean} [idle]
    */
@@ -270,11 +271,10 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
         text: label,
         attributes: { type: 'button', role: 'tab', 'aria-selected': String(view === value), tabindex: view === value ? '0' : '-1' },
       });
-      tab.disabled = idle && value !== 'messages';
       tab.addEventListener('click', () => store.setRelationshipView(value));
       tabs.appendChild(tab);
     }
-    if (!idle) {
+    {
       tabKeys(tabs, (i) => {
         store.setRelationshipView(views[i][0]);
         /** @type {HTMLElement|null} */ (head.querySelector('.tab[aria-selected="true"]'))?.focus();

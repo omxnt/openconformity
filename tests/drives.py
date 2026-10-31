@@ -288,7 +288,7 @@ def drive_015(page):
     page.eval(script("""
       await loadExample();
       const disabled = [...document.querySelectorAll('#pane-relationships .pane-head button')].map((b) => (b.getAttribute('aria-label') || b.textContent.trim()) + ':' + b.disabled);
-      must(disabled.includes('Graph:true') && disabled.includes('List:true'), 'the tabs are disabled with nothing selected: ' + disabled.join(' '));
+      must(disabled.includes('Graph:false') && disabled.includes('List:false') && disabled.includes('Messages:false'), 'the tabs stay live with nothing selected: ' + disabled.join(' '));
       must(disabled.some((d) => d.startsWith('Filter the relationships:true')), 'the filter is disabled');
       must(disabled.includes('Collapse the pane:false'), 'and the collapse button works');
       must(byText('.empty-state-title', 'Nothing selected'), 'over the empty state');
@@ -653,7 +653,7 @@ def drive_028(page):
       byText('#pane-relationships .head-tabs .tab', 'Graph').click(); await wait(300);
       must(selected() === 'Graph' && !messagesShown(), 'the Graph tab brings the graph back');
       document.querySelector('.tree-row').click(); await wait(300);
-      must(byText('#pane-relationships .head-tabs .tab', 'Messages')?.disabled === false && byText('#pane-relationships .head-tabs .tab', 'Graph')?.disabled === true, 'with the project row selected Messages stays offered while Graph and List stand down');
+      must(['Graph', 'List', 'Messages'].every((name) => byText('#pane-relationships .head-tabs .tab', name)?.disabled === false), 'with the project row selected every tab stays offered, Graph and List showing their empty state');
       byText('#pane-relationships .head-tabs .tab', 'Messages').click(); await wait(300);
       must(selected() === 'Messages' && messagesShown(), 'and opens from the tab with nothing selected');
     """))
