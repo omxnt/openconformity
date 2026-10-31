@@ -376,7 +376,7 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
   /** The column's floor: the relationship pane's head at its widest, the two tabs, the filter, Done and Cancel while picking, and the chevron. */
   const COLUMN_FLOOR = 508;
   /** The splitters' own width. */
-  const SPLITTER = 4;
+  const SPLITTER = 1;
 
   splitter({
     splitter: document.getElementById('splitter-main'),

@@ -22,7 +22,6 @@ import { RELATIONSHIP_TYPES } from './metamodel.js';
 import { pickerCandidates, pickedRows } from './relate.js';
 import { formLabel, entityLabel, entityMatches } from './queries.js';
 import { el, icon, tabKeys, tooltipTag, tooltipOn } from './dom.js';
-import { columnGroup, columnHandles } from './columns.js';
 import { statusIcon } from './rating.js';
 import { findings, staleText, tabNameOf } from './records.js';
 import { headIcon, headSearch, emptyState, entityParts } from './pane.js';
@@ -134,24 +133,31 @@ export function relationshipTables(model, subjectId, picker) {
  * by the chosen column, or left in the grouped order while no sort is
  * chosen. Pending rows take part like the rest.
  * @param {Array<Object>} rows
- * @param {{ column: 'entity'|'relationship', direction: 'asc'|'desc' }|null} sort
+ * @param {{ column: 'entity'|'relationship'|'source'|'target', direction: 'asc'|'desc' }|null} sort  source and target sort by what stands in that column, the subject on half the rows
  * @param {string} filter
+ * @param {import('./model.js').Entity|null} [subject]  the entity the rows are about, which source and target need
  * @returns {Array<Object>}
  */
-export function presentedRows(rows, sort, filter) {
+export function presentedRows(rows, sort, filter, subject = null) {
   const query = (filter ?? '').trim().toLowerCase();
   let held = rows;
   if (query !== '') {
     held = held.filter((row) => entityMatches(row.other, query) || row.label.toLowerCase().includes(query));
   }
   if (sort !== null) {
+    const named = (entity) => {
+      if (!entity) return '';
+      const label = entityLabel(entity);
+      return label ? `${entity.id}  ${label}` : entity.id;
+    };
     const key =
       sort.column === 'relationship'
         ? (row) => row.label
-        : (row) => {
-            const label = entityLabel(row.other);
-            return label ? `${row.other.id}  ${label}` : row.other.id;
-          };
+        : sort.column === 'source'
+          ? (row) => (row.direction === 'outgoing' ? named(subject) : named(row.other))
+          : sort.column === 'target'
+            ? (row) => (row.direction === 'outgoing' ? named(row.other) : named(subject))
+            : (row) => named(row.other);
     held = [...held].sort((a, b) => key(a).localeCompare(key(b)) * (sort.direction === 'desc' ? -1 : 1));
   }
   return held;
@@ -199,10 +205,10 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
    * @type {{ outgoing: { column: string, direction: string }|null, incoming: { column: string, direction: string }|null }}
    */
   /** @type {{ outgoing: { column: 'entity'|'relationship', direction: 'asc'|'desc' }|null, incoming: { column: 'entity'|'relationship', direction: 'asc'|'desc' }|null }} */
-  const tableSort = { outgoing: null, incoming: null };
+  /** @type {{ column: 'source'|'relationship'|'target', direction: 'asc'|'desc' }|null} the list's sort, one for the one table */
+  let listSort = null;
   let tableFilter = '';
   let searchOpen = false;
-  const collapsed = { outgoing: false, incoming: false };
 
   const listHost = el('div', { className: 'rel-list' });
   const messagesHost = el('div', { className: 'rel-list' });
@@ -309,7 +315,7 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
 
   /** The subject's own cell: its tinted icon, its text receding, you are here. */
   function subjectCell(subject) {
-    return el('td', { className: 'wrap' }, [el('span', { className: 'cell-entity cell-subject' }, entityParts(subject))]);
+    return el('td', {}, [el('span', { className: 'cell-entity cell-subject' }, entityParts(subject))]);
   }
 
   /**
@@ -331,7 +337,7 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
       onSelect(other.id);
     });
 
-    const otherCell = el('td', { className: 'wrap' }, [el('span', { className: 'cell-entity' }, entityParts(other))]);
+    const otherCell = el('td', {}, [el('span', { className: 'cell-entity' }, entityParts(other))]);
     const relationshipCell = el('td', { className: 'rel-label', text: label });
     if (row.direction === 'outgoing') {
       rowElement.append(subjectCell(subject), relationshipCell, otherCell);
@@ -365,7 +371,7 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
 
     const check = icon('i-checkmark');
     check.classList.add('pick-check');
-    const otherCell = el('td', { className: 'wrap' }, [
+    const otherCell = el('td', {}, [
       el('span', { className: 'cell-entity' }, [check, ...entityParts(other)]),
     ]);
 
@@ -400,67 +406,44 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
     return rowElement;
   }
 
-  /** A column head that sorts its own table: none, ascending, descending, none. */
-  function sortableHeader(label, column, direction) {
-    const sort = tableSort[direction];
+  /** The arrow a sortable head carries: the direction while the column sorts, a blank of the same size otherwise, so the head keeps its width. */
+  function sortArrow(sort, active) {
+    const arrow = icon(active && sort.direction === 'desc' ? 'i-move-down' : 'i-move-up');
+    if (!active) arrow.classList.add('blank');
+    return arrow;
+  }
+
+  /** A column head that sorts the list by what stands in that column: none, ascending, descending, none. */
+  function sortableHeader(label, column) {
+    const sort = listSort;
     const active = sort !== null && sort.column === column;
     const header = el('th', {
       attributes: { 'aria-sort': active ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none' },
     });
-    const button = el('button', { className: 'th-sort', attributes: { type: 'button' } }, [
-      el('span', { text: label }),
-      ...(active ? [icon(sort.direction === 'asc' ? 'i-move-up' : 'i-move-down')] : []),
-    ]);
+    const button = el('button', { className: 'th-sort', attributes: { type: 'button' } }, [el('span', { text: label }), sortArrow(sort, active)]);
     button.addEventListener('click', () => {
-      if (!active) tableSort[direction] = { column, direction: 'asc' };
-      else if (sort.direction === 'asc') tableSort[direction] = { column, direction: 'desc' };
-      else tableSort[direction] = null;
+      if (!active) listSort = { column, direction: 'asc' };
+      else if (sort.direction === 'asc') listSort = { column, direction: 'desc' };
+      else listSort = null;
       renderBody();
     });
     header.appendChild(button);
     return header;
   }
 
-  /** The column skeleton both tables share: the source, the relationship, the target taking what is left, and the action. */
-  const LIST_COLUMNS = ['30%', '24%', 'auto', '48px'];
-  function columns() {
-    return columnGroup('relationships', LIST_COLUMNS);
-  }
-
   /**
-   * One direction's table under its fold: a compact accordion heading,
-   * then the fixed-layout table both directions share the widths of.
-   * The split carries direction; the subject stands in the source or
-   * the target column as the direction has it.
+   * The list as one table at the top of the pane: the outgoing rows
+   * then the incoming, the subject standing in the source column on the
+   * one and in the target column on the other, which is what tells the
+   * directions apart.
    */
-  function section(direction, labelText, rows, subject, picking) {
-    const open = !collapsed[direction];
-    const heading = el('button', {
-      className: 'rel-fold',
-      attributes: { type: 'button', 'aria-expanded': String(open) },
-    }, [
-      icon(open ? 'i-chevron-down' : 'i-chevron-right'),
-      el('span', { text: `${labelText} (${rows.length})` }),
-    ]);
-    heading.addEventListener('click', () => {
-      collapsed[direction] = open;
-      renderBody();
-    });
-    const held = el('div', { className: 'rel-section' }, [heading]);
-    if (!open) return held;
-
-    const headers =
-      direction === 'incoming'
-        ? [sortableHeader('Source', 'entity', direction), sortableHeader('Relationship', 'relationship', direction), el('th', { text: 'Target' })]
-        : [el('th', { text: 'Source' }), sortableHeader('Relationship', 'relationship', direction), sortableHeader('Target', 'entity', direction)];
-    const table = el('table', { className: 'table' }, [
-      columns(),
+  function listTable(rows, subject, picking) {
+    const headers = [sortableHeader('Source', 'source'), sortableHeader('Relationship', 'relationship'), sortableHeader('Target', 'target')];
+    headers[2].classList.add('fill');
+    return el('table', { className: 'table' }, [
       el('thead', {}, [el('tr', {}, [...headers, el('th', { className: 'shrink' })])]),
       el('tbody', {}, rows.map((row) => (row.kind === 'pending' ? pendingRow(row, subject) : realRow(row, subject, picking)))),
     ]);
-    held.appendChild(table);
-    columnHandles(table, 'relationships', [0, 1], LIST_COLUMNS);
-    return held;
   }
 
   /** The stale strip: picks the model no longer admits, closing the list. */
@@ -470,7 +453,6 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
     ]);
     held.appendChild(
       el('table', { className: 'table' }, [
-        columns(),
         el('tbody', {}, rows.map((row) => pendingRow(row, subject))),
       ])
     );
@@ -503,29 +485,21 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
       return;
     }
 
-    const outgoing = presentedRows(tables.outgoing, tableSort.outgoing, tableFilter);
-    const incoming = presentedRows(tables.incoming, tableSort.incoming, tableFilter);
+    const rows = presentedRows([...tables.outgoing, ...tables.incoming], listSort, tableFilter, subject);
     const stale = presentedRows(tables.stale, null, tableFilter);
-    if (outgoing.length > 0) listHost.appendChild(section('outgoing', 'Outgoing', outgoing, subject, picking));
-    if (incoming.length > 0) listHost.appendChild(section('incoming', 'Incoming', incoming, subject, picking));
+    if (rows.length > 0) listHost.appendChild(listTable(rows, subject, picking));
     if (stale.length > 0) listHost.appendChild(staleSection(stale, subject));
-    if (!empty && outgoing.length + incoming.length + stale.length === 0) {
+    if (!empty && rows.length + stale.length === 0) {
       listHost.appendChild(el('p', { className: 'picking-note', text: 'Nothing matches the filter.' }));
     }
   }
-
-  /** The messages' columns: the entity, the record, and the message taking what is left. */
-  const MESSAGE_COLUMNS = ['28%', '18%', 'auto'];
 
   function messagesHeader(label, column) {
     const active = messagesSort !== null && messagesSort.column === column;
     const header = el('th', {
       attributes: { 'aria-sort': active ? (messagesSort.direction === 'asc' ? 'ascending' : 'descending') : 'none' },
     });
-    const button = el('button', { className: 'th-sort', attributes: { type: 'button' } }, [
-      el('span', { text: label }),
-      ...(active ? [icon(messagesSort.direction === 'asc' ? 'i-move-up' : 'i-move-down')] : []),
-    ]);
+    const button = el('button', { className: 'th-sort', attributes: { type: 'button' } }, [el('span', { text: label }), sortArrow(messagesSort, active)]);
     button.addEventListener('click', () => {
       if (!active) messagesSort = { column, direction: 'asc' };
       else if (messagesSort.direction === 'asc') messagesSort = { column, direction: 'desc' };
@@ -566,9 +540,9 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
       choose();
     });
     rowElement.append(
-      el('td', { className: 'wrap' }, [el('span', { className: 'cell-entity' }, entity ? entityParts(/** @type {import('./model.js').Entity} */ (entity)) : [el('span', { className: 'mono designation', text: finding.id })])]),
-      el('td', { className: 'wrap tags' }, [el('span', { className: 'cell-tags' }, tags)]),
-      el('td', { className: 'wrap', text: finding.text })
+      el('td', {}, [el('span', { className: 'cell-entity' }, entity ? entityParts(/** @type {import('./model.js').Entity} */ (entity)) : [el('span', { className: 'mono designation', text: finding.id })])]),
+      el('td', { className: 'tags' }, [el('span', { className: 'cell-tags' }, tags)]),
+      el('td', { text: finding.text })
     );
     return rowElement;
   }
@@ -586,12 +560,10 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
       return;
     }
     const table = el('table', { className: 'table messages' }, [
-      columnGroup('messages', MESSAGE_COLUMNS),
-      el('thead', {}, [el('tr', {}, [messagesHeader('Entity', 'entity'), el('th', { text: found[0].definition.name }), messagesHeader('Message', 'message')])]),
+      el('thead', {}, [el('tr', {}, [messagesHeader('Entity', 'entity'), el('th', { text: 'Concerns' }), Object.assign(messagesHeader('Message', 'message'), { className: 'fill' })])]),
       el('tbody', {}, rows.map(messageRow)),
     ]);
     messagesHost.appendChild(table);
-    columnHandles(table, 'messages', [0, 1], MESSAGE_COLUMNS);
   }
 
   /** Refresh the body alone, so typing in the head's filter keeps its focus: the list, the messages, or the graph around its subject. */

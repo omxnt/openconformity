@@ -396,6 +396,8 @@ body {
   background: var(--background);
 }
 
+/* The navigator is a side panel as Carbon for IBM Products has one: the panel on the layer, toolbar, filter and tree alike, against the content on the background, the dividers in the subtle border. */
+.pane-navigator, .pane-navigator .search-input { background: var(--layer); }
 .pane-navigator {
   flex: 0 0 var(--navigator-width, 320px);
   min-width: 320px;  /* the toolbar: seven 32px buttons, three dividers of 1px with 8px margins, the spacer, the 32px collapse toggle, eleven 2px gaps, 4px padding each side, 313px rounded up */
@@ -893,17 +895,19 @@ select.field-input[size] {
    row's rule serving as the fields' own, a remove at the row's end and
    Carbon's ghost Add beneath. */
 .cell-table { display: grid; gap: 8px; justify-items: start; }  /* $spacing-03 */
-.cell-table .data { justify-self: stretch; }
-.cell-table .data th.no, .cell-table .data td.no { width: 1%; text-align: right; color: var(--text-second); font-variant-numeric: tabular-nums; }
-.cell-table .data td.field { padding: 0; vertical-align: middle; }
-.cell-table .data td.field .field-input { border-bottom-color: transparent; max-width: none; }
-.cell-table .data td.field input[type="date"].field-input { width: 12em; }
-.cell-table .data td.field select.field-input { width: auto; min-width: 9em; }
+/* A table attribute's columns by what each is expected to hold: a date, a choice or a number 9em, a name 14em on as many lines as it has, the mark the rows are named by 7em, the number 3em, the last column taking the rest. When the pane is narrower than their sum the columns give way together and a value wraps in its cell. Nothing scrolls. */
+.cell-table .data { justify-self: stretch; table-layout: auto; width: 100%; }
+.cell-table .data th.no, .cell-table .data td.no { width: 3em; text-align: right; color: var(--text-second); font-variant-numeric: tabular-nums; }
+.cell-table .data th.short, .cell-table .data td.short { width: 7em; overflow-wrap: anywhere; }
+.cell-table .data td.field { padding: 0; vertical-align: top; }  /* every cell at the top in both modes, as a row that grows past one line has it in Carbon's table */
+.cell-table .data td.field .field-input { border-bottom-color: transparent; max-width: none; padding-left: 8px; padding-right: 8px; }  /* a field in a table keeps a cell's gutter, half a form field's */
+.cell-table .data td.field input[type="date"].field-input { width: 100%; }
+.cell-table .data td.field select.field-input { width: auto; min-width: 8em; }
 .cell-table .data td.field textarea.field-input { resize: none; overflow: hidden; min-height: 32px; line-height: 1.42857; }
-.cell-table .data th.fit, .cell-table .data td.fit { width: 1%; white-space: nowrap; }
-.cell-table .data th.brief, .cell-table .data td.brief { white-space: nowrap; }
+.cell-table .data th.fit, .cell-table .data td.fit { width: 9em; }
+.cell-table .data th.brief, .cell-table .data td.brief { width: 14em; overflow-wrap: anywhere; }
 .cell-table .data td.prose { white-space: pre-wrap; }
-.cell-table .data td.remove { width: 1%; padding: 4px 8px; vertical-align: middle; }
+.cell-table .data td.remove, .cell-table .data th.remove { width: 40px; padding: 4px 8px; vertical-align: top; }
 .cell-table .ghost-button .icon { width: 16px; height: 16px; fill: currentColor; }
 
 /* A tag carrying a rationale: underlined, and outside an edit a button
@@ -1157,9 +1161,9 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
    a single $border-subtle-01 rule, no vertical rules, and a fixed
    column skeleton shared by both direction tables so they can never
    misalign. The head stays put while the pane body scrolls. */
-.table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+/* A table in a pane as Carbon has it, room for its data without truncation: a column as wide as its content needs, a cell of an identifier or a label on one line, a cell of prose wrapping in what is left with a floor, and the pane scrolling sideways when it is narrower than the table. */
+.table { border-collapse: collapse; width: 100%; table-layout: auto; }
 .table td.tags { overflow: visible; }  /* the tags' tooltips reach past the cell */
-.splitter.col-splitter { position: absolute; top: 0; right: 0; bottom: 0; background: transparent; }  /* the handle at a column head's right edge, the sticky head its containing block, drawn only under the pointer */
 .cell-tags { display: flex; flex-wrap: wrap; gap: 4px; }  /* $spacing-02 */
 .head-title { font-weight: 600; white-space: nowrap; }  /* $heading-compact-01; the head's own padding lands it where a tab's text stands */
 .table th {
@@ -1184,13 +1188,16 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
   text-overflow: ellipsis;
   transition: background-color var(--motion-fast) var(--motion-standard);
 }
-.table td.wrap { white-space: normal; }
+.table td.wrap { white-space: normal; min-width: 16em; max-width: 60em; }
+.table th { width: 1%; }  /* a one-line column at exactly its content's width */
+.table th.fill { width: auto; }  /* the column that takes what is left when the pane is wider than the table */
 .table tbody tr { cursor: pointer; }
 .table tbody tr:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .table tbody tr:hover td { background: var(--hover); }
 .table .shrink { padding: 0 8px; }  /* $spacing-03 */
 .rel-label { color: var(--text-second); }
 .th-sort:hover { color: var(--text); }
+.th-sort .icon.blank { visibility: hidden; }  /* the arrow's place kept while the column does not sort, so the head's width holds */
 .cell-entity { display: flex; align-items: center; gap: 8px; min-width: 0; }  /* $spacing-03 */
 .cell-entity .row-title { overflow: hidden; text-overflow: ellipsis; }
 
@@ -1575,18 +1582,18 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .splitter {
   flex: none;
   position: relative;
-  background: var(--layer);
+  background: var(--border-subtle);  /* the divider between two panes, the border a side panel carries against the content */
   transition: background-color var(--motion-fast) var(--motion-standard);
 }
-.splitter-vertical { width: 4px; cursor: col-resize; }
-.splitter-horizontal { height: 4px; cursor: row-resize; }
+.splitter-vertical { width: 1px; cursor: col-resize; }  /* the divider is Carbon's 1px line, the grab area the 24px around it */
+.splitter-horizontal { height: 1px; cursor: row-resize; }
 
 /* The pointer target is 24px across (WCAG 2.5.8); the drawn bar stays 4px. */
 .splitter::after { content: ''; position: absolute; }
-.splitter-vertical::after { inset: 0 -10px; cursor: col-resize; }
-.splitter-horizontal::after { inset: -10px 0; cursor: row-resize; }
-.splitter:hover, .splitter:focus-visible { background: var(--accent); outline: none; }
-.splitter.dragging { background: var(--accent); }
+.splitter-vertical::after { inset: 0 -12px; cursor: col-resize; }
+.splitter-horizontal::after { inset: -12px 0; cursor: row-resize; }
+.splitter:hover, .splitter:focus-visible { background: var(--accent); box-shadow: 0 0 0 1px var(--accent); outline: none; z-index: 1; }
+.splitter.dragging { background: var(--accent); box-shadow: 0 0 0 1px var(--accent); z-index: 1; }
 
 /* ---------- Overlay ---------- */
 
@@ -1707,8 +1714,8 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 }
 
 /* The supported viewport is 1000 by 356: the ruled 1000px width, and the
-   height the column needs — 48px shell bar, 160px editor floor, 4px
-   splitter, 120px relationships floor, 24px status bar. */
+   height the column needs — 48px shell bar, 160px editor floor, 1px
+   splitter, 120px relationships floor, 24px status bar, with 3px to spare. */
 @media screen and (max-width: 999.98px), screen and (max-height: 355.98px) {
   .small-viewport {
     display: flex;
@@ -1745,9 +1752,9 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
    $layer-accent with a $border-strong divider, the open one on $layer
    with the $border-interactive top edge, the body beneath on that same
    layer. */
-.pane-view .pane-body { display: flex; flex-direction: column; background: var(--layer); overflow: hidden; }
+.pane-view .pane-body { display: flex; flex-direction: column; background: var(--background); overflow: hidden; }
 .pane-view .tabs { background: var(--layer); }
-.view-scroll { flex: 1; min-height: 0; overflow: auto; padding: 16px 16px 64px; }  /* $spacing-05 */
+.view-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 0 64px; }  /* the table fills the pane edge to edge as the relationship list does, its head band its top edge under the tab row's line */
 .pane-view .section[hidden] { display: none; }
 
 /* Carbon's data table: heads on $layer-accent in $heading-compact-01,
@@ -1756,14 +1763,12 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
    its columns with a strong rule beneath it and its edges ruled down
    through the head and, faintly, the body. */
 .data { border-collapse: collapse; width: 100%; background: var(--layer); font-size: 14px; }
-.data th { text-align: left; font-weight: 600; background: var(--layer-accent); padding: 8px 12px; border-bottom: 1px solid var(--border-selected); white-space: nowrap; vertical-align: bottom; }
+.data th { text-align: left; font-weight: 600; background: var(--layer-accent); padding: 8px 12px; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; vertical-align: bottom; }
 .data th small { display: block; font-weight: 400; color: var(--text-second); }
-.data th.group { text-align: center; vertical-align: middle; border-bottom: 1px solid var(--border-strong); }
+.data th.group { text-align: center; vertical-align: middle; border-bottom: 1px solid var(--border-subtle); }
 .data th[rowspan] { vertical-align: middle; }  /* a name reaching up over levels it lacks sits in the middle of them */
 .data th.group-first, .data td.group-first { border-left: 1px solid var(--border-subtle); }
 .data th.group-last, .data td.group-last { border-right: 1px solid var(--border-subtle); }
-.data th.group-first { border-left-color: var(--border-selected); }
-.data th.group-last { border-right-color: var(--border-selected); }
 .data th.sortable { cursor: pointer; user-select: none; }
 .data th.sortable:hover { background: var(--hover); }
 .data th .sort { width: 16px; height: 16px; vertical-align: -3px; margin-left: 4px; }

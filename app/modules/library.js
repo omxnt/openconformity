@@ -240,7 +240,7 @@ export function importInto(project, library, picks, targetId = null) {
 /** The tree's floor, the navigator's own, and the preview's, the widest tab row of the shipped library, which the supported viewport still gives with the tree and the navigator at their floors; the splitter's width; the tree's preset. A tab row wider than the preview scrolls. */
 const TREE_FLOOR = 300;
 const PREVIEW_FLOOR = 392;
-const SPLITTER = 4;
+const SPLITTER = 1;
 const TREE_PRESET = 400;
 
 /**

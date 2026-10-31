@@ -25,7 +25,7 @@ import {
 import { groupedRelationships, relationshipRows, relationshipTables, presentedRows, messageRows } from '../app/modules/relationships.js';
 import { filteredNeighbourhood } from '../app/modules/graph.js';
 import { relationshipOptions } from '../app/modules/queries.js';
-import { createModel, addEntity, addFolder, relate } from '../app/modules/model.js';
+import { createModel, addEntity, addFolder, relate, nodeOf } from '../app/modules/model.js';
 import { ok, equal, deepEqual, summary } from './harness.js';
 
 // --- V-TST-113 The union candidate set (F-MOD-002) ---------------------------
@@ -257,6 +257,14 @@ import { ok, equal, deepEqual, summary } from './harness.js';
     ['decomposes into', 'exhibits', 'exhibits'],
     'the relationship column sorts by its label'
   );
+  {
+    const subject = nodeOf(model, 'ELM-001');
+    const both = [...rows, ...relationshipTables(model, 'ELM-001', { subject: 'ELM-001', picks: [] }).incoming];
+    const sourced = presentedRows(both, { column: 'source', direction: 'asc' }, '', subject).map((row) => (row.direction === 'outgoing' ? subject.id : row.other.id));
+    deepEqual(sourced, [...sourced].sort(), 'the source column sorts by what stands in it, the subject on the outgoing rows');
+    const targeted = presentedRows(both, { column: 'target', direction: 'desc' }, '', subject).map((row) => (row.direction === 'outgoing' ? row.other.id : subject.id));
+    deepEqual(targeted, [...targeted].sort().reverse(), 'and the target column by what stands in it, descending when asked');
+  }
   deepEqual(
     presentedRows(rows, null, 'alpha').map((row) => row.other.id),
     ['HAZ-002'],

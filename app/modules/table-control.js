@@ -8,18 +8,39 @@
 import { el, icon } from './dom.js';
 import { tableRows, joinTable } from './fields.js';
 
-/** How wide a column is: as its values and no wider for a date, a choice or a number, brief for a text, and a multiline taking the rest. */
-const columnWidth = (column) => (column.kind === 'date' || column.kind === 'choice' || column.kind === 'number' ? 'fit' : column.kind === 'text' ? 'brief' : '');
+/**
+ * How wide a column is, by what it is expected to hold: fit for a date,
+ * a choice or a number, short for the mark a table's rows are named by,
+ * the first column of a table that is not numbered, brief for a text or
+ * a multiline before the last column, a name wrapping onto its lines,
+ * and the last column taking the rest.
+ * @param {{ kind: string }} column
+ * @param {boolean} mark  whether the column is the mark naming the rows
+ * @param {boolean} last  whether the column is the table's last
+ */
+const columnWidth = (column, mark, last) => {
+  if (column.kind === 'date' || column.kind === 'choice' || column.kind === 'number') return 'fit';
+  if (last) return '';
+  return mark ? 'short' : 'brief';
+};
 
 /** Whether a table's rows are numbered: a table opening with a text names its rows itself, one opening with a date, a choice or a number does not. */
 export const numbered = (definition) => definition.columns[0]?.kind !== 'text';
 
-/** A table attribute's table: the row number where the table is numbered, then a head per column, the cells given per row, each column as wide as its kind wants. */
+/**
+ * A table attribute's table: the row number where the table is numbered,
+ * then a head per column, the cells given per row, each column as wide
+ * as what it is expected to hold.
+ * @param {Object} definition
+ * @param {HTMLElement[][]} rows  the cells per row
+ * @param {((r: number) => HTMLElement)|null} [trailing]
+ */
 export function tableOf(definition, rows, trailing = null) {
-  for (const cells of rows) cells.forEach((cell, c) => cell.classList.add(...[columnWidth(definition.columns[c])].filter(Boolean)));
   const number = numbered(definition);
+  const widths = definition.columns.map((column, c) => columnWidth(column, !number && c === 0, c === definition.columns.length - 1));
+  for (const cells of rows) cells.forEach((cell, c) => cell.classList.add(...[widths[c]].filter(Boolean)));
   return el('table', { className: 'data rows' }, [
-    el('thead', {}, [el('tr', {}, [...(number ? [el('th', { className: 'no', text: 'No.' })] : []), ...definition.columns.map((column) => el('th', { className: columnWidth(column), text: column.name })), ...(trailing ? [el('th', { text: '' })] : [])])]),
+    el('thead', {}, [el('tr', {}, [...(number ? [el('th', { className: 'no', text: 'No.' })] : []), ...definition.columns.map((column, c) => el('th', { className: widths[c], text: column.name })), ...(trailing ? [el('th', { className: 'remove', text: '' })] : [])])]),
     el('tbody', {}, rows.map((cells, i) => el('tr', {}, [...(number ? [el('td', { className: 'no', text: String(i + 1) })] : []), ...cells, ...(trailing ? [trailing(i)] : [])]))),
   ]);
 }
@@ -70,7 +91,6 @@ export function tableControl(definition, value) {
       }).observe(field);
     } else {
       field = el('input', { className: 'field-input', attributes: { type: column.kind === 'date' ? 'date' : column.kind === 'number' ? 'number' : 'text', 'aria-label': label } });
-      if (column.kind === 'text') field.setAttribute('size', String(Math.min(24, Math.max(6, rows.reduce((longest, row) => Math.max(longest, row[c].length), column.name.length) + 2))));
       field.value = rows[r][c];
     }
     for (const kind of ['input', 'change']) {

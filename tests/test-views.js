@@ -221,7 +221,7 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
   deepEqual(cells(3, 1).slice(0, 6), ['SAF-002', 'SF-2', 'Door Interlock', 'REQ-003', 'R-1.2', 'Guard Interlocking'], 'one row per function and requirement expressing it');
   deepEqual(columns(4).slice(6).map((column) => column.text), ['Verification identifier', 'Verification designation', 'Verification title', 'Verification method', 'Responsible party', 'Verification setup', 'Verification procedure', 'Acceptance criteria', 'Notes'], "a verification's row carries the requirement it verifies, the verification and every attribute of its type but its runs");
   deepEqual(cells(4, 1).slice(3, 9), ['REQ-003', 'R-1.2', 'Guard Interlocking', 'VER-002', 'V-2', 'Interlock Test'], 'one row per function, requirement and verification');
-  deepEqual([columns(5).slice(6).map((column) => [column.text, column.group]), cells(5, 1).slice(3)], [[['Date', 'Run'], ['By', 'Run'], ['Result', 'Run'], ['Remarks', 'Run']], ['VER-002', 'V-2', 'Interlock Test', '2026-09-20', 'Commissioning engineer', 'Passed', 'Lock released after standstill on every attempt.']], 'the results are one row per run of a verification of the function');
+  deepEqual([columns(5).slice(6).map((column) => [column.text, column.group]), cells(5, 1).slice(3)], [[['Date', 'Run'], ['Performed by', 'Run'], ['Result', 'Run'], ['Remarks', 'Run']], ['VER-002', 'V-2', 'Interlock Test', '2026-09-20', 'Commissioning engineer', 'Passed', 'Lock released after standstill on every attempt.']], 'the results are one row per run of a verification of the function');
   const bare = unrated();
   for (const [key, relationship] of [...bare.relationships.entries()]) if (relationship.type === 'req-expresses-saf') bare.relationships.delete(key);
   deepEqual(buildSafetyView(bare).sections.slice(3).map((section) => section.tables[0].rows), [[{ id: null, cells: columns(3).map(() => '') }], [{ id: null, cells: columns(4).map(() => '') }], [{ id: null, cells: columns(5).map(() => '') }]], 'a tab with nothing to list shows one empty row');
@@ -240,7 +240,7 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
   deepEqual([listed('LEG'), listed('NTB'), listed('HAZ'), listed('CAS')], ['European legislation', 'Notified bodies', 'Single hazards', 'Conformity assessments'], 'a tab is named by its type in the plural, legislation being its own');
   const project = view.sections[0].tables[0];
   deepEqual([project.columns, project.rows[0].cells, project.rows[1].cells, project.rows.length], [['Field', 'Value'], ['Name', 'Example project'], ['Designation', { lines: ['EX-1'] }], 7], "the project as field and value, its name first, then every attribute of the project's tabs");
-  deepEqual(project.rows[4].cells, ['Revisions', { lines: ['1.0, 2026-09-26, Claude Code, Coding assistant, Every attribute filled and every relationship type used. The Regulation\'s clauses taken from the catalogue with their headings. Elimination reserved for the one inherently safe design measure, the extra-low voltage controls. The scenarios rated by the risk matrix.', '1.1, 2026-10-31, Claude Code, Coding assistant, The revisions kept as a table.'] }], 'the revisions a line per row, the cells parted by commas');
+  deepEqual(project.rows[4].cells, ['Revisions', { lines: ['1.0, 2026-09-26, Claude Code\nCoding assistant, Every attribute filled and every relationship type used. The Regulation\'s clauses taken from the catalogue with their headings. Elimination reserved for the one inherently safe design measure, the extra-low voltage controls. The scenarios rated by the risk matrix.', '1.1, 2026-10-31, Claude Code\nCoding assistant, The revisions kept as a table.'] }], 'the revisions a line per row, the cells parted by commas, the author keeping its two lines');
   const tab = (code) => view.sections.find((section) => section.name === listed(code)).tables[0];
   const columns = (code) => tab(code).columns.map(asColumn);
   const hazards = tab('HAZ');
@@ -288,11 +288,11 @@ equal(savedLine('   ', new Date(2026, 0, 1)), `Untitled, saved 1 January 2026 by
 equal(savedLine('Mixer line', new Date(2026, 9, 14), latestRevision(model)), `Mixer line, revision 1.1 of 31 October 2026, saved 14 October 2026 by openconformity ${VERSION}`, "and the project's latest revision, its mark and date, stands between the name and the saving");
 {
   const held = { ...model, attributes: { ...model.attributes } };
-  held.attributes.revisions = 'B\t\tA\t\t';
+  held.attributes.revisions = 'B\t\tA\t';
   equal(latestRevision(held), 'revision B', 'a revision without a date is its mark alone');
-  held.attributes.revisions = '\t2026-02-03\t\t\t';
+  held.attributes.revisions = '\t2026-02-03\t\t';
   equal(latestRevision(held), 'revision of 3 February 2026', 'one without a mark its date alone');
-  held.attributes.revisions = 'A\tspring\t\t\t';
+  held.attributes.revisions = 'A\tspring\t\t';
   equal(latestRevision(held), 'revision A of spring', 'a date not written as a date stands as written');
   delete held.attributes.revisions;
   equal(latestRevision(held), '', 'and a project without a revision adds nothing to the line');

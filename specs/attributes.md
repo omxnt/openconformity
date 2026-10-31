@@ -67,8 +67,7 @@ Each entity type shall be written using the template below. A sentence or two ma
 | Revisions | Revisions | table |  | Each revision of the project, the latest last, with when, by whom and what changed. | revisions |
 | Revisions | Revision | text |  | The revision this row is, as you number it. | revisions.revision |
 | Revisions | Date | date |  | When the revision was made. | revisions.date |
-| Revisions | Author | text |  | Who prepared the revision. | revisions.author |
-| Revisions | Role | text |  | The capacity in which the author prepared it. | revisions.role |
+| Revisions | Author | multiline |  | Who prepared the revision, and on a second line in what capacity. | revisions.author |
 | Revisions | Changes | multiline |  | What changed in the revision since the last. | revisions.changes |
 | Settings | Risk estimation method | choice | Risk matrix (ISO/TR 14121-2:2012, 6.2.2); Risk graph (ISO/TR 14121-2:2012, 6.3.2); Numerical scoring (ISO/TR 14121-2:2012, 6.4.2) | The method every scenario's initial and residual risk is rated by, or none to type them freely. Changing it removes the ratings made under the old one. | estimationMethod |
 | Notes | Notes | multiline |  | Anything worth keeping that no field holds, such as how something was assessed. | notes |
@@ -363,7 +362,7 @@ The type follows the requirement categories of SEBoK's requirements article [2].
 | Verification | Acceptance criteria | multiline |  | What counts as passing the system verification. | acceptanceCriteria |
 | Result | Runs | table |  | Each time the verification was carried out, with when, by whom, whether it passed, and remarks. | runs |
 | Result | Date | date |  |  | runs.date |
-| Result | By | text |  |  | runs.by |
+| Result | Performed by | multiline |  |  | runs.by |
 | Result | Result | choice | Passed; Failed |  | runs.result |
 | Result | Remarks | multiline |  |  | runs.remarks |
 | Diagram | Diagram | drawing |  | A diagram of it, made in draw.io and shown as an image. | drawing |

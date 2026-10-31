@@ -87,7 +87,6 @@ Most of the first layer is data. The library and the example are about 6,000 lin
 | `dialog.js` | 4 | Dialogs that resolve a promise, and the toast |
 | `menu.js` | 4 | Popup menus drawn from lists of items |
 | `splitter.js` | 4 | A splitter between two panes |
-| `columns.js` | 4 | Resizable table columns, widths held for the session |
 | `multiselect.js` | 4 | The listbox under a set field |
 | `pane.js` | 4 | The pieces every pane shares, the head's icon and search, the empty state and the notice |
 | `rating.js` | 4 | The rating dialog with the method's figures |

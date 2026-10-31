@@ -200,7 +200,7 @@ ok(documentProject !== null, 'the document has its Project chapter');
 deepEqual(codeTabs(PROJECT, 'PROJECT'), documentProject?.tabs, "the project's definitions match the document, tab by tab");
 ok(documentProject?.projectName?.kind === 'text' && typeof documentProject.projectName.help === 'string', "the project's name stands in the document as a text, explained, and not as a definition");
 deepEqual(attributesFor('PROJECT').map((definition) => definition.key), ['designation', 'organisation', 'description', 'revisions', 'estimationMethod', 'notes'], 'attributesFor reads the project in document order');
-deepEqual(attributesFor('PROJECT').find((definition) => definition.key === 'revisions')?.columns.map((column) => [column.key, column.kind, typeof column.help]), [['revision', 'text', 'string'], ['date', 'date', 'string'], ['author', 'text', 'string'], ['role', 'text', 'string'], ['changes', 'multiline', 'string']], 'the revisions are a table of five columns, each explained');
+deepEqual(attributesFor('PROJECT').find((definition) => definition.key === 'revisions')?.columns.map((column) => [column.key, column.kind, typeof column.help]), [['revision', 'text', 'string'], ['date', 'date', 'string'], ['author', 'multiline', 'string'], ['changes', 'multiline', 'string']], 'the revisions are a table of four columns, each explained');
 ok(typeOf('PROJECT') === PROJECT && typeOf('SCN') === ATTRIBUTES.SCN && typeOf('XYZ') === null, 'typeOf finds the project, a type, and nothing for a stranger');
 for (const definition of attributesFor('PROJECT')) {
   ok(ATTRIBUTE_KINDS.includes(definition.kind) && definition.kind !== 'rationale' && definition.kind !== 'computed', `PROJECT.${definition.key} uses a defined kind, and rates nothing`);

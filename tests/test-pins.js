@@ -300,7 +300,7 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
 // --- V-INS-022 Pointer targets (N-ACC-001) -----------------------------------
 
 {
-  ok(sheet.includes('.splitter-vertical::after { inset: 0 -10px;') && sheet.includes('.splitter-horizontal::after { inset: -10px 0;'), 'the splitters take a 24px pointer target around the 4px bar');
+  ok(sheet.includes('.splitter-vertical::after { inset: 0 -12px;') && sheet.includes('.splitter-horizontal::after { inset: -12px 0;'), 'the splitters take a 25px pointer target around the 1px line');
 }
 
 // --- V-INS-023 Text carries AA contrast in both themes (N-ACC-001) -----------
@@ -393,7 +393,6 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
 {
   const version = readFile('../app/modules/version.js');
   ok(/export const VERSION = '\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?';/.test(version) && /export const PHASE = '[A-Z][a-z]+( beta)?';/.test(version), 'the version is a semantic version and the phase one word, two constants in one module');
-  ok(!readFile('../app/modules/columns.js').includes('Storage'), 'the column widths dragged in a table die with the visit, never stored');
 }
 
 // --- V-INS-025 Every name a file of each version can contain still exists, or is placed by a migration (F-PER-004, F-PER-007) ---

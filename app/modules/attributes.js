@@ -589,7 +589,7 @@ export const ATTRIBUTES = {
             kind: 'table',
             columns: [
               { key: 'date', name: 'Date', kind: 'date' },
-              { key: 'by', name: 'By', kind: 'text' },
+              { key: 'by', name: 'Performed by', kind: 'multiline' },
               { key: 'result', name: 'Result', kind: 'choice', values: ['Passed', 'Failed'] },
               { key: 'remarks', name: 'Remarks', kind: 'multiline' },
             ],
@@ -676,8 +676,7 @@ export const PROJECT = {
           columns: [
             { key: 'revision', name: 'Revision', kind: 'text', help: 'The revision this row is, as you number it.' },
             { key: 'date', name: 'Date', kind: 'date', help: 'When the revision was made.' },
-            { key: 'author', name: 'Author', kind: 'text', help: 'Who prepared the revision.' },
-            { key: 'role', name: 'Role', kind: 'text', help: 'The capacity in which the author prepared it.' },
+            { key: 'author', name: 'Author', kind: 'multiline', help: 'Who prepared the revision, and on a second line in what capacity.' },
             { key: 'changes', name: 'Changes', kind: 'multiline', help: 'What changed in the revision since the last.' },
           ],
           help: 'Each revision of the project, the latest last, with when, by whom and what changed.',
