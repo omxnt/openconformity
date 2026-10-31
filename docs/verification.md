@@ -332,6 +332,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-DEM-027 | Drive | [drives.py](../tests/drives.py) | Choose Import from project and pick the example. The picker opens with the project named in its head and as its one root row with the project's icon, the preview row reads Nothing to preview until a row is highlighted, the project row previews the project's own tabs in that row and an entity its own, a pick is counted in the head and imports as a copy, and Import from library opens on the shipped catalogues with the project gone |
 | V-DEM-028 | Drive | [drives.py](../tests/drives.py) | Select an entity and click the status bar's messages. The relationship pane shows its Messages tab with the table, no head of its own and no close, Graph brings the graph back, and with the project row selected Messages stays offered while Graph and List stand down |
 | V-DEM-029 | Drive | [drives.py](../tests/drives.py) | Edit an entity that carries a diagram and change nothing. Cancel closes with no question, Save saves with no question and the diagram is still there, and the navigator's toolbar and filter stand level with the editor's head and tabs |
+| V-DEM-030 | Drive | [drives.py](../tests/drives.py) | Begin an edit, a picking and an import in turn. Under the edit the navigator's tree and the relationship pane's body stand at the disabled strength while the editor stays at full, Cancel brings them back, under the picking the editor stands at the disabled strength while the tree and the relationship pane stay at full, and under the import nothing is dimmed |
 
 ### 2.4 Analyses
 
@@ -423,7 +424,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | F-SES-005 | Persistence failure | V-TST-129, V-TST-134, V-TST-143 | Tested |
 | F-SES-006 | Storage nearly full | V-TST-145 | Tested |
 | F-SES-007 | Unconfirmed edit on leaving | V-TST-206, V-TST-129 | Tested |
-| F-WSP-001 | Model tree | V-TST-004, V-TST-211, V-TST-086, V-TST-090, V-TST-091, V-TST-092, V-TST-093, V-TST-094, V-INS-008, V-TST-108, V-TST-179, V-TST-208, V-DEM-016, V-DEM-025, V-DEM-026, V-DEM-028, V-DEM-029 | Partly |
+| F-WSP-001 | Model tree | V-TST-004, V-TST-211, V-TST-086, V-TST-090, V-TST-091, V-TST-092, V-TST-093, V-TST-094, V-INS-008, V-TST-108, V-TST-179, V-TST-208, V-DEM-016, V-DEM-025, V-DEM-026, V-DEM-028, V-DEM-029, V-DEM-030 | Partly |
 | F-WSP-002 | Entity attributes | V-DEM-006 | Manual |
 | F-WSP-003 | Entity relationships | V-TST-115, V-TST-117, V-TST-118, V-TST-119, V-TST-120, V-TST-121, V-DEM-015, V-DEM-016, V-DEM-018 | Partly |
 | F-WSP-004 | Free filing | V-TST-045, V-TST-058, V-TST-084, V-TST-085, V-TST-086, V-TST-087, V-INS-008, V-TST-105 | Tested |
@@ -438,7 +439,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | F-MOD-001 | Entity creation | V-TST-002, V-TST-031, V-TST-041, V-TST-044, V-TST-077, V-TST-079, V-TST-177, V-TST-104, V-TST-156 | Tested |
 | F-MOD-002 | Relationship creation | V-TST-199, V-TST-201, V-TST-010, V-TST-011, V-TST-031, V-TST-044, V-TST-200, V-TST-202, V-TST-078, V-TST-088, V-INS-004, V-TST-101, V-TST-102, V-TST-103, V-TST-104, V-TST-113, V-TST-114, V-TST-116, V-TST-156, V-DEM-022, V-DEM-023, V-DEM-025 | Partly |
 | F-MOD-003 | Attribute definition | V-TST-005, V-TST-006, V-TST-007, V-TST-008, V-TST-009, V-TST-026, V-TST-191, V-TST-031, V-TST-214, V-TST-123, V-TST-124, V-TST-125, V-TST-126, V-TST-172 | Tested |
-| F-MOD-004 | Edit confirmation | V-TST-201, V-TST-024, V-TST-041, V-TST-042, V-TST-046, V-TST-047, V-TST-195, V-TST-196, V-TST-202, V-TST-203, V-TST-206, V-TST-210, V-TST-181, V-TST-053, V-TST-082, V-TST-209, V-DEM-017, V-DEM-023, V-DEM-029 | Partly |
+| F-MOD-004 | Edit confirmation | V-TST-201, V-TST-024, V-TST-041, V-TST-042, V-TST-046, V-TST-047, V-TST-195, V-TST-196, V-TST-202, V-TST-203, V-TST-206, V-TST-210, V-TST-181, V-TST-053, V-TST-082, V-TST-209, V-DEM-017, V-DEM-023, V-DEM-029, V-DEM-030 | Partly |
 | F-MOD-005 | Entity deletion | V-TST-002, V-TST-013, V-TST-197, V-TST-211, V-TST-052, V-TST-088, V-DEM-026 | Partly |
 | F-MOD-006 | Composition deletion | V-TST-013, V-TST-014 | Tested |
 | F-MOD-007 | Cascade confirmation | V-TST-012, V-TST-052, V-TST-095, V-INS-004, V-TST-107 | Tested |

@@ -426,6 +426,7 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
 
   function render() {
     applyTheme();
+    workspace.dataset.mode = store.mode() ?? '';
     renderNotices();
     renderStatus();
     syncShellHistory();

@@ -461,7 +461,9 @@ body {
 .pane-collapse .icon { transition: transform var(--motion-fast) var(--motion-standard); }
 .pane-collapse[aria-expanded="false"] .icon { transform: rotate(180deg); }
 
-.pane-body { flex: 1; overflow: auto; }
+.pane-body { flex: 1; overflow: auto; transition: opacity var(--motion-fast) var(--motion-standard); }
+/* A pane a mode has made inert stands at the disabled strength, the quarter a row the picking cannot take or a graph node not pending already stands at: the navigator and the relationship pane under an edit, the editor under a picking. The shell writes the open mode onto the workspace. */
+.workspace[data-mode="editing"] #navigator-body, .workspace[data-mode="editing"] #relationships-body, .workspace[data-mode="picking"] #editor-body { opacity: 0.25; }
 
 /* Where nothing is yet: what this place holds, and the way to put the
    first thing in it. Carbon's empty state, at productive scale. */

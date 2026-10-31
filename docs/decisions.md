@@ -1199,6 +1199,16 @@ The views pane shows one view at a time under a head like every pane's, the view
 
 ---
 
+### D-140 A pane a mode has made inert stands at the disabled strength
+
+`2026-10-31` `product`
+
+While a mode is open, each pane the mode has made inert shows its body at the disabled strength, a quarter of its ink, and the live panes stay at full. Under an edit the navigator and the relationship pane dim, under a picking the editor dims, and under the library, a drawing or a view nothing in sight is inert. The shell writes the open mode onto the workspace and the stylesheet reads it. Heads and toolbars are left as they are, their buttons disabling themselves already.
+
+> *A user working fast under an edit clicked a tree row that did not answer, since the tree and the relationship pane looked as they always do while the mode had frozen them. The quarter is the strength the app already uses for not now, a row the picking cannot take, a graph node not pending, a receded list row, and it is Carbon's disabled strength, so a frozen pane joins a word the app has rather than adding one. Carbon's batch action bar, the head filled brand blue, was built and taken out as screamy, the interactive edge on the head was built and taken out, and a half strength, a hue over the app and the layer step were mocked up and not taken, the half because Carbon has no such value and the others because they read as layout rather than state. The rule is per pane, live or inert in the open mode, so a mode that needs two panes keeps both at full.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

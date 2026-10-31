@@ -678,6 +678,27 @@ def drive_029(page):
     """))
 
 
+def drive_030(page):
+    page.eval(script("""
+      await loadExample();
+      const entity = await firstEntity();
+      entity.click(); await wait(300);
+      const dimmed = (id) => getComputedStyle(document.getElementById(id)).opacity === '0.25';
+      const mode = () => document.getElementById('workspace').dataset.mode;
+      must(mode() === '' && !dimmed('navigator-body') && !dimmed('relationships-body') && !dimmed('editor-body'), 'with no mode open every pane stands at full strength');
+      [...document.querySelectorAll('#editor-head button')].find((b) => b.querySelector('use[href="#i-edit"]')).click(); await wait(300);
+      must(mode() === 'editing' && dimmed('navigator-body') && dimmed('relationships-body') && !dimmed('editor-body'), 'under an edit the navigator and the relationship pane stand at the disabled strength, the editor not: ' + mode());
+      byText('#editor-head .ghost-button', 'Cancel').click(); await wait(300);
+      must(mode() === '' && !dimmed('navigator-body'), 'Cancel brings them back');
+      [...document.querySelectorAll('#pane-relationships button')].find((b) => (b.getAttribute('aria-label') || '').startsWith('Add relationship')).click(); await wait(400);
+      must(mode() === 'picking' && dimmed('editor-body') && !dimmed('navigator-body') && !dimmed('relationships-body'), 'under a picking the editor stands at the disabled strength, the tree and the relationship pane not: ' + mode());
+      key(document.body, { key: 'Escape' }); await wait(300);
+      await menu('Edit', 'Import from library'); await wait(500);
+      must(mode() === 'library' && !dimmed('navigator-body') && !dimmed('editor-body'), 'under an import nothing in sight is dimmed, the tree and the picker both live');
+      byText('#pane-editor .ghost-button', 'Cancel').click(); await wait(300);
+    """))
+
+
 DRIVES = [
     ('V-DEM-001', 'Pane headers are landmarks', drive_001),
     ('V-DEM-002', 'The minimum viewport notice', drive_002),
@@ -698,6 +719,7 @@ DRIVES = [
     ('V-DEM-027', 'Import from a project', drive_027),
     ('V-DEM-028', 'Messages as a tab of the relationship pane', drive_028),
     ('V-DEM-029', 'An untouched edit asks nothing, and the panes stand level', drive_029),
+    ('V-DEM-030', 'A pane a mode has made inert stands at the disabled strength', drive_030),
 ]
 
 
