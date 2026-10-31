@@ -95,7 +95,6 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
   const editButton = document.getElementById('shell-edit');
   const viewButton = document.getElementById('shell-view');
   const helpButton = document.getElementById('shell-help');
-  const metamodelButton = document.getElementById('shell-metamodel');
   const unsavedButton = /** @type {HTMLButtonElement} */ (document.getElementById('shell-unsaved'));
   const notices = document.getElementById('notices');
   const statusBar = document.getElementById('status-bar');
@@ -219,7 +218,7 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
 
   // Everything that changes the model, separated as the action groups
   // separate.
-  const modelGroups = ['edit', 'create', 'library', 'arrange', 'clipboard', 'select', 'delete', 'history'];
+  const modelGroups = ['edit', 'create', 'library', 'arrange', 'clipboard', 'select', 'history', 'delete'];
   menubarMenu(editButton, 'Edit', () => {
     const items = [];
     let lastGroup = null;
@@ -269,35 +268,11 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
     });
     tooltipOn(unsavedButton, 'Save project…', { align: 'end', label: 'Unsaved changes, save the project' });
   }
-  const metamodelAction = actions.find((action) => action.id === 'metamodel');
-  if (metamodelAction) {
-    metamodelButton.addEventListener('click', () => metamodelAction.run({ anchor: metamodelButton }));
-    tooltipOn(metamodelButton, 'Metamodel', { align: 'end' });
-  }
   const betaTag = document.getElementById('shell-beta');
   const aboutAction = actions.find((action) => action.id === 'about');
   if (betaTag && aboutAction) {
     betaTag.textContent = PHASE;
     betaTag.addEventListener('click', () => aboutAction.run({ anchor: betaTag }));
-  }
-
-  // Undo and redo are global, so they live in the shell's global-action
-  // cluster: enablement and the step-counting tooltip follow the action.
-  /** @type {Array<{ action: import('./actions.js').Action, button: HTMLButtonElement }>} */
-  const shellHistory = [];
-  for (const id of ['undo', 'redo']) {
-    const action = actions.find((offered) => offered.id === id);
-    const button = /** @type {HTMLButtonElement|null} */ (document.getElementById(`shell-${id}`));
-    if (!action || !button) continue;
-    button.addEventListener('click', () => action.run({ anchor: button }));
-    shellHistory.push({ action, button });
-  }
-
-  function syncShellHistory() {
-    for (const { action, button } of shellHistory) {
-      button.disabled = !action.enabled();
-      tooltipOn(button, action.describe ? action.describe() : action.label, { align: 'end' });
-    }
   }
 
   // --- Notices ---------------------------------------------------------
@@ -369,12 +344,12 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
 
   // --- Splitters -------------------------------------------------------
 
-  /** The editor's floor: its head, its tab bar and one row of fields. */
-  const EDITOR_FLOOR = 160;
-  /** The navigator's floor and preset: the toolbar, seven buttons, three dividers, the spacer and the collapse toggle, 313 pixels, rounded up. */
-  const NAVIGATOR_FLOOR = 320;
-  /** The column's floor: the relationship pane's head at its widest, the two tabs, the filter, Done and Cancel while picking, and the chevron. */
-  const COLUMN_FLOOR = 508;
+  /** The editor's floor: the 33px head, the 32px tab bar, the form's 16px padding above and 32px below, and one 57px row of fields. */
+  const EDITOR_FLOOR = 170;
+  /** The navigator's floor and preset: the toolbar, its 4px padding, eight 32px buttons, three 1px dividers with 8px margins, the 2px gaps and the chevron, 341 pixels measured. */
+  const NAVIGATOR_FLOOR = 341;
+  /** The column's floor: the relationship pane's head at its widest, while picking, the three tabs at 223px, the 16px gap, and the pick count, the open filter, Cancel and Done at 418px, 657 pixels. */
+  const COLUMN_FLOOR = 657;
   /** The splitters' own width. */
   const SPLITTER = 1;
 
@@ -399,10 +374,10 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
     sizeAt: (event) => column.getBoundingClientRect().bottom - event.clientY,
     size: () => relationshipsPane.getBoundingClientRect().height,
     limit: () => column.getBoundingClientRect().height - SPLITTER - EDITOR_FLOOR,
-    minimum: 120,
+    minimum: 337,             /* the default, three rows in the graph: the 33px head, the host's 16px padding and the graph's 16px margin above and below, three 64px cards and the two 24px gaps between them; the chevron folds the pane to its head for less */
     collapsed: () => store.relationshipsCollapsed(),
     collapse: (state) => store.setRelationshipsCollapsed(state),
-    preset: 280,
+    preset: 337,
     apply: (height) => {
       column.style.setProperty('--relationships-height', `${Math.round(height)}px`);
       store.setLayout({ relationships: Math.round(height) });
@@ -429,7 +404,6 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
     workspace.dataset.mode = store.mode() ?? '';
     renderNotices();
     renderStatus();
-    syncShellHistory();
     unsavedButton.hidden = !store.dirty();
     unsavedButton.disabled = !(actions.find((action) => action.id === 'save')?.enabled() ?? false);
     relationshipsPane.classList.toggle('collapsed', store.relationshipsCollapsed());

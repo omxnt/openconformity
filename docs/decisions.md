@@ -1259,6 +1259,16 @@ The tables in the panes have two rules by what they hold. The relationship list 
 
 ---
 
+### D-146 The navigator folded to a rail by its chevron
+
+`2026-10-31` `product`
+
+A chevron at the end of the navigator toolbar folds the navigator to a rail one button wide, the chevron alone in it pointing the other way, and opens it again, the column taking the width while it is folded. The splitter beside the navigator snaps it closed when dragged past half its floor and open again past the same point, as the relationship pane's does. The strip the navigator folded to before, its toolbar stood on end with a magnifier, is gone, and so is the toggle that stood for a day in the shell bar. The relationship pane keeps its chevron, folding to a bar holding the chevron alone and opening again from it. Undo and redo take the toolbar places of Move up and Move down, after the imports and before Delete, and in the Edit menu the same place, Move up and Move down staying in the menus, the keys and dragging. Undo and redo leave the shell bar, and so does the metamodel button, the Help menu holding the metamodel. An action on the selection shows the navigator where it stood hidden, as it opens the folders above the selection, so nothing acts on a row out of view.
+
+> *The user found the strip a use case nobody has, since every button in it acted on a row the fold had just hidden. A toggle in the shell bar was tried in its place, as Carbon's shell opens its side navigation from a header button, and then a second toggle for the relationship pane, but Carbon hides that header button at desktop widths and has no control for a content pane at all, so neither toggle was Carbon's, and the user found the chevron on the pane the friendlier control, in reach where it acts. Neither pane folds while picking, since the navigator is where the candidates are and the relationship head is where Done and Cancel are, so the navigator's chevron is disabled and the relationship head has none until the picking ends. Each fold leaves only the way back, the navigator's rail and the relationship pane's bar holding the chevron alone, since the user's picture of a folded pane is a workspace set aside, and the navigator's buttons on end were the strip nobody used. Undo and redo change what is on the page, which Carbon keeps out of the header, and they took the two toolbar places of Move up and Move down, which the user never reached for with the keys and dragging there. History stands where the moves stood, before Delete, in the toolbar and the Edit menu alike, the user's choice over first in the toolbar.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

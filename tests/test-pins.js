@@ -293,8 +293,8 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
 // --- V-INS-021 The minimum viewport (F-APP-001, N-CMP-001) -------------------
 
 {
-  ok(sheet.includes('@media screen and (max-width: 999.98px), screen and (max-height: 355.98px)'), 'the notice covers both floors, 1000 wide and 356 tall, on a screen and never on paper');
-  ok(page.includes('at least 1000 pixels wide and 356 pixels tall'), 'and states both numbers');
+  ok(sheet.includes('@media screen and (max-width: 998.98px), screen and (max-height: 579.98px)'), 'the notice covers both floors, 999 wide and 580 tall, on a screen and never on paper');
+  ok(page.includes('at least 999 pixels wide and 580 pixels tall'), 'and states both numbers');
 }
 
 // --- V-INS-022 Pointer targets (N-ACC-001) -----------------------------------

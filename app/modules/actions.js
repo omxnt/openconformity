@@ -256,11 +256,43 @@ export function createActions({ store, flows }) {
       run: () => flows.importFromFile(),
     },
     {
+      id: 'undo',
+      icon: 'i-undo',
+      label: 'Undo',
+      hint: UNDO_HINT,
+      group: 'history',
+      toolbar: true,
+      context: false,
+      menubar: true,
+      describe: () => {
+        const { back } = store.historyDepth();
+        return back === 0 ? 'Nothing to undo' : `Undo (${back} ${back === 1 ? 'step' : 'steps'})`;
+      },
+      enabled: () => free() && store.canUndo(),
+      run: () => flows.undo(),
+    },
+    {
+      id: 'redo',
+      icon: 'i-redo',
+      label: 'Redo',
+      hint: REDO_HINT,
+      group: 'history',
+      toolbar: true,
+      context: false,
+      menubar: true,
+      describe: () => {
+        const { forward } = store.historyDepth();
+        return forward === 0 ? 'Nothing to redo' : `Redo (${forward} ${forward === 1 ? 'step' : 'steps'})`;
+      },
+      enabled: () => free() && store.canRedo(),
+      run: () => flows.redo(),
+    },
+    {
       id: 'move-up',
       icon: 'i-move-up',
       label: 'Move up',
       group: 'arrange',
-      toolbar: true,
+      toolbar: false,
       context: true,
       hint: UP_HINT,
       enabled: () => free() && single() && store.navigatorFilter().trim() === '' && canMoveUp(store.model(), store.selection()),
@@ -271,7 +303,7 @@ export function createActions({ store, flows }) {
       icon: 'i-move-down',
       label: 'Move down',
       group: 'arrange',
-      toolbar: true,
+      toolbar: false,
       context: true,
       hint: DOWN_HINT,
       enabled: () => free() && single() && store.navigatorFilter().trim() === '' && canMoveDown(store.model(), store.selection()),
@@ -336,38 +368,6 @@ export function createActions({ store, flows }) {
       describe: () => (store.selected().length > 1 ? `Delete ${store.selected().length} rows` : selected()?.kind === 'folder' ? 'Delete folder' : 'Delete entity'),
       enabled: () => free() && selected() !== null,
       run: () => flows.deleteSelection(),
-    },
-    {
-      id: 'undo',
-      icon: 'i-undo',
-      label: 'Undo',
-      hint: UNDO_HINT,
-      group: 'history',
-      toolbar: false,
-      context: false,
-      menubar: true,
-      describe: () => {
-        const { back } = store.historyDepth();
-        return back === 0 ? 'Nothing to undo' : `Undo (${back} ${back === 1 ? 'step' : 'steps'})`;
-      },
-      enabled: () => free() && store.canUndo(),
-      run: () => flows.undo(),
-    },
-    {
-      id: 'redo',
-      icon: 'i-redo',
-      label: 'Redo',
-      hint: REDO_HINT,
-      group: 'history',
-      toolbar: false,
-      context: false,
-      menubar: true,
-      describe: () => {
-        const { forward } = store.historyDepth();
-        return forward === 0 ? 'Nothing to redo' : `Redo (${forward} ${forward === 1 ? 'step' : 'steps'})`;
-      },
-      enabled: () => free() && store.canRedo(),
-      run: () => flows.redo(),
     },
   ];
   // While a diagram is open over the workspace nothing may change the

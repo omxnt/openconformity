@@ -234,7 +234,7 @@ def drive_001(page):
 def drive_002(page):
     page.viewport(800, 600)
     page.eval(script("""
-      must(getComputedStyle(document.querySelector('.small-viewport')).display !== 'none', 'the notice shows below 1000 pixels');
+      must(getComputedStyle(document.querySelector('.small-viewport')).display !== 'none', 'the notice shows below 999 pixels');
       must(document.querySelector('.small-viewport h1').textContent.includes('desktop-sized screen'), 'and says a desktop-sized screen is required');
     """))
     page.viewport(1400, 900)
@@ -292,6 +292,11 @@ def drive_015(page):
       must(disabled.some((d) => d.startsWith('Filter the relationships:true')), 'the filter is disabled');
       must(disabled.includes('Collapse the pane:false'), 'and the collapse button works');
       must(byText('.empty-state-title', 'Nothing selected'), 'over the empty state');
+      document.querySelector('#pane-relationships .pane-collapse').click(); await wait(300);
+      const bar = [...document.querySelectorAll('#pane-relationships .pane-head button')].map((b) => b.getAttribute('aria-label') || b.textContent.trim());
+      must(bar.length === 1 && bar[0] === 'Expand the pane' && Math.round(document.querySelector('#pane-relationships').getBoundingClientRect().height) === 33, 'folded, the head is a bar holding the chevron alone');
+      document.querySelector('#pane-relationships .pane-collapse').click(); await wait(300);
+      must(document.querySelectorAll('#pane-relationships .pane-head .tab').length === 3, 'and the chevron opens it with its tabs back');
       const entity = await firstEntity();
       entity.click(); await wait(300);
       [...document.querySelectorAll('#pane-relationships .pane-head button')].find((b) => (b.getAttribute('aria-label') || '').startsWith('Filter the relationships')).click(); await wait(300);
@@ -536,41 +541,45 @@ def drive_025(page):
     page.eval(script("""
       await loadExample();
       const pane = document.querySelector('#pane-navigator');
-      const toggle = document.querySelector('#navigator-toolbar .pane-collapse');
-      must(toggle && toggle.getAttribute('aria-expanded') === 'true', 'the toolbar ends with the collapse chevron, expanded');
-      const wide = pane.getBoundingClientRect().width;
-      toggle.click(); await wait(300);
-      must(pane.classList.contains('collapsed') && pane.getBoundingClientRect().width <= 40, 'the pane folds to a strip: ' + pane.getBoundingClientRect().width);
-      must(document.querySelector('#navigator-body').offsetParent === null, 'the tree is hidden');
-      must(toggle.getBoundingClientRect().top < document.querySelector('#navigator-toolbar [data-action]').getBoundingClientRect().top, 'the chevron stands at the top of the strip, the buttons below it');
-      must(document.querySelector('#pane-editor').getBoundingClientRect().width > 0 && pane.getBoundingClientRect().width < wide, 'and the column took the width');
+      const chevron = document.querySelector('#navigator-toolbar .pane-collapse');
+      must(chevron && chevron.getAttribute('aria-expanded') === 'true' && chevron === document.querySelector('#navigator-toolbar').lastElementChild, 'the toolbar ends in the chevron, open');
+      must(!document.querySelector('#shell-navigator'), 'and the shell bar carries no toggle');
+      const column = document.querySelector('#workspace-column').getBoundingClientRect().width;
+      chevron.click(); await wait(300);
+      must(Math.round(pane.getBoundingClientRect().width) === 32 && document.querySelector('#splitter-main').offsetParent !== null, 'the navigator folds to a rail one button wide with its splitter beside it');
+      const shown = [...document.querySelectorAll('#navigator-toolbar > *, #navigator-search, #navigator-body')].filter((e) => e.offsetParent !== null);
+      must(shown.length === 1 && shown[0] === chevron && chevron.getAttribute('aria-expanded') === 'false', 'the chevron alone stands in the rail, pointing the other way');
+      must(document.querySelector('#workspace-column').getBoundingClientRect().width > column, 'and the column took the width');
     """))
     page.reload()
     page.eval(script("""
       await wait(300);
       const pane = document.querySelector('#pane-navigator');
-      must(pane.classList.contains('collapsed'), 'the strip survives a reload');
+      const folded = () => Math.round(pane.getBoundingClientRect().width) === 32;
+      const fold = async () => { document.querySelector('#navigator-toolbar .pane-collapse').click(); await wait(300); };
+      must(folded(), 'the navigator stays folded over a reload');
       key(document.body, { key: 'f', metaKey: true, ctrlKey: true }); await wait(300);
-      must(!pane.classList.contains('collapsed') && document.activeElement === document.querySelector('#navigator-filter'), 'the filter key opens the pane and focuses the filter');
-      document.querySelector('#navigator-toolbar .pane-collapse').click(); await wait(300);
-      must(pane.classList.contains('collapsed'), 'and the chevron folds it again');
-      must(document.querySelector('#navigator-toolbar .strip-filter').offsetParent !== null, 'the strip ends in a magnifier');
-      document.querySelector('#navigator-toolbar .strip-filter').click(); await wait(300);
-      must(!pane.classList.contains('collapsed') && document.activeElement === document.querySelector('#navigator-filter'), 'which opens the pane on the filter');
-      must(document.querySelector('#navigator-toolbar .strip-filter').offsetParent === null, 'and is not shown in the open pane');
-      document.querySelector('#navigator-toolbar .pane-collapse').click(); await wait(300);
-      document.querySelector('#navigator-toolbar [data-action="new-folder"]').click(); await wait(400);
-      must(!pane.classList.contains('collapsed') && dialogTitle() !== null, 'an action in the strip opens the pane and then runs: ' + dialogTitle());
-      key(document.body, { key: 'Escape' }); await wait(300);
-      document.querySelector('#navigator-toolbar .pane-collapse').click(); await wait(300);
-      document.querySelector('#navigator-toolbar .pane-collapse').click(); await wait(300);
-      must(!pane.classList.contains('collapsed'), 'and the chevron opens it');
-      const entity = await firstEntity();
-      entity.click(); await wait(300);
-      document.querySelector('#navigator-toolbar .pane-collapse').click(); await wait(300);
+      must(!folded() && document.activeElement === document.querySelector('#navigator-filter'), 'the filter key opens it and focuses the filter');
+      await fold();
+      must(folded(), 'the chevron folds it again');
+      await fold();
+      must(!folded(), 'and opens it');
+      const picked = await firstEntity();
+      picked.click(); await wait(300);
+      await fold();
       [...document.querySelectorAll('#pane-relationships button')].find((b) => (b.getAttribute('aria-label') || '').startsWith('Add relationship')).click(); await wait(400);
-      must(!pane.classList.contains('collapsed') && document.querySelectorAll('.tree-row.pickable').length > 0, 'Add relationship opens the pane with the candidates pickable');
+      must(!folded() && document.querySelectorAll('.tree-row.pickable').length > 0, 'Add relationship opens the navigator with the candidates pickable');
+      must(document.querySelector('#navigator-toolbar .pane-collapse').disabled && !document.querySelector('#pane-relationships .pane-collapse'), 'and neither pane offers its chevron while picking, the navigator chevron disabled and the head without one');
+      document.querySelector('#pane-relationships .pane-head button:last-child').focus();
+      must([...document.querySelectorAll('#pane-relationships .pane-head button')].map((b) => b.textContent.trim()).slice(-2).join() === 'Cancel,Done', 'Cancel and Done end the head');
       key(document.body, { key: 'Escape' }); await wait(300);
+      must(!document.querySelector('#navigator-toolbar .pane-collapse').disabled && document.querySelector('#pane-relationships .pane-collapse'), 'both chevrons are back once the picking ends');
+      await fold();
+      await menu('Edit', 'Delete entity'); await wait(400);
+      must(!folded() && dialogTitle() !== null, 'an action on the folded selection opens the navigator before it asks: ' + dialogTitle());
+      key(document.body, { key: 'Escape' }); await wait(300);
+      const order = [...document.querySelectorAll('#navigator-toolbar [data-action]')].map((b) => b.dataset.action);
+      must(order.indexOf('undo') === order.indexOf('delete') - 2 && !order.includes('move-up'), 'undo and redo stand before Delete and the toolbar holds no move buttons: ' + order.join());
     """))
 
 
@@ -714,7 +723,7 @@ DRIVES = [
     ('V-DEM-022', 'Picking owns the tree', drive_022),
     ('V-DEM-023', 'One mode at a time', drive_023),
     ('V-DEM-024', 'The library preview is the editor\'s view', drive_024),
-    ('V-DEM-025', 'The navigator folds to its toolbar', drive_025),
+    ('V-DEM-025', 'The chevron folds the navigator to a rail', drive_025),
     ('V-DEM-026', 'An action reveals the selection it acts on', drive_026),
     ('V-DEM-027', 'Import from a project', drive_027),
     ('V-DEM-028', 'Messages as a tab of the relationship pane', drive_028),

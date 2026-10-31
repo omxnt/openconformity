@@ -273,16 +273,17 @@ body {
 .shell-action[aria-expanded="true"] { background: var(--shell-selected); }
 .shell-action:disabled { color: var(--shell-disabled); cursor: not-allowed; }
 
-/* Carbon tag, blue, in the g100 colours the shell wears in both themes:
-   the beta mark at the bar's end, opening About on a click. */
+/* Carbon tag, blue and small, in the g100 colours the shell wears in both
+   themes: the beta mark first among the global actions, where its leaving
+   moves nothing, opening About on a click. */
 .shell-tag {
   display: inline-flex;
   align-items: center;
-  height: 24px;             /* Carbon tag md */
-  margin: 0 16px 0 8px;     /* $spacing-05, $spacing-03 */
+  height: 18px;             /* Carbon tag sm */
+  margin: 0 16px 0 0;       /* $spacing-05 */
   padding: 0 8px;           /* $spacing-03 */
   border: 0;
-  border-radius: 24px;
+  border-radius: 18px;
   background: #0043ce;      /* $blue-70, tag background on g100 */
   color: #d0e2ff;           /* $blue-20, tag text on g100 */
   font: inherit;
@@ -399,37 +400,31 @@ body {
 /* The navigator is a side panel as Carbon for IBM Products has one: the panel on the layer, toolbar, filter and tree alike, against the content on the background, the dividers in the subtle border. */
 .pane-navigator, .pane-navigator .search-input { background: var(--layer); }
 .pane-navigator {
-  flex: 0 0 var(--navigator-width, 320px);
-  min-width: 320px;  /* the toolbar: seven 32px buttons, three dividers of 1px with 8px margins, the spacer, the 32px collapse toggle, eleven 2px gaps, 4px padding each side, 313px rounded up */
+  flex: 0 1 var(--navigator-width, 341px);  /* shrinks with the window down to the floor, as the relationship pane does */
+  min-width: 341px;  /* the toolbar: 4px padding, eight 32px buttons, three dividers of 1px with 8px margins, the 2px gaps and the chevron, so the pane edge meets the chevron, the parts in shell.js */
 }
-/* Collapsed, the navigator is its toolbar stood on end: a strip one
-   button wide on the toolbar's own surface, the toggle at the top
-   pointing right, the buttons square beneath it, the dividers turned to
-   rules, the filter and the tree gone. The column takes the width, and
-   the strip clips nothing, so a tooltip hangs out over the column. */
-.pane-navigator.collapsed { flex: 0 0 40px; min-width: 40px; background: var(--layer); overflow: visible; }
-.pane-navigator.collapsed .pane-toolbar { flex-direction: column; height: auto; padding: 4px 4px; border-bottom: none; }
-.pane-navigator.collapsed .pane-toolbar .ghost-icon { flex: none; align-self: auto; height: 32px; }
-.pane-toolbar .strip-filter, .pane-toolbar .strip-filter-rule { display: none; }  /* the magnifier and its rule stand in the strip alone, the open pane having its filter row */
-.pane-navigator.collapsed .pane-toolbar .strip-filter-rule { display: block; order: 1; }
-.pane-navigator.collapsed .pane-toolbar .strip-filter { display: inline-flex; order: 2; }
-.pane-navigator.collapsed .pane-toolbar .pane-collapse { order: -1; }
-.pane-navigator.collapsed .pane-toolbar .toolbar-spacer { display: none; }
-.pane-navigator.collapsed .pane-toolbar .toolbar-divider { width: 16px; height: 1px; margin: 4px 0; }
-.pane-navigator .pane-collapse .icon { transform: rotate(90deg); }  /* open, the chevron points at the edge the pane folds to */
-.pane-navigator .pane-collapse .icon { transform: rotate(90deg); }  /* open, the chevron points at the edge the pane folds to */
-.pane-navigator.collapsed .pane-collapse .icon { transform: rotate(-90deg); }
-.pane-navigator.collapsed .search, .pane-navigator.collapsed .pane-body { display: none; }
+/* Collapsed, the navigator is a rail one button wide with the chevron
+   alone at its top, pointing right: the buttons, the filter and the tree
+   go with the pane, and the column takes the width. The rail clips
+   nothing, so the chevron's tooltip hangs out over the column. */
+.pane-navigator.collapsed { flex: 0 0 32px; min-width: 32px; overflow: visible; }
+.pane-navigator.collapsed .pane-toolbar { padding: 0; }
+.pane-navigator.collapsed .pane-toolbar > :not(.pane-collapse),
+.pane-navigator.collapsed .search,
+.pane-navigator.collapsed .pane-body { display: none; }
+.pane-navigator .pane-collapse { margin-left: auto; }  /* at the toolbar's end, the pane's edge, one gap from Delete at the floor */
+.pane-navigator .pane-collapse[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.pane-navigator .pane-collapse[aria-expanded="false"] .icon { transform: none; }
 
 .column {
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-width: 508px;  /* the relationship pane's head at its widest: the two tabs, the filter, Done and Cancel while picking, and the chevron */
+  min-width: 657px;  /* the relationship pane's head at its widest, while picking: the three tabs, the gap, the pick count, the open filter, Cancel and Done, the parts in shell.js */
 }
 
-.pane-editor { flex: 1 1 0; min-height: 160px; }  /* the splitter reserves the same 160px; a zero basis lets the editor yield down to it */
-.pane-relationships { flex: 0 1 var(--relationships-height, 280px); min-height: 120px; }
+.pane-editor { flex: 1 1 0; min-height: 170px; }  /* the splitter reserves the same 170px, head, tab bar, the form's padding and one row of fields; a zero basis lets the editor yield down to it */
+.pane-relationships { flex: 0 1 var(--relationships-height, 337px); min-height: 337px; }  /* the pane is never smaller than its default, three rows in the graph, the splitter in shell.js saying the parts */
 /* Collapsed, the pane is its head alone: the body goes and the editor takes the height. */
 .pane-relationships.collapsed { flex: none; min-height: 0; }
 .pane-relationships.collapsed .pane-body { display: none; }
@@ -460,8 +455,6 @@ body {
 .subhead-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pane-head-actions { display: flex; align-items: center; align-self: stretch; }
 .pane-head-actions .ghost-button { align-self: stretch; height: auto; }
-.pane-collapse .icon { transition: transform var(--motion-fast) var(--motion-standard); }
-.pane-collapse[aria-expanded="false"] .icon { transform: rotate(180deg); }
 
 .pane-body { flex: 1; overflow: auto; transition: opacity var(--motion-fast) var(--motion-standard); }
 /* A pane a mode has made inert stands at the disabled strength, the quarter a row the picking cannot take or a graph node not pending already stands at: the navigator and the relationship pane under an edit, the editor under a picking. The shell writes the open mode onto the workspace. */
@@ -486,7 +479,7 @@ body {
   align-items: center;
   gap: 2px;
   height: 33px;             /* a button's 32px and the border, the height a pane head with buttons takes */
-  padding: 0 4px;           /* $spacing-02 */
+  padding: 0 0 0 4px;       /* $spacing-02 on the left only, so the last button meets the pane's edge at the floor width */
   background: var(--layer);
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -761,6 +754,9 @@ select.field-input.wide { max-width: none; }
 .form-button.button-primary:active:not(:disabled) { background: var(--button-primary-active); }
 .form-button.button-primary:disabled { background: var(--button-disabled); color: var(--on-color-disabled); cursor: not-allowed; }
 .pane-head-actions .form-button { align-self: stretch; height: auto; margin: 0; }  /* a button fills the row, touches its neighbour and sits flush with the edge, as Carbon's modal footer has them */
+
+.pane-collapse .icon { transition: transform var(--motion-fast) var(--motion-standard); }
+.pane-collapse[aria-expanded="false"] .icon { transform: rotate(180deg); }
 
 .field { padding: 12px 16px 0; }  /* $spacing-04, $spacing-05 */
 .field:last-child { padding-bottom: 16px; }
@@ -1713,10 +1709,11 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
   background: var(--background);
 }
 
-/* The supported viewport is 1000 by 356: the ruled 1000px width, and the
-   height the column needs — 48px shell bar, 160px editor floor, 1px
-   splitter, 120px relationships floor, 24px status bar, with 3px to spare. */
-@media screen and (max-width: 999.98px), screen and (max-height: 355.98px) {
+/* The supported viewport is 999 by 580, the sums of the floors: across,
+   the 341px navigator, the 1px splitter and the 657px column; down, the
+   48px shell bar, the 170px editor floor, the 1px splitter, the 337px
+   relationships floor and the 24px status bar. */
+@media screen and (max-width: 998.98px), screen and (max-height: 579.98px) {
   .small-viewport {
     display: flex;
     align-items: center;

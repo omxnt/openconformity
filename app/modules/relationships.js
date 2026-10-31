@@ -259,13 +259,21 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
    * Done and Cancel, and the collapse toggle. Idle, with no entity
    * selected, the head stays with its tabs live over the empty state,
    * and every other control but the collapse toggle is disabled, so the
-   * layout holds and the controls stay in view.
+   * layout holds and the controls stay in view. Collapsed, the head is
+   * a bar holding the chevron alone, as the navigator's rail is. While
+   * picking there is no chevron, since the pane does not fold until
+   * Done or Cancel ends the picking.
    * @param {boolean} picking
    * @param {boolean} [idle]
    */
   function renderHead(picking, idle = false) {
     head.textContent = '';
     head.hidden = false;
+    if (store.relationshipsCollapsed()) {
+      head.appendChild(el('span', { className: 'toolbar-spacer' }));
+      head.appendChild(el('div', { className: 'pane-head-actions' }, [collapseToggle()]));
+      return;
+    }
 
     const view = store.relationshipView();
     /** @type {Array<['graph'|'list'|'messages', string]>} */
@@ -307,9 +315,8 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
       const can = addEnabled();
       const add = headIcon('Add relationship', 'i-add-relationship', onAdd);
       add.disabled = !can;
-      actions.push(add);
+      actions.push(add, collapseToggle());
     }
-    actions.push(collapseToggle());
     head.appendChild(el('div', { className: 'pane-head-actions' }, actions));
   }
 

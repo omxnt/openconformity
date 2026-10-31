@@ -67,7 +67,7 @@ const THEME_KEY = 'openconformity.theme';
 const VIEW_KEY = 'openconformity.view';
 /** Session storage: whether the relationship pane is collapsed to its head. */
 const COLLAPSE_KEY = 'openconformity.relationships-collapsed';
-/** Session storage: whether the navigator is collapsed to its toolbar, stood on end. */
+/** Session storage: whether the navigator is collapsed to its rail. */
 const NAVIGATOR_COLLAPSE_KEY = 'openconformity.navigator-collapsed';
 
 /** The consent key in the browser session: the user's choice not to be asked before the external drawing editor loads, until the session ends. */
@@ -159,7 +159,7 @@ export function createStore({ storage, session = null, retention = memoryRetenti
   }
   /** Whether the relationship pane stands collapsed to its head: session state, a reload keeping it */
   let relationshipsCollapsed = sessionRead(COLLAPSE_KEY) === 'true';
-  /** Whether the navigator stands collapsed to its toolbar: session state, a reload keeping it */
+  /** Whether the navigator stands collapsed to its rail: session state, a reload keeping it */
   let navigatorCollapsed = sessionRead(NAVIGATOR_COLLAPSE_KEY) === 'true';
   /** Whether the library picker stands over the editor pane: opened from the toolbar, closed by its X or Escape, never kept across a reload. */
   let libraryOpen = false;
@@ -871,14 +871,18 @@ export function createStore({ storage, session = null, retention = memoryRetenti
 
     /**
      * Open the folders above every selected row, and the project row,
-     * so an action on the selection acts on rows in view. Session state
-     * like the expansion itself.
+     * so an action on the selection acts on rows in view, the navigator
+     * shown where it stood hidden. Session state like the expansion itself.
      */
     revealSelection() {
       if (!projectOpen || selectedSet.size === 0) return;
-      const before = [projectCollapsed, expanded.size];
+      const before = [projectCollapsed, expanded.size, navigatorCollapsed];
       for (const id of selectedSet) reveal(id);
-      if (before[0] === projectCollapsed && before[1] === expanded.size) return;
+      if (navigatorCollapsed) {
+        navigatorCollapsed = false;
+        sessionWrite(NAVIGATOR_COLLAPSE_KEY, 'false');
+      }
+      if (before[0] === projectCollapsed && before[1] === expanded.size && before[2] === navigatorCollapsed) return;
       persist();
       notify();
     },
@@ -1074,13 +1078,14 @@ export function createStore({ storage, session = null, retention = memoryRetenti
     relationshipsCollapsed: () => relationshipsCollapsed,
 
     /**
-     * Collapse the relationship pane to its head, or expand it again.
+     * Collapse the relationship pane to its head, or expand it again,
+     * never while picking, when its head holds Done and Cancel.
      * Session state like the view: kept for a reload within the session,
      * gone with it, never in a file.
      * @param {boolean} collapsed
      */
     setRelationshipsCollapsed(collapsed) {
-      if (collapsed === relationshipsCollapsed) return;
+      if (collapsed === relationshipsCollapsed || picker !== null) return;
       collapseRelationships(collapsed);
       notify();
     },
@@ -1095,7 +1100,7 @@ export function createStore({ storage, session = null, retention = memoryRetenti
      * @param {boolean} collapsed
      */
     setNavigatorCollapsed(collapsed) {
-      if (collapsed === navigatorCollapsed) return;
+      if (collapsed === navigatorCollapsed || picker !== null) return;
       navigatorCollapsed = collapsed;
       sessionWrite(NAVIGATOR_COLLAPSE_KEY, String(collapsed));
       notify();

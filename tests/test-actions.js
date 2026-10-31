@@ -39,7 +39,7 @@ function enabledIds(actions) {
 
   deepEqual(
     actions.map((action) => action.id),
-    ['view-risk', 'view-safety', 'view-model', 'new-project', 'open', 'save', 'load-example', 'clear-browser-data', 'save-aside-copy', 'discard-aside', 'about', 'metamodel', 'edit', 'new-entity', 'new-related', 'new-folder', 'relate', 'import', 'import-file', 'move-up', 'move-down', 'cut', 'copy', 'paste', 'select-below', 'delete', 'undo', 'redo'],
+    ['view-risk', 'view-safety', 'view-model', 'new-project', 'open', 'save', 'load-example', 'clear-browser-data', 'save-aside-copy', 'discard-aside', 'about', 'metamodel', 'edit', 'new-entity', 'new-related', 'new-folder', 'relate', 'import', 'import-file', 'undo', 'redo', 'move-up', 'move-down', 'cut', 'copy', 'paste', 'select-below', 'delete'],
     'the list holds every offer once, in surface order'
   );
   deepEqual(
@@ -76,8 +76,8 @@ function enabledIds(actions) {
     'the Help menu offers About and the metamodel, and nothing else'
   );
   ok(
-    actions.filter((action) => action.menubar).every((action) => !action.toolbar && !action.context),
-    'and the menubar actions appear nowhere else'
+    actions.filter((action) => action.menubar).every((action) => !action.context && (action.group === 'history' || !action.toolbar)),
+    'and the menubar actions appear in no context menu, and in the toolbar only as the history'
   );
 
   deepEqual(
@@ -221,12 +221,12 @@ function enabledIds(actions) {
   const actions = createActions({ store, flows: {} });
   deepEqual(
     actions.filter((action) => action.toolbar).map((action) => action.id),
-    ['new-entity', 'new-related', 'new-folder', 'import', 'import-file', 'move-up', 'move-down', 'delete'],
-    'the tree toolbar holds the tree actions and the import from a library: relating lives in the relationship pane, undo and redo in the shell'
+    ['new-entity', 'new-related', 'new-folder', 'import', 'import-file', 'undo', 'redo', 'delete'],
+    'the tree toolbar holds the tree actions, the imports, then undo and redo before Delete: relating lives in the relationship pane, moving in the menus and by drag'
   );
   const runs = [];
   for (const action of actions.filter((offered) => offered.toolbar)) if (runs.at(-1)?.[0] !== action.group) runs.push([action.group, action.id]);
-  deepEqual(runs.map(([group]) => group), ['create', 'library', 'arrange', 'delete'], 'each group a run of its own, so the import from a library stands between dividers');
+  deepEqual(runs.map(([group]) => group), ['create', 'library', 'history', 'delete'], 'each group a run of its own, so the imports and the history stand between dividers');
 }
 
 // --- V-TST-004 Reorder stands down while the tree is filtered (F-WSP-001) ----

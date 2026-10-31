@@ -359,21 +359,12 @@ export function createNavigator({
     }
   }
 
-  // The collapse toggle, last in the toolbar after a spacer, as the
-  // relationship pane's stands last in its head. Collapsed, the pane is
-  // its toolbar stood on end, the toggle at the top pointing right, and
-  // the strip is a launcher: an action opens the pane before it runs,
-  // and a magnifier shown only then opens it on the filter.
-  const collapseToggle = el('button', { className: 'ghost-button ghost-icon pane-collapse', attributes: { type: 'button' } }, [icon('i-chevron-down')]);
+  // The chevron at the toolbar's end folds the navigator to a rail one
+  // button wide, the chevron alone in it, and opens it again. While
+  // picking it is disabled, since the navigator is where the picking is done.
+  const collapseToggle = el('button', { className: 'ghost-button ghost-icon pane-collapse', attributes: { type: 'button' } }, [icon('i-chevron-right')]);
   collapseToggle.addEventListener('click', () => store.setNavigatorCollapsed(!store.navigatorCollapsed()));
-  const filterOpener = el('button', { className: 'ghost-button ghost-icon strip-filter', attributes: { type: 'button' } }, [icon('i-search')]);
-  tooltipOn(filterOpener, 'Filter the model');
-  filterOpener.addEventListener('click', () => {
-    store.setNavigatorCollapsed(false);
-    filterInput.focus();
-    filterInput.select();
-  });
-  toolbar.append(el('span', { className: 'toolbar-spacer' }), collapseToggle, el('span', { className: 'toolbar-divider strip-filter-rule' }), filterOpener);
+  toolbar.appendChild(collapseToggle);
 
   function syncToolbar() {
     for (const [action, button] of toolbarButtons) {
@@ -381,6 +372,7 @@ export function createNavigator({
       if (action.describe) tooltipOn(button, action.describe());
     }
     const collapsed = store.navigatorCollapsed();
+    collapseToggle.disabled = store.picker() !== null;
     collapseToggle.setAttribute('aria-expanded', String(!collapsed));
     tooltipOn(collapseToggle, collapsed ? 'Expand the pane' : 'Collapse the pane', { align: 'end' });
     container.closest('.pane')?.classList.toggle('collapsed', collapsed);
