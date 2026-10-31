@@ -37,7 +37,6 @@ The interface follows the IBM Carbon Design System, its colour tokens, spacing s
 | `specs/requirements.md` | Requirements specification | Building or changing the software |
 | `specs/metamodel.md` | Entity types and relationships | Working with entities or relationships |
 | `specs/attributes.md` | Attributes per entity type | Working with entity attributes |
-| `specs/references.md` | How a reference is written | Writing or checking a reference attribute |
 | `specs/project.schema.json` | Project file specification | Working with the project schema file |
 | `docs/about.md` | Background, principles, and scope | Needing context on the project |
 | `docs/decisions.md` | Decision log and rationale | Proposing something undiscussed |
