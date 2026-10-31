@@ -13,29 +13,15 @@
  * decomposes into as parts, so no two columns of a sheet share a name. The functions stand in tree
  * order, a function followed by the functions it decomposes into,
  * depth first. An attribute column is read from the type's
- * definitions, a drawing and a table left out, and a variant group as
- * the one in force under the project's choice. A pure function of the
- * model.
+ * definitions, the designation, the title and the runs left out, as
+ * the columns module reads them. A pure function of the model.
  */
 
-import { ATTRIBUTES, groupShown, isOutcome } from './attributes.js';
+import { ATTRIBUTES, groupShown } from './attributes.js';
 import { ENTITY_TYPES } from './metamodel.js';
 import { relatedIds } from './queries.js';
-import { setValues, tableRows, ratingView } from './fields.js';
-
-/**
- * A field's value as a cell: text as its lines, a choice as its tag, a
- * set as its tags, a record as its entities, nothing as nothing.
- * @param {{ kind: string, values?: string[] }} definition  the definition, or its kind alone
- * @param {string|undefined} value
- */
-function valueCell(definition, value) {
-  const text = String(value ?? '').trim();
-  if (definition.kind === 'choice') return { choice: text };
-  if (definition.kind === 'set') return { choices: setValues(definition, text) };
-  if (definition.kind === 'entities') return { entities: text === '' ? [] : text.split(';').map((id) => id.trim()).filter(Boolean) };
-  return { lines: text === '' ? [''] : text.split('\n') };
-}
+import { tableRows } from './fields.js';
+import { typeColumns, valueCell } from './type-columns.js';
 
 /**
  * A tab's fields in the order the specification reads them: its own, with
@@ -52,54 +38,6 @@ export function specifiedFields(group, values) {
     fields.splice(after === -1 ? fields.length : after + 1, 0, ...sub.attributes);
   }
   return fields;
-}
-
-/**
- * A type's columns for a row of one of its entities: every attribute in
- * the editor's order but a drawing, a table and the designation and
- * title the row opens with, each under the name of the tab it stands
- * on, and a name shared by variant groups once, read as the variant in
- * force, a rating as its outcome and a single field as its value.
- * @param {string} code
- * @returns {Array<{ name: string, tab: string, cell: (values: Object<string, string>) => * }>}
- */
-export function typeColumns(code) {
-  const type = ATTRIBUTES[code];
-  const first = ENTITY_TYPES[code].name.split(' ').at(-1);
-  const columns = [];
-  const field = (definition, tab) => {
-    if (['drawing', 'table'].includes(definition.kind) || ['reference', 'title'].includes(definition.key)) return;
-    columns.push({ name: definition.name, tab, cell: (values) => valueCell(definition, values[definition.key]) });
-  };
-  const variants = new Map();
-  const variant = (sub, tab) => {
-    if (variants.has(sub.name)) {
-      variants.get(sub.name).push(sub);
-      return;
-    }
-    const held = [sub];
-    variants.set(sub.name, held);
-    columns.push({
-      name: sub.name,
-      tab,
-      cell: (values) => {
-        const shown = held.find((candidate) => groupShown(candidate, values));
-        if (!shown) return { lines: [''] };
-        if (shown.attributes.some(isOutcome)) return { outcome: ratingView(shown.attributes, values) };
-        return valueCell(shown.attributes[0], values[shown.attributes[0].key]);
-      },
-    });
-  };
-  const group = (held, tab) => {
-    held.attributes.forEach((definition) => field(definition, tab));
-    for (const sub of held.groups ?? []) {
-      if (sub.when) variant(sub, tab);
-      else group(sub, tab);
-    }
-  };
-  type.attributes.forEach((definition) => field(definition, first));
-  type.groups.forEach((held) => group(held, held.tab ? held.name : first));
-  return columns;
 }
 
 /**
@@ -140,9 +78,10 @@ export function buildSafetyView(model) {
     const field = (key) => ({ lines: ids.length === 0 ? [''] : ids.map((id) => text(entity(id), key)) });
     return [{ identifiers: ids }, field('reference'), field('title')];
   };
-  /** A type's attribute columns, grouped by tab, and the cells of one entity under them. */
-  const attributeColumns = (code) => typeColumns(code).map((column) => ({ text: column.name, group: column.tab }));
-  const attributeCells = (code, held) => typeColumns(code).map((column) => (held ? column.cell(values(held)) : ''));
+  /** A type's attribute columns but the designation, the title and a table, grouped by tab, and the cells of one entity under them. */
+  const specified = (code) => typeColumns(code).filter((column) => !['reference', 'title', 'runs'].includes(column.key));
+  const attributeColumns = (code) => specified(code).map((column) => ({ text: column.name, group: column.tab }));
+  const attributeCells = (code, held) => specified(code).map((column) => (held ? column.cell(values(held)) : ''));
 
   const FUNCTION = 'Safety function';
   const measuresOf = (saf) => ends(saf.id, 'saf-realises-prm', 'target');

@@ -9,6 +9,9 @@
 import './shim.js';
 import { buildRiskView, ratingColumns, ratingCells, RISK_VIEW } from '../app/modules/view-risk.js';
 import { buildSafetyView, specifiedFields } from '../app/modules/view-safety.js';
+import { buildModelView, listed } from '../app/modules/view-model.js';
+import { typeColumns } from '../app/modules/type-columns.js';
+import { ENTITY_TYPES, RELATIONSHIP_TYPES } from '../app/modules/metamodel.js';
 import { ATTRIBUTES } from '../app/modules/attributes.js';
 import { asColumn, columnText, cellText, exportText, viewSheets, savedPart, sectionMarkdown, sortRows, groupEdges, savedLine } from '../app/modules/views.js';
 import { VERSION } from '../app/modules/version.js';
@@ -33,7 +36,7 @@ const labelOf = (id) => entityLabel(model.nodes.get(id));
 
 // --- V-TST-158 The registry (F-VIE-001) --------------------------------------
 
-deepEqual(VIEWS.map((view) => [view.id, view.name, typeof view.build]), [['risk', 'Risk assessment report', 'function'], ['safety', 'Safety function specification', 'function']], 'the risk assessment, then the safety function specification, each built by a function of the model');
+deepEqual(VIEWS.map((view) => [view.id, view.name, typeof view.build]), [['risk', 'Risk assessment report', 'function'], ['safety', 'Safety function specification', 'function'], ['model', 'Model workbook', 'function']], 'the risk assessment, then the safety function specification, each built by a function of the model');
 equal(RISK_VIEW.build, buildRiskView, 'registered under its builder');
 
 // --- V-TST-159 The risk assessment over the example (F-VIE-001, F-VIE-003) ---
@@ -224,6 +227,47 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
   deepEqual(buildSafetyView(bare).sections.slice(3).map((section) => section.tables[0].rows), [[{ id: null, cells: columns(3).map(() => '') }], [{ id: null, cells: columns(4).map(() => '') }], [{ id: null, cells: columns(5).map(() => '') }]], 'a tab with nothing to list shows one empty row');
   deepEqual([savedPart(view, 0).filename, savedPart(view, 2).filename, savedPart(view, 2).built.sections.length], ['Safety function specification.xlsx', 'Safety function specification.xlsx', 6], 'a save takes every tab whichever is open, under the view\'s name');
   deepEqual(viewSheets(view, ratedLabel).map((sheet) => [sheet.name, sheet.rows.length, new Set(sheet.headers).size === sheet.headers.length]), [['Risk assessment', 4, true], ['Safety concept', 4, true], ['Architecture', 4, true], ['Requirements', 2, true], ['Verification', 2, true], ['Results', 2, true]], 'the workbook is the six tabs as sheets, every column name unique on its sheet');
+}
+
+// --- V-TST-212 The model workbook over the example (F-VIE-001, F-VIE-005) ---
+
+{
+  const whole = loadProject(EXAMPLE_PROJECT).model;
+  const wholeLabel = (id) => entityLabel(whole.nodes.get(id));
+  const view = buildModelView(whole);
+  deepEqual([view.title, view.exports, view.saves], ['Model workbook', ['excel'], 'whole'], 'titled, saved as Excel alone, every tab whichever is open');
+  deepEqual(view.sections.map((section) => section.name), ['Project', ...Object.keys(ENTITY_TYPES).map(listed), 'Relationships'], 'the project, a tab per entity type in metamodel order, and the relationships');
+  deepEqual([listed('LEG'), listed('NTB'), listed('HAZ'), listed('CAS')], ['European legislation', 'Notified bodies', 'Single hazards', 'Conformity assessments'], 'a tab is named by its type in the plural, legislation being its own');
+  const project = view.sections[0].tables[0];
+  deepEqual([project.columns, project.rows[0].cells, project.rows[1].cells, project.rows.length], [['Field', 'Value'], ['Name', 'Example project'], ['Designation', { lines: ['EX-1'] }], 11], "the project as field and value, its name first, then every attribute of the project's tabs");
+  const tab = (code) => view.sections.find((section) => section.name === listed(code)).tables[0];
+  const columns = (code) => tab(code).columns.map(asColumn);
+  const hazards = tab('HAZ');
+  deepEqual(columns('HAZ').map((column) => [column.text, column.group ?? null]), [['Identifier', null], ['Filed under', null], ['Designation', 'Hazard'], ['Title', 'Hazard'], ['Description', 'Hazard'], ['Protective measures', 'Elimination'], ['Eliminated', 'Elimination'], ['Rationale', 'Elimination'], ['Notes', 'Notes'], ['Triggered by', 'Incoming'], ['Exhibits', 'Incoming'], ['Eliminates', 'Incoming'], ['Contributes to', 'Outgoing']], "a hazard's row is its identifier, where it is filed, every attribute under its tab's name, then a column per relationship label on each side, Incoming then Outgoing, named by the label alone and read from the hazard");
+  deepEqual([columns('REQ').filter((column) => column.text === 'Derives from').length, columns('REQ').filter((column) => column.text === 'Decomposes into').map(columnText)], [1, ['Incoming decomposes into', 'Outgoing decomposes into']], 'a label with several far types is one column, and a label on both sides is named by its side too as the sheet names it');
+  deepEqual(exportText(tab('REQ').rows.find((row) => row.id === 'REQ-004').cells[columns('REQ').findIndex((column) => column.text === 'Derives from')], wholeLabel).split('\n').map((id) => id.slice(0, 3)), ['ESR', 'HSR', 'OSR'], 'and holds the far ends of every type a line each');
+  const first = hazards.rows.find((row) => row.id === 'HAZ-001').cells.map((held) => exportText(held, wholeLabel));
+  deepEqual([first.slice(0, 4), first[9], first[10], first[12]], [['HAZ-001', 'ELM-005', 'H-1', 'Moving Parts'], 'ESR-008\nESR-010', 'ELM-005', 'SCN-001'], 'an entity part of another is filed under it, and the far ends stand as identifiers a line each');
+  deepEqual(hazards.rows.map((row) => row.id).slice(0, 2), ['HAZ-003', 'HAZ-007'], 'the rows in tree order, a hazard under the element that exhibits it, not in identifier order');
+  const scenario = tab('SCN').rows[0].cells;
+  deepEqual([exportText(scenario[1], wholeLabel), columns('SCN')[6].text, exportText(scenario[6], wholeLabel)], ['Risks and mitigations / Accident scenarios', 'Initial risk estimation', 'High'], 'an entity in a folder is filed under the path of names, and a rating reads as the outcome of the method in force');
+  equal(columns('SCN').filter((column) => column.text === 'Initial risk estimation').length, 1, 'a rating is one column, the variant of the method in force reading it');
+  equal(exportText(tab('VER').rows[0].cells[columns('VER').findIndex((column) => column.text === 'Runs')], wholeLabel), '2026-09-20, Commissioning engineer, Passed, Both stops within the response time. No restart on release.', "a verification's runs are a line per run, the cells parted by commas");
+  ok(Object.keys(ENTITY_TYPES).every((code) => typeColumns(code).every((column) => column.key !== 'drawing')), 'no tab carries a drawing');
+  for (const code of Object.keys(ENTITY_TYPES)) {
+    const held = tab(code);
+    equal(new Set(held.columns.map(columnText)).size, held.columns.length, `${code}: no two columns share a full name`);
+    const outgoing = new Set(Object.values(RELATIONSHIP_TYPES).filter((type) => type.source === code).map((type) => type.label)).size;
+    const incoming = new Set(Object.values(RELATIONSHIP_TYPES).filter((type) => type.target === code).map((type) => type.label)).size;
+    equal(held.columns.map(asColumn).filter((column) => column.group === 'Outgoing' || column.group === 'Incoming').length, outgoing + incoming, `${code}: a column per relationship label on each side`);
+    ok(held.rows.length > 0 && held.rows.every((row) => row.cells.length === held.columns.length), `${code}: every row fills every column`);
+  }
+  const ids = view.sections.slice(1, -1).flatMap((section) => section.tables[0].rows.map((row) => row.id)).filter(Boolean);
+  equal(ids.length, [...whole.nodes.values()].filter((node) => node.kind === 'entity').length, 'every entity of the model is on one tab');
+  const relationships = view.sections.at(-1).tables[0];
+  deepEqual([relationships.columns.map(asColumn).map((column) => column.text), relationships.rows.length, relationships.rows[0].cells.map((held) => exportText(held, wholeLabel))], [['Source', 'Relationship', 'Target'], whole.relationships.size, ['ELM-001', 'decomposes into', 'ELM-002']], 'the relationships one row each, source, label and target, in the order the model holds them');
+  deepEqual([savedPart(view, 5).filename, savedPart(view, 5).built.sections.length], ['Model workbook.xlsx', 20], 'a save takes every tab whichever is open');
+  ok(viewSheets(view, wholeLabel).every((sheet) => new Set(sheet.headers).size === sheet.headers.length), 'every sheet of the workbook has unique column names');
 }
 
 // --- V-TST-174 A section name is trimmed without backtracking (N-SEC-011) ---

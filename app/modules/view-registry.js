@@ -6,6 +6,7 @@
 
 import { RISK_VIEW } from './view-risk.js';
 import { SAFETY_VIEW } from './view-safety.js';
+import { MODEL_VIEW } from './view-model.js';
 
 /**
  * @typedef {Object} Built  a view read off a model
@@ -26,4 +27,4 @@ import { SAFETY_VIEW } from './view-safety.js';
  * Every view, in menu and tab order.
  * @type {View[]}
  */
-export const VIEWS = [RISK_VIEW, SAFETY_VIEW];
+export const VIEWS = [RISK_VIEW, SAFETY_VIEW, MODEL_VIEW];

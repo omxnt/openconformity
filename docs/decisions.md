@@ -1139,6 +1139,16 @@ The safety function specification is six tables over every safety function, Risk
 
 ---
 
+### D-133 The model workbook
+
+`2026-10-26` `product`
+
+The model workbook is a view of the whole model, a tab per entity type in metamodel order with the project first and the relationships last, saved as Excel alone, every tab whichever is open. A row is one entity in tree order: its identifier, where it is filed, the folder's path of names or the entity it is part of, every attribute under its tab's name read from the type's definitions, a drawing left out and a verification's runs a line per run, then one column per relationship label the type takes part in on each side, under Incoming and Outgoing as the graph lays them out, named by the label alone and read from the row's entity, holding the far ends' identifiers a line each whatever their type, and named by its side too in the sheet where a label stands on both. The project is its name and attributes as field and value, and the relationships one row each, source, label and target.
+
+> *The model belongs to the user, and the raw export is the one artefact that holds all of it in a form another tool reads. A tab per type with every attribute is the editor laid flat, and the relationship columns let a reader follow a link to the far type's tab without a lookup the software cannot write. They are named by the label since the far type alone does not say what the relationship is, European legislation standing for harmonised under on one tab and for contains on another, and the label read from the row's entity is the sentence the graph draws, HST-001 harmonised under LEG-001 whichever tab is open. The far ends of one label stand in one column whatever their type, since the identifier's prefix names the type and a column per pair of types would split derives from in three. The identifiers alone stand in those columns because the far type's own tab holds the rest, where the risk assessment report, read on its own, names its entities in full. Settles #84.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

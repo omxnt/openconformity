@@ -39,7 +39,7 @@ function enabledIds(actions) {
 
   deepEqual(
     actions.map((action) => action.id),
-    ['view-risk', 'view-safety', 'new-project', 'open', 'save', 'load-example', 'clear-browser-data', 'save-aside-copy', 'discard-aside', 'about', 'metamodel', 'edit', 'new-entity', 'new-related', 'new-folder', 'relate', 'import', 'move-up', 'move-down', 'cut', 'copy', 'paste', 'select-below', 'delete', 'undo', 'redo'],
+    ['view-risk', 'view-safety', 'view-model', 'new-project', 'open', 'save', 'load-example', 'clear-browser-data', 'save-aside-copy', 'discard-aside', 'about', 'metamodel', 'edit', 'new-entity', 'new-related', 'new-folder', 'relate', 'import', 'move-up', 'move-down', 'cut', 'copy', 'paste', 'select-below', 'delete', 'undo', 'redo'],
     'the list holds every offer once, in surface order'
   );
   deepEqual(
@@ -85,6 +85,7 @@ function enabledIds(actions) {
     {
       'view-risk': true,
       'view-safety': true,
+      'view-model': true,
       'new-project': true,
       open: true,
       save: true,
@@ -331,7 +332,7 @@ function enabledIds(actions) {
   equal(store.mode(), 'view', 'an open view is a mode');
   const viewing = enabled();
   ok(changers.every((id) => viewing[id] === false), 'that stands the changers down');
-  ok(viewing['view-risk'] && viewing['view-safety'], 'while switching views stays, since that is the view mode\'s own action');
+  ok(viewing['view-risk'] && viewing['view-safety'] && viewing['view-model'], 'while switching views stays, since that is the view mode\'s own action');
   store.closeView();
   store.setEditing(true);
   equal(store.mode(), 'editing', 'an edit is a mode the editor tells the store about');

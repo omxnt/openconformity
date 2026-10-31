@@ -70,8 +70,10 @@ Most of the first layer is data. The library and the example are about 6,000 lin
 | `project.js` | 2 | What the project's choices hide, and what a change of choice clears |
 | `fields.js` | 2 | Reading and writing field values apart from the page |
 | `drawing.js` | 2 | The XML parser and the drawing check |
+| `type-columns.js` | 2 | A type's attributes as the columns of a row about one of its entities, read from the definitions |
 | `view-risk.js` | 2 | The risk assessment as a description of sections, columns and rows |
-| `view-safety.js` | 2 | The safety function specification as a description of blocks and tables |
+| `view-safety.js` | 2 | The safety function specification as six tables over every function |
+| `view-model.js` | 2 | The model workbook, a tab per entity type with the project first and the relationships last |
 | `view-registry.js` | 2 | The list of views in menu and tab order |
 | `xlsx.js` | 2 | An Excel workbook written from tables of text |
 | `markdown.js` | 2 | A Markdown document written from tables of text and figures |
