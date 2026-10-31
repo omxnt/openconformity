@@ -1209,6 +1209,16 @@ While a mode is open, each pane the mode has made inert shows its body at the di
 
 ---
 
+### D-141 Cancel and Close as secondary buttons beside the primary
+
+`2026-10-31` `product`
+
+In a pane's head, Cancel and Close are Carbon's secondary button, filled gray, standing against the primary with no gap, as a modal's footer has them. The icon-only actions in a head, the filter, the collapse chevron and the edit pencil, stay ghost buttons.
+
+> *The heads held Cancel as a ghost button beside a filled primary, and a pending mode read as one button. Carbon pairs a primary action with a secondary one, filled, and keeps ghost for an action that stands alone or in a toolbar. The pair gives the head of a pending mode its weight without colour on the head itself, which the batch action bar had tried and lost.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

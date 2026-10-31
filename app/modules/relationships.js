@@ -294,7 +294,7 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
         const current = store.picker();
         if (current !== null && current.picks.length > 0) onDone(current.subject, current.picks);
       });
-      const cancel = el('button', { className: 'ghost-button', text: 'Cancel', attributes: { type: 'button' } });
+      const cancel = el('button', { className: 'form-button button-secondary', text: 'Cancel', attributes: { type: 'button' } });
       cancel.addEventListener('click', () => store.endPicking());
       actions.push(cancel, done);
     } else {

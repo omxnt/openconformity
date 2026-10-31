@@ -360,7 +360,7 @@ export function createLibraryPane({ store, head, body, library, showEntity, show
       picks = new Set();
       onImport(chosen);
     });
-    const cancel = el('button', { className: 'ghost-button', text: 'Cancel', attributes: { type: 'button' } });
+    const cancel = el('button', { className: 'form-button button-secondary', text: 'Cancel', attributes: { type: 'button' } });
     cancel.addEventListener('click', onClose);
     head.append(
       el('span', { className: 'head-title', text: store.librarySource() === null ? 'Import from library' : `Import from ${store.librarySource().name}` }),

@@ -309,7 +309,7 @@ export function createDrawingSurface({ workspace, pane, head, body, store }) {
     open({ title, content, onApply, onCancel }) {
       head.textContent = '';
       body.textContent = '';
-      const cancel = el('button', { className: 'ghost-button', text: 'Cancel', attributes: { type: 'button' } });
+      const cancel = el('button', { className: 'form-button button-secondary', text: 'Cancel', attributes: { type: 'button' } });
       cancel.addEventListener('click', onCancel);
       const apply = el('button', { className: 'form-button button-primary', text: 'Apply', attributes: { type: 'button' } });
       apply.addEventListener('click', onApply);

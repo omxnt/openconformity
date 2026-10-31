@@ -479,15 +479,15 @@ def drive_023(page):
       await menu('Edit', 'Import from library'); await wait(300);
       const library = await menuState();
       must(library.Edit === true && library.New === true && library.Delete === true, 'while the library is open the changers stand down: ' + JSON.stringify(library));
-      must(byText('#pane-editor .button-primary', 'Import') && byText('#pane-editor .ghost-button', 'Cancel'), 'the library head reads Import and Cancel');
-      byText('#pane-editor .ghost-button', 'Cancel').click(); await wait(300);
+      must(byText('#pane-editor .button-primary', 'Import') && byText('#pane-editor .button-secondary', 'Cancel'), 'the library head reads Import and Cancel');
+      byText('#pane-editor .button-secondary', 'Cancel').click(); await wait(300);
       must(!byText('#pane-editor .button-primary', 'Import'), 'and Cancel closes it');
       await menu('View', 'Risk assessment report'); await wait(400);
       const viewing = await menuState();
       must(viewing.Edit === true && viewing.New === true && viewing.Delete === true, 'while a view is open the changers stand down: ' + JSON.stringify(viewing));
       const viewEntry = async () => { for (let i = 0; i < 2; i += 1) { byText('.menubar-item', 'View').click(); await wait(250); const e = byText('.menu-entry', 'Risk assessment report'); if (e) { const state = e.disabled; document.body.click(); await wait(200); return state; } } return 'absent'; };
       must((await viewEntry()) === false, 'while switching views stays offered');
-      const closeView = byText('#pane-view .ghost-button', 'Close');
+      const closeView = byText('#pane-view .button-secondary', 'Close');
       must(closeView && byText('#pane-view .head-title', 'Risk assessment report') && byText('#pane-view .button-primary', 'Export'), 'the view head names the view and offers Close and Export');
       closeView.click(); await wait(400);
       must(document.querySelector('#pane-view').hidden, 'and closes');
@@ -504,7 +504,7 @@ def drive_023(page):
       const menusBefore = document.querySelectorAll('.dropdown').length;
       otherRow.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true })); await wait(300);
       must(document.querySelectorAll('.dropdown').length === menusBefore, 'and a right click opens no menu');
-      byText('#editor-head .ghost-button', 'Cancel').click(); await wait(300);
+      byText('#editor-head .button-secondary', 'Cancel').click(); await wait(300);
       must(!document.querySelector('#editor-head .button-primary'), 'Cancel leaves the edit');
     """))
 
@@ -632,7 +632,7 @@ def drive_027(page):
       must(document.querySelector('#pane-editor .head-count').textContent === '1 entity picked', 'the count says what is picked: ' + document.querySelector('#pane-editor .head-count').textContent);
       byText('#pane-editor .button-primary', 'Import').click(); await wait(600);
       must(counted() === before + 1, 'a pick lands as one copy in the project: ' + document.querySelector('#status-size').textContent);
-      byText('#pane-editor .ghost-button', 'Cancel').click(); await wait(300);
+      byText('#pane-editor .button-secondary', 'Cancel').click(); await wait(300);
       await menu('Edit', 'Import from library'); await wait(500);
       must(byText('#pane-editor .head-title', 'Import from library') && document.querySelectorAll('.library-row.catalogue').length >= 3, 'Import from library opens on the shipped catalogues, the project gone');
     """))
@@ -666,7 +666,7 @@ def drive_029(page):
       [...document.querySelectorAll('.tree-row')].find((x) => x.dataset.id === 'ELM-001').click(); await wait(300);
       const edit = () => [...document.querySelectorAll('#editor-head button')].find((b) => b.querySelector('use[href="#i-edit"]'));
       edit().click(); await wait(400);
-      byText('#editor-head .ghost-button', 'Cancel').click(); await wait(400);
+      byText('#editor-head .button-secondary', 'Cancel').click(); await wait(400);
       must(!dialogTitle() && edit(), 'an untouched edit of an entity with a diagram closes on Cancel with no question');
       edit().click(); await wait(400);
       byText('#editor-head .button-primary', 'Save').click(); await wait(400);
@@ -688,14 +688,14 @@ def drive_030(page):
       must(mode() === '' && !dimmed('navigator-body') && !dimmed('relationships-body') && !dimmed('editor-body'), 'with no mode open every pane stands at full strength');
       [...document.querySelectorAll('#editor-head button')].find((b) => b.querySelector('use[href="#i-edit"]')).click(); await wait(300);
       must(mode() === 'editing' && dimmed('navigator-body') && dimmed('relationships-body') && !dimmed('editor-body'), 'under an edit the navigator and the relationship pane stand at the disabled strength, the editor not: ' + mode());
-      byText('#editor-head .ghost-button', 'Cancel').click(); await wait(300);
+      byText('#editor-head .button-secondary', 'Cancel').click(); await wait(300);
       must(mode() === '' && !dimmed('navigator-body'), 'Cancel brings them back');
       [...document.querySelectorAll('#pane-relationships button')].find((b) => (b.getAttribute('aria-label') || '').startsWith('Add relationship')).click(); await wait(400);
       must(mode() === 'picking' && dimmed('editor-body') && !dimmed('navigator-body') && !dimmed('relationships-body'), 'under a picking the editor stands at the disabled strength, the tree and the relationship pane not: ' + mode());
       key(document.body, { key: 'Escape' }); await wait(300);
       await menu('Edit', 'Import from library'); await wait(500);
       must(mode() === 'library' && !dimmed('navigator-body') && !dimmed('editor-body'), 'under an import nothing in sight is dimmed, the tree and the picker both live');
-      byText('#pane-editor .ghost-button', 'Cancel').click(); await wait(300);
+      byText('#pane-editor .button-secondary', 'Cancel').click(); await wait(300);
     """))
 
 

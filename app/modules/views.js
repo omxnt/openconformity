@@ -404,7 +404,7 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
     const exports = built.exports ?? ['excel'];
     const actions = [];
     if (exports.includes('markdown')) actions.push(actionButton('Export as Markdown', 'ghost-button', saveMarkdown));
-    actions.push(actionButton('Close', 'ghost-button', onClose));
+    actions.push(actionButton('Close', 'form-button button-secondary', onClose));
     if (exports.includes('excel')) actions.push(actionButton('Export', 'form-button button-primary', saveExcel));
     head.appendChild(el('div', { className: 'pane-head-actions' }, actions));
   }

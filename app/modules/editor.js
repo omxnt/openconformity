@@ -584,7 +584,7 @@ export function createEditor({
   function saveCancel(onSavePick) {
     const save = el('button', { className: 'form-button button-primary', text: 'Save', attributes: { type: 'button' } });
     save.addEventListener('click', onSavePick);
-    const cancel = el('button', { className: 'ghost-button', text: 'Cancel', attributes: { type: 'button' } });
+    const cancel = el('button', { className: 'form-button button-secondary', text: 'Cancel', attributes: { type: 'button' } });
     cancel.addEventListener('click', onCancel);
     return [cancel, save];
   }
