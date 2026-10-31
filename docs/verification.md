@@ -330,6 +330,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-DEM-025 | Drive | [drives.py](../tests/drives.py) | Click the chevron at the end of the navigator toolbar and find the pane folded to a strip one button wide, the chevron at the top, the tree gone and the column wider. Reload and find it still folded. Press Cmd F on a Mac or Ctrl F elsewhere and find the pane open with the filter focused. Fold it, press the magnifier at the foot of the strip and find the pane open on the filter. Fold it, press New folder in the strip and find the pane open with the question up. Open it again by the chevron. Select an entity, fold the pane, press Add relationship and find the pane open with the candidates pickable |
 | V-DEM-026 | Drive | [drives.py](../tests/drives.py) | Select a row inside a folder, collapse the folder, and press Delete. The folder opens and the row stands selected in view under the question. Cancel and find it still in view |
 | V-DEM-027 | Drive | [drives.py](../tests/drives.py) | Choose Import from project and pick the example. The picker opens with the project named in its head and as its one root row with the project's icon, the preview row reads Nothing to preview until a row is highlighted, the project row previews the project's own tabs in that row and an entity its own, a pick is counted in the head and imports as a copy, and Import from library opens on the shipped catalogues with the project gone |
+| V-DEM-028 | Drive | [drives.py](../tests/drives.py) | Select an entity and click the status bar's messages. The relationship pane shows its Messages tab with the table, no head of its own and no close, Graph brings the graph back, and with the project row selected Messages stays offered while Graph and List stand down |
 
 ### 2.4 Analyses
 
@@ -421,7 +422,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | F-SES-005 | Persistence failure | V-TST-129, V-TST-134, V-TST-143 | Tested |
 | F-SES-006 | Storage nearly full | V-TST-145 | Tested |
 | F-SES-007 | Unconfirmed edit on leaving | V-TST-206, V-TST-129 | Tested |
-| F-WSP-001 | Model tree | V-TST-004, V-TST-211, V-TST-086, V-TST-090, V-TST-091, V-TST-092, V-TST-093, V-TST-094, V-INS-008, V-TST-108, V-TST-179, V-TST-208, V-DEM-016, V-DEM-025, V-DEM-026 | Partly |
+| F-WSP-001 | Model tree | V-TST-004, V-TST-211, V-TST-086, V-TST-090, V-TST-091, V-TST-092, V-TST-093, V-TST-094, V-INS-008, V-TST-108, V-TST-179, V-TST-208, V-DEM-016, V-DEM-025, V-DEM-026, V-DEM-028 | Partly |
 | F-WSP-002 | Entity attributes | V-DEM-006 | Manual |
 | F-WSP-003 | Entity relationships | V-TST-115, V-TST-117, V-TST-118, V-TST-119, V-TST-120, V-TST-121, V-DEM-015, V-DEM-016, V-DEM-018 | Partly |
 | F-WSP-004 | Free filing | V-TST-045, V-TST-058, V-TST-084, V-TST-085, V-TST-086, V-TST-087, V-INS-008, V-TST-105 | Tested |
@@ -446,7 +447,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | F-MOD-011 | Record of related measures | V-TST-028, V-TST-051, V-TST-109, V-TST-110, V-TST-111, V-TST-112 | Tested |
 | F-MOD-012 | Bulk edit | V-TST-198, V-TST-196, V-DEM-021 | Partly |
 | F-VIE-001 | Model views | V-TST-201, V-TST-054, V-TST-073, V-TST-074, V-INS-009, V-TST-158, V-TST-159, V-TST-160, V-TST-161, V-TST-162, V-TST-163, V-TST-212, V-TST-184, V-TST-164, V-TST-165, V-TST-166, V-TST-167, V-TST-168, V-TST-183, V-DEM-007, V-DEM-023 | Partly |
-| F-VIE-002 | Messages | V-TST-112, V-TST-122 | Tested |
+| F-VIE-002 | Messages | V-TST-112, V-TST-122, V-DEM-028 | Partly |
 | F-VIE-003 | Risk assessment | V-TST-159, V-TST-160 | Tested |
 | F-VIE-004 | Safety function specification | V-TST-163 | Tested |
 | F-VIE-005 | Model workbook | V-TST-212 | Tested |
@@ -507,9 +508,9 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 |---|---|---|---|---|---|
 | Constraints | 24 | 6 | 4 | 14 | 0 |
 | Graphical | 7 | 3 | 1 | 3 | 0 |
-| Functional | 54 | 32 | 19 | 2 | 1 |
+| Functional | 54 | 31 | 20 | 2 | 1 |
 | Non-functional | 27 | 12 | 11 | 4 | 0 |
-| All | 112 | 53 | 35 | 23 | 1 |
+| All | 112 | 52 | 36 | 23 | 1 |
 
 Every other test block says in its header that it names no requirement, and pins a choice made within one.
 

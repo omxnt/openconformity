@@ -100,7 +100,7 @@ Most of the first layer is data. The library and the example are about 6,000 lin
 | `shell.js` | 5 | The shell bar, its menus, the notices, the status bar and the splitters |
 | `navigator.js` | 5 | The tree, its toolbar, drag and drop, and its keys |
 | `editor.js` | 5 | The attributes of the selection, view-only until Edit and applied on Save |
-| `relationships.js` | 5 | The relationship pane, its list, the picker rows and the messages |
+| `relationships.js` | 5 | The relationship pane, its graph, its list, the picker rows and its Messages tab |
 | `graph.js` | 5 | The neighbourhood graph and its layout |
 | `library.js` | 5 | The library picker over the editor pane, its source the shipped library or a file picked for one opening |
 | `views.js` | 5 | The views pane over the workspace |
@@ -173,7 +173,7 @@ A mode covers panes and never opens a window. One browser tab holds one project,
 |---|---|---|
 | Relate picker | The tree and the relationship pane mark what can be picked | `picker` |
 | Library | The editor pane | `libraryOpen` |
-| Messages | The relationship pane | `messagesOpen` |
+| Messages | The relationship pane, as its third tab | `relationshipView` |
 | View | The workspace, navigator included | `view` |
 | Diagram editor | The workspace | `drawingOpen` |
 

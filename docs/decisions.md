@@ -1179,6 +1179,16 @@ Import from project stands beside Import from library, in the Edit menu, the con
 
 ---
 
+### D-137 Messages as a tab of the relationship pane
+
+`2026-10-31` `product`
+
+The messages are the third tab of the relationship pane, after Graph and List, named Messages with no count on it. The status bar's line still says how many there are and opens the tab. The tab is offered whatever is selected, where Graph and List stand down with no entity selected, and it carries no head of its own, no close and no Escape, since it is a view and not a mode. Graph or list is kept for the browser session as before, the Messages tab never.
+
+> *The messages stood as a box over the relationship pane with a head, a count and a close, and a user working fast left it open and lost track of where the pane was. A box is a mode, and the pane had three states with only one of them named in its tab strip. A tab keeps the strip and says where you are. The messages are about relationships, the entities whose recorded relationships no longer match, so they belong in the relationship pane, and a panel of tabs for related views is the pattern tools use under an editor. The count stays off the tab because Carbon's tab carries a label alone, and the status bar already says it. How a pending mode shows, an edit, a picking, an import, is a question of its own and waits for its issue.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

@@ -664,7 +664,12 @@ async function restored(retention, storage = fakeStorage(), session = null) {
   store.setMessagesOpen(true);
   equal(notified, told, 'opening them again is nothing');
   store.setMessagesOpen(false);
-  equal(store.messagesOpen(), false, 'and the X hands the pane back');
+  equal(store.messagesOpen(), false, 'and leaving the tab hands the pane back');
+  store.setRelationshipView('list');
+  store.setMessagesOpen(true);
+  equal(store.relationshipView(), 'messages', 'the messages are the third view of the pane');
+  store.setMessagesOpen(false);
+  equal(store.relationshipView(), 'list', 'and leaving them returns to the view shown before');
   equal(store.libraryOpen(), false, 'the library picker stands closed');
   store.setLibraryOpen(true);
   equal(store.libraryOpen(), true, 'opened from the toolbar');

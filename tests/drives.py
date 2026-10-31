@@ -638,6 +638,27 @@ def drive_027(page):
     """))
 
 
+def drive_028(page):
+    page.eval(script("""
+      await loadExample();
+      const entity = await firstEntity();
+      entity.click(); await wait(300);
+      const tabs = () => [...document.querySelectorAll('#pane-relationships .head-tabs .tab')].map((t) => t.textContent);
+      must(tabs().join() === 'Graph,List,Messages', 'the relationship pane offers Graph, List and Messages: ' + tabs().join());
+      document.querySelector('#status-messages').click(); await wait(400);
+      const selected = () => document.querySelector('#pane-relationships .head-tabs .tab[aria-selected="true"]')?.textContent;
+      const messagesShown = () => { const t = document.querySelector('#pane-relationships .table.messages'); return Boolean(t) && !t.closest('[hidden]'); };
+      must(selected() === 'Messages' && messagesShown(), 'the status bar opens the Messages tab with its table: ' + selected());
+      must(!byText('#pane-relationships .head-title', 'Messages') && !document.querySelector('#pane-relationships button[aria-label="Close the messages"]'), 'with no head of its own and no close');
+      byText('#pane-relationships .head-tabs .tab', 'Graph').click(); await wait(300);
+      must(selected() === 'Graph' && !messagesShown(), 'the Graph tab brings the graph back');
+      document.querySelector('.tree-row').click(); await wait(300);
+      must(byText('#pane-relationships .head-tabs .tab', 'Messages')?.disabled === false && byText('#pane-relationships .head-tabs .tab', 'Graph')?.disabled === true, 'with the project row selected Messages stays offered while Graph and List stand down');
+      byText('#pane-relationships .head-tabs .tab', 'Messages').click(); await wait(300);
+      must(selected() === 'Messages' && messagesShown(), 'and opens from the tab with nothing selected');
+    """))
+
+
 DRIVES = [
     ('V-DEM-001', 'Pane headers are landmarks', drive_001),
     ('V-DEM-002', 'The minimum viewport notice', drive_002),
@@ -656,6 +677,7 @@ DRIVES = [
     ('V-DEM-025', 'The navigator folds to its toolbar', drive_025),
     ('V-DEM-026', 'An action reveals the selection it acts on', drive_026),
     ('V-DEM-027', 'Import from a project', drive_027),
+    ('V-DEM-028', 'Messages as a tab of the relationship pane', drive_028),
 ]
 
 

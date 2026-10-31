@@ -85,7 +85,7 @@ export const PERSIST_DETAIL =
  * @param {ReturnType<import('./overlay.js').createOverlay>} context.overlay
  * @param {Array<import('./actions.js').Action>} [context.actions]
  * @param {(title: string, message: string) => void} [context.toast]
- * @param {() => void} [context.onMessages]  opens the messages over the workspace, closing a view first
+ * @param {() => void} [context.onMessages]  shows the Messages tab of the relationship pane, closing a view first
  * @param {() => boolean} [context.draft]  whether a mode holds work not yet applied, for the leave warning
  */
 export function createShell({ store, overlay, actions = [], toast = () => {}, onMessages = () => {}, draft = () => false }) {

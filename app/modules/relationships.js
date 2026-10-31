@@ -210,13 +210,6 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
   let messagesSort = null;
   body.appendChild(listHost);
   body.appendChild(messagesHost);
-  for (const region of [head, body]) {
-    region.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || !store.messagesOpen()) return;
-      event.preventDefault();
-      store.setMessagesOpen(false);
-    });
-  }
   body.appendChild(graph.element);
 
   /**
@@ -268,8 +261,8 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
     head.hidden = false;
 
     const view = store.relationshipView();
-    /** @type {Array<['graph'|'list', string]>} */
-    const views = [['graph', 'Graph'], ['list', 'List']];
+    /** @type {Array<['graph'|'list'|'messages', string]>} */
+    const views = [['graph', 'Graph'], ['list', 'List'], ['messages', 'Messages']];
     const tabs = el('div', { className: 'tabs head-tabs', attributes: { role: 'tablist', 'aria-label': 'Relationship view' } });
     for (const [value, label] of views) {
       const tab = el('button', {
@@ -277,7 +270,7 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
         text: label,
         attributes: { type: 'button', role: 'tab', 'aria-selected': String(view === value), tabindex: view === value ? '0' : '-1' },
       });
-      tab.disabled = idle;
+      tab.disabled = idle && value !== 'messages';
       tab.addEventListener('click', () => store.setRelationshipView(value));
       tabs.appendChild(tab);
     }
@@ -289,8 +282,8 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
     }
     head.appendChild(tabs);
 
-    const search = idle ? headIcon('Filter the relationships', 'i-search', () => {}) : searchControl();
-    if (idle) /** @type {HTMLButtonElement} */ (search).disabled = true;
+    const search = idle && view !== 'messages' ? headIcon('Filter the relationships', 'i-search', () => {}) : searchControl();
+    if (idle && view !== 'messages') /** @type {HTMLButtonElement} */ (search).disabled = true;
     const actions = [search];
     if (picking) {
       const picked = store.picker().picks.length;
@@ -521,20 +514,6 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
     }
   }
 
-  /**
-   * The head while the messages stand over the pane: what it is and how
-   * many, the filter, the close that hands the pane back, and the
-   * chevron.
-   * @param {number} count
-   */
-  function renderMessagesHead(count) {
-    head.textContent = '';
-    head.hidden = false;
-    head.appendChild(el('span', { className: 'head-title', text: count === 0 ? 'Messages' : `Messages (${count})` }));
-    head.appendChild(el('span', { className: 'toolbar-spacer' }));
-    head.appendChild(el('div', { className: 'pane-head-actions' }, [searchControl(), headIcon('Close the messages', 'i-close', () => store.setMessagesOpen(false)), collapseToggle()]));
-  }
-
   /** The messages' columns: the entity, the record, and the message taking what is left. */
   const MESSAGE_COLUMNS = ['28%', '18%', 'auto'];
 
@@ -617,7 +596,7 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
 
   /** Refresh the body alone, so typing in the head's filter keeps its focus: the list, the messages, or the graph around its subject. */
   function renderBody() {
-    if (store.messagesOpen()) {
+    if (store.relationshipView() === 'messages') {
       renderMessages(findings(store.model()));
       return;
     }
@@ -633,13 +612,12 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
     const picker = store.picker();
     const subjectId = picker !== null ? picker.subject : store.selection();
     const subject = nodeOf(store.model(), subjectId);
-    if (store.hasProject() && store.messagesOpen()) {
-      const found = findings(store.model());
-      renderMessagesHead(found.length);
+    if (store.hasProject() && store.relationshipView() === 'messages') {
+      renderHead(picker !== null, !subject || subject.kind !== 'entity' || (picker === null && store.selected().length > 1));
       listHost.hidden = true;
       graph.element.hidden = true;
       messagesHost.hidden = false;
-      renderMessages(found);
+      renderMessages(findings(store.model()));
       return;
     }
     messagesHost.hidden = true;

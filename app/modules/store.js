@@ -149,8 +149,10 @@ export function createStore({ storage, session = null, retention = memoryRetenti
     }
   }
   let lastEstimate = 0;
-  /** @type {'list'|'graph'} the relationship pane's presentation: graph by default, a reload keeping the choice for the browser session */
+  /** @type {'list'|'graph'|'messages'} the relationship pane's presentation: graph by default, a reload keeping graph or list for the browser session, the messages never */
   let relationshipView = 'graph';
+  /** @type {'list'|'graph'} the presentation the pane returns to when the messages are left */
+  let viewBeforeMessages = 'graph';
   {
     const storedView = sessionRead(VIEW_KEY);
     if (storedView === 'list' || storedView === 'graph') relationshipView = storedView;
@@ -159,8 +161,6 @@ export function createStore({ storage, session = null, retention = memoryRetenti
   let relationshipsCollapsed = sessionRead(COLLAPSE_KEY) === 'true';
   /** Whether the navigator stands collapsed to its toolbar: session state, a reload keeping it */
   let navigatorCollapsed = sessionRead(NAVIGATOR_COLLAPSE_KEY) === 'true';
-  /** Whether the messages stand over the relationship pane: opened from the status bar, closed by its X or Escape, never kept across a reload. */
-  let messagesOpen = false;
   /** Whether the library picker stands over the editor pane: opened from the toolbar, closed by its X or Escape, never kept across a reload. */
   let libraryOpen = false;
   /** @type {{ model: import('./model.js').Model, name: string, rootId: string }|null} a project from a file the library shows for this opening, its name as the navigator labels a project, and the row it stands under */
@@ -530,7 +530,7 @@ export function createStore({ storage, session = null, retention = memoryRetenti
       theme = null;
       consented = false;
       relationshipView = 'graph';
-      messagesOpen = false;
+      viewBeforeMessages = 'graph';
       libraryOpen = false;
       librarySource = null;
       drawingOpen = false;
@@ -979,15 +979,20 @@ export function createStore({ storage, session = null, retention = memoryRetenti
 
     /**
      * Choose the relationship pane's presentation. One truth for the
-     * pane's tabs and the View menu, kept for the browser session and
-     * never in the project blob.
-     * @param {'list'|'graph'} view
+     * pane's tabs and the status bar, graph or list kept for the browser
+     * session, the messages a tab for the visit alone, and never in the
+     * project blob.
+     * @param {'list'|'graph'|'messages'} view
      */
     setRelationshipView(view) {
-      if (view !== 'list' && view !== 'graph') return;
+      if (view !== 'list' && view !== 'graph' && view !== 'messages') return;
       if (view === relationshipView && !relationshipsCollapsed) return;
+      if (view === 'messages') {
+        if (relationshipView !== 'messages') viewBeforeMessages = relationshipView;
+      } else {
+        sessionWrite(VIEW_KEY, view);
+      }
       relationshipView = view;
-      sessionWrite(VIEW_KEY, view);
       collapseRelationships(false);
       notify();
     },
@@ -1053,19 +1058,16 @@ export function createStore({ storage, session = null, retention = memoryRetenti
     /** The project from a file the open library shows in place of the shipped one, or null for the shipped one. */
     librarySource: () => librarySource,
 
-    /** Whether the messages stand over the relationship pane. */
-    messagesOpen: () => messagesOpen,
+    /** Whether the relationship pane shows its Messages tab. */
+    messagesOpen: () => relationshipView === 'messages',
 
     /**
-     * Show the messages over the relationship pane, expanding it, or hand
-     * the pane back to its view.
+     * Show the Messages tab of the relationship pane, expanding it, or
+     * return the pane to the graph or the list it showed before.
      * @param {boolean} open
      */
     setMessagesOpen(open) {
-      if (open === messagesOpen && !(open && relationshipsCollapsed)) return;
-      messagesOpen = open;
-      if (open) collapseRelationships(false);
-      notify();
+      this.setRelationshipView(open ? 'messages' : viewBeforeMessages);
     },
 
     /** Whether the relationship pane stands collapsed to its head. */
