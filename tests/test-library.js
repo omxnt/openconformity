@@ -27,11 +27,11 @@ const MR = byRef('Regulation (EU) 2023/1230').id;
 const ANNEX = byRef('Annex III').id;
 const PART_A = byRef('Annex III, Part A').id;
 const PART_B = byRef('Annex III, Part B').id;
-const POINT_1 = byRef('Annex III, Part B, point 1').id;
-const HEADING = byRef('Annex III, Part B, point 1.1').id;
-const CLAUSE = byRef('Annex III, Part B, point 1.1.1').id;
-const NEXT_CLAUSE = byRef('Annex III, Part B, point 1.1.2').id;
-const EMERGENCY = byRef('Annex III, Part B, point 1.2.4.3').id;
+const POINT_1 = byRef('Annex III, chapter 1').id;
+const HEADING = byRef('Annex III, section 1.1').id;
+const CLAUSE = byRef('Annex III, section 1.1.1').id;
+const NEXT_CLAUSE = byRef('Annex III, section 1.1.2').id;
+const EMERGENCY = byRef('Annex III, section 1.2.4.3').id;
 const acts = [...library.model.nodes.values()].filter((node) => node.kind === 'entity' && node.type === 'LEG');
 equal(acts.length, 5, 'five acts stand in the legislation catalogue');
 ok(acts.every((act) => act.parent === LEGISLATION), 'each directly in the legislation catalogue');
@@ -73,7 +73,7 @@ equal([...library.model.relationships.values()].filter((held) => held.source ===
   deepEqual(under(libraryRows(library.model, '', new Set([LEGISLATION, MR, ANNEX])), MR), [MR, ANNEX, PART_A, PART_B], 'and an expanded annex its parts');
   const chain = [];
   for (let held = nodeOf(library.model, EMERGENCY); held; held = nodeOf(library.model, held.parent)) chain.unshift(held.id);
-  deepEqual(libraryRows(library.model, 'Annex III, Part B, point 1.2.4.3').map(({ node }) => node.id), [...chain, ...filedBeneath(library.model, EMERGENCY).map((node) => node.id)], 'a filter keeps the matching clause with everything above it, opened, and everything beneath it');
+  deepEqual(libraryRows(library.model, 'Annex III, section 1.2.4.3').map(({ node }) => node.id), [...chain, ...filedBeneath(library.model, EMERGENCY).map((node) => node.id)], 'a filter keeps the matching clause with everything above it, opened, and everything beneath it');
   deepEqual(libraryRows(library.model, 'nothing here'), [], 'or nothing');
 
   const shelves = createModel();
@@ -171,8 +171,8 @@ equal([...library.model.relationships.values()].filter((held) => held.source ===
   for (let held = nodeOf(library.model, CLAUSE); held && held.kind === 'entity'; held = nodeOf(library.model, held.parent)) chain.add(held.id);
   const withHeadings = importInto(chained, library.model, chain, null);
   equal(withHeadings.added.length, 6, 'checking a clause and every heading above it brings the chain, the act, the annex, the part and three headings');
-  const clause = [...chained.nodes.values()].find((node) => node.attributes?.reference === 'Annex III, Part B, point 1.1.1');
-  equal(nodeOf(chained, clause.parent).attributes.reference, 'Annex III, Part B, point 1.1', 'and the clause lands under its heading as the catalogue files it');
+  const clause = [...chained.nodes.values()].find((node) => node.attributes?.reference === 'Annex III, section 1.1.1');
+  equal(nodeOf(chained, clause.parent).attributes.reference, 'Annex III, section 1.1', 'and the clause lands under its heading as the catalogue files it');
   equal(nodeOf(chained, withHeadings.added[0]).parent, null, 'the act at the root');
   equal(withHeadings.related, 5, 'the act owning each copied requirement');
 
@@ -240,7 +240,7 @@ equal([...library.model.relationships.values()].filter((held) => held.source ===
 // --- V-TST-207 A check under a filter picks what the filter shows (F-MOD-010) ---
 
 {
-  const POINT = byRef('Annex III, Part B, point 1.3.7').id;
+  const POINT = byRef('Annex III, section 1.3.7').id;
   const rows = libraryRows(library.model, '1.3.7');
   const shown = new Set(rows.map(({ node }) => node.id));
   const chain = [];
