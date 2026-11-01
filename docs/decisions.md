@@ -1269,6 +1269,16 @@ A chevron at the end of the navigator toolbar folds the navigator to a rail one 
 
 ---
 
+### D-147 A record reviewed event by event
+
+`2026-11-01` `product`
+
+A record out of step with what is related is read as events, one per protective measure added or removed since the last review, a measure deleted reading as removed. Each event is one row in Messages, one inline notification under the tab the judgement stands on, and one mark. The row, the notification and the measure's tag say the same thing in one pattern, the identifier and what happened, "PRM-008 was removed since the last review.", the tag's tooltip the fragment "Removed since the last review." Marking an event reviewed writes that one identifier into the record or strikes it out, in an edit into the draft and in view as one undoable change, so the record matches again when every event is marked. A notification and a tag wear the event's kind, information in blue for a measure added and error in red for one removed, the glyph each kind carries in Carbon's notification, and a measure whose own attributes changed since the review is to be the warning kind in yellow once the record can tell. Amends D-088.
+
+> *One message per record asked the user to wave through every event at once, so a reviewer who had looked at a measure removed could not say so without also passing one added they had not looked at. The record holds identifiers, and writing one in or striking one out is the whole of a review, so the events need nothing the file does not carry. The sentence was tried as a count, "1 protective measure was added and 2 were removed", and as one summary, "The protective measures changed", before one sentence per event gave the table, the notification and the tag one pattern. A deleted measure reads as removed since to the reader the fact is the same, the measure no longer protects, and its tag merely has nowhere to open. Carbon has kinds and colours for three events and says nothing about which event is which, so the mapping is ours, each colour for one event and the circle glyphs of the notification kinds, not the triangle, which is the hazard's own glyph. A hover that lit a tag and its notification together was asked about and left out, since Carbon's inline notification has no hover state and a glow would promise a click. A measure changed in its attributes is not detected yet, since the record holds no digest of what each measure said, and a digest in an attribute beside the record is attribute content under F-PER-010, needing no new schema version, where the revisions table did, having struck five keys for one.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.
