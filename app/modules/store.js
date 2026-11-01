@@ -77,6 +77,8 @@ const CONSENT_KEY = 'openconformity.drawio-consent';
 const TABS_KEY = 'openconformity.tabs';
 /** Session storage: the view open over the workspace, and its section, so a reload returns to it. */
 const OPEN_VIEW_KEY = 'openconformity.open-view';
+/** Whether the metamodel is open over the workspace, session state. */
+const METAMODEL_KEY = 'openconformity.metamodel';
 
 /** Session storage: the splitter positions, the navigator's width and the relationship pane's height, so a reload keeps the layout. */
 const LAYOUT_KEY = 'openconformity.layout';
@@ -190,6 +192,8 @@ export function createStore({ storage, session = null, retention = memoryRetenti
   } catch {
     // A session holding nonsense changes nothing.
   }
+  /** @type {boolean} whether the metamodel is open over the workspace, session state, needing no project */
+  let metamodelOpen = sessionRead(METAMODEL_KEY) === '1';
   /** @type {Object<string, number>} the splitter positions dragged this browser session, by pane */
   let layout = {};
   try {
@@ -520,7 +524,8 @@ export function createStore({ storage, session = null, retention = memoryRetenti
           // Storage that refuses has nothing left to keep either way.
         }
       }
-      for (const key of [VIEW_KEY, COLLAPSE_KEY, NAVIGATOR_COLLAPSE_KEY, TABS_KEY, OPEN_VIEW_KEY, CONSENT_KEY, LAYOUT_KEY]) sessionWrite(key, null);
+      for (const key of [VIEW_KEY, COLLAPSE_KEY, NAVIGATOR_COLLAPSE_KEY, TABS_KEY, OPEN_VIEW_KEY, METAMODEL_KEY, CONSENT_KEY, LAYOUT_KEY]) sessionWrite(key, null);
+      metamodelOpen = false;
       layout = {};
       relationshipsCollapsed = false;
       navigatorCollapsed = false;
@@ -966,6 +971,23 @@ export function createStore({ storage, session = null, retention = memoryRetenti
       if (openView === null) return;
       openView = null;
       keepOpenView();
+      notify();
+    },
+
+    /** Whether the metamodel is open over the workspace. */
+    metamodel: () => metamodelOpen,
+
+    openMetamodel() {
+      if (metamodelOpen) return;
+      metamodelOpen = true;
+      sessionWrite(METAMODEL_KEY, '1');
+      notify();
+    },
+
+    closeMetamodel() {
+      if (!metamodelOpen) return;
+      metamodelOpen = false;
+      sessionWrite(METAMODEL_KEY, null);
       notify();
     },
 

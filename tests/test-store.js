@@ -772,6 +772,33 @@ async function restored(retention, storage = fakeStorage(), session = null) {
   equal(retention.records.get('project').project.entities.length, 3, 'and writes the whole state');
 }
 
+// --- V-TST-217 The metamodel open is session state needing no project (F-SES-001) ----
+
+{
+  const session = fakeStorage();
+  const retention = memoryRetention();
+  const store = createStore({ storage: fakeStorage(), session, retention });
+  equal(store.metamodel(), false, 'closed at first');
+  let notified = 0;
+  store.subscribe(() => {
+    notified += 1;
+  });
+  store.openMetamodel();
+  equal(store.metamodel(), true, 'the metamodel opens over no project');
+  equal(notified, 1, 'and every surface is told');
+  store.openMetamodel();
+  equal(notified, 1, 'opening it again is nothing');
+  equal(session.read('openconformity.metamodel'), '1', 'the browser session keeps it');
+  const second = await restored(retention, fakeStorage(), session);
+  equal(second.metamodel(), true, 'a reload returns to it');
+  store.closeMetamodel();
+  equal(store.metamodel(), false, 'closed');
+  equal(session.read('openconformity.metamodel'), null, 'and forgotten by the session');
+  store.openMetamodel();
+  store.clearBrowserData();
+  equal(store.metamodel(), false, 'clearing the browser data closes it');
+}
+
 // --- V-TST-144 A browser without IndexedDB (N-CMP-002) -----------------------
 
 {

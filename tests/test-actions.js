@@ -24,7 +24,7 @@ function enabledIds(actions) {
   const actions = createActions({ store, flows: {} });
   deepEqual(
     enabledIds(actions),
-    ['new-project', 'open', 'load-example', 'clear-browser-data', 'about', 'metamodel'],
+    ['new-project', 'open', 'load-example', 'clear-browser-data', 'about', 'shortcuts', 'metamodel'],
     'the no-project state offers the three ways in, the clearing of browser data, and the help surface — nothing that needs a project'
   );
 }
@@ -39,7 +39,7 @@ function enabledIds(actions) {
 
   deepEqual(
     actions.map((action) => action.id),
-    ['view-risk', 'view-safety', 'view-model', 'new-project', 'open', 'save', 'load-example', 'clear-browser-data', 'save-aside-copy', 'discard-aside', 'about', 'metamodel', 'edit', 'new-entity', 'new-related', 'new-folder', 'relate', 'import', 'import-file', 'undo', 'redo', 'move-up', 'move-down', 'cut', 'copy', 'paste', 'select-below', 'delete'],
+    ['view-risk', 'view-safety', 'view-model', 'new-project', 'open', 'save', 'load-example', 'clear-browser-data', 'save-aside-copy', 'discard-aside', 'about', 'shortcuts', 'metamodel', 'edit', 'new-entity', 'new-related', 'new-folder', 'relate', 'import', 'import-file', 'undo', 'redo', 'move-up', 'move-down', 'cut', 'copy', 'paste', 'select-below', 'delete'],
     'the list holds every offer once, in surface order'
   );
   deepEqual(
@@ -72,8 +72,8 @@ function enabledIds(actions) {
   );
   deepEqual(
     actions.filter((action) => action.menubar && action.group === 'help').map((action) => action.id),
-    ['about', 'metamodel'],
-    'the Help menu offers About and the metamodel, and nothing else'
+    ['about', 'shortcuts', 'metamodel'],
+    'the Help menu offers About, Shortcuts and the metamodel, and nothing else'
   );
   ok(
     actions.filter((action) => action.menubar).every((action) => !action.context && (action.group === 'history' || !action.toolbar)),
@@ -94,6 +94,7 @@ function enabledIds(actions) {
       'save-aside-copy': false,
       'discard-aside': false,
       about: true,
+      shortcuts: true,
       metamodel: true,
       edit: true,
       'select-below': false,
@@ -314,7 +315,7 @@ function enabledIds(actions) {
   store.commit((model) => addEntity(model, 'HAZ'));
   store.select('ELM-001');
   const changers = ['edit', 'select-below', 'new-entity', 'new-related', 'new-folder', 'relate', 'import', 'import-file', 'move-up', 'move-down', 'cut', 'copy', 'paste', 'delete'];
-  const stay = ['about', 'metamodel'];
+  const stay = ['about', 'shortcuts', 'metamodel'];
   const waits = ['undo', 'redo', 'save', 'open', 'new-project', 'load-example'];
   equal(store.mode(), null, 'with nothing open there is no mode');
   const open = enabled();

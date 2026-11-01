@@ -747,6 +747,54 @@ def drive_029(page):
     """))
 
 
+def drive_031(page):
+    page.eval(script("""
+      await menu('Help', 'Shortcuts');
+      must(dialogTitle() === 'Shortcuts', 'Help opens the Shortcuts dialog: ' + dialogTitle());
+      const heads = [...document.querySelectorAll('.dialog .shortcuts .fold-head')];
+      must(heads.map((h) => h.textContent).join() === 'Everywhere,The tree,The selection,The clipboard,The relationships,The editor,The library,The panes,The metamodel,The dialogs,The menu bar', 'one accordion item per place of the document, in its order: ' + heads.map((h) => h.textContent).join());
+      must(heads.every((h) => h.getAttribute('aria-expanded') === 'false'), 'each closed at first');
+      heads[0].click(); await wait(200);
+      const first = document.querySelector('.dialog .shortcuts .fold-body:not([hidden]) tr');
+      must(first && first.children[1].textContent === (/Mac/.test(navigator.platform) ? '⌘S' : 'Ctrl S') && first.children[0].textContent.startsWith('Saves'), 'an item opens to its rows, what the key does and then the key as this platform writes it: ' + (first ? first.textContent : 'none'));
+      key(document.activeElement, { key: 'Escape' }); await wait(300);
+      must(!dialogTitle(), 'Escape closes it');
+    """))
+
+
+def drive_032(page):
+    page.eval(script("""
+      await menu('Help', 'Metamodel'); await wait(600);
+      const pane = document.querySelector('#pane-metamodel');
+      const transform = () => document.querySelector('.metamodel-canvas').style.transform;
+      const scale = () => Number(transform().match(/scale\\(([^)]+)\\)/)[1]);
+      must(!pane.hidden && document.querySelector('.workspace').classList.contains('metamodel') && document.querySelector('#pane-navigator').offsetParent === null, 'Help opens the metamodel over the workspace, with no project open');
+      must(document.querySelector('#metamodel-head .head-title').textContent === 'Metamodel' && document.activeElement.classList.contains('metamodel-stage'), 'its head names it and the stage takes the focus');
+      const fitted = scale();
+      must(fitted > 0 && fitted < 1, 'the diagram opens fitted to the pane: ' + fitted);
+      document.querySelector('#metamodel-head button[aria-label="Zoom in"]').click(); await wait(100);
+      must(scale() > fitted, 'Zoom in enlarges it');
+      const stage = document.querySelector('.metamodel-stage');
+      const r = stage.getBoundingClientRect();
+      stage.dispatchEvent(new WheelEvent('wheel', { deltaY: 200, clientX: r.left + 100, clientY: r.top + 100, bubbles: true, cancelable: true })); await wait(100);
+      must(scale() < fitted * 1.25, 'and the wheel zooms the other way');
+      const before = transform();
+      stage.dispatchEvent(new PointerEvent('pointerdown', { button: 0, clientX: r.left + 300, clientY: r.top + 300, pointerId: 1, bubbles: true }));
+      stage.dispatchEvent(new PointerEvent('pointermove', { clientX: r.left + 350, clientY: r.top + 320, pointerId: 1, bubbles: true }));
+      stage.dispatchEvent(new PointerEvent('pointerup', { clientX: r.left + 350, clientY: r.top + 320, pointerId: 1, bubbles: true })); await wait(100);
+      must(before !== transform(), 'a drag pans it');
+      document.querySelector('#metamodel-head button[aria-label="Fit"]').click(); await wait(100);
+      must(Math.abs(scale() - fitted) < 1e-9, 'Fit brings the whole diagram back');
+      key(stage, { key: '+' }); await wait(50);
+      must(scale() > fitted, 'plus zooms from the keys');
+      key(stage, { key: 'Escape' }); await wait(300);
+      must(pane.hidden && !document.querySelector('.workspace').classList.contains('metamodel') && document.querySelector('#pane-navigator').offsetParent !== null, 'Escape closes it and the workspace returns');
+      await menu('Help', 'Metamodel'); await wait(300);
+      byText('#metamodel-head button', 'Close').click(); await wait(300);
+      must(pane.hidden, 'and so does Close');
+    """))
+
+
 def drive_030(page):
     page.eval(script("""
       await loadExample();
@@ -789,6 +837,8 @@ DRIVES = [
     ('V-DEM-028', 'Messages as a tab of the relationship pane', drive_028),
     ('V-DEM-029', 'An untouched edit asks nothing, and the panes stand level', drive_029),
     ('V-DEM-030', 'A pane a mode has made inert stands at the disabled strength', drive_030),
+    ('V-DEM-031', 'The shortcuts as a dialog from Help', drive_031),
+    ('V-DEM-032', 'The metamodel over the workspace', drive_032),
 ]
 
 

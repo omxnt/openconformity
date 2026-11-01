@@ -79,6 +79,10 @@ License: Apache License 2.0, see LICENSE.txt.
 | `i-error` | `error` | 32 | `error.svg` |
 | `i-warning-filled` | `warning--filled` | 16 | `warning--filled.svg` |
 | `i-checkmark-filled` | `checkmark--filled` | 16 | `checkmark--filled.svg` |
+| `i-keyboard` | `keyboard` | 32 | `keyboard.svg` |
+| `i-zoom-in` | `zoom--in` | 32 | `zoom--in.svg` |
+| `i-zoom-out` | `zoom--out` | 32 | `zoom--out.svg` |
+| `i-fit` | `fit-to-screen` | 32 | `fit-to-screen.svg` |
 
 The three status glyphs are Carbon's status indicators, shown in the
 support colours. The warning glyph's inner path — the mark inside the
@@ -86,5 +90,6 @@ circle, which the package ships transparent — is filled gray-100 in the
 sprite, as Carbon draws the warning indicator so the mark stands on the
 yellow in either theme.
 
-These three were taken from @carbon/icons 11.88.0, the version current when
-they were added; the earlier glyphs stay as taken from 11.85.0.
+These three, the keyboard and the three zoom glyphs were taken from
+@carbon/icons 11.88.0, the version current when they were added; the earlier
+glyphs stay as taken from 11.85.0.

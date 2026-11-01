@@ -42,7 +42,7 @@ The modules fall into seven layers. An import points down to a lower layer or st
 | 2 | Model and rules | No | model, validator, files, history, queries, relate, records, project, fields, drawing, view-risk, view-safety, view-registry, xlsx, markdown, zip, library index | 3,480 |
 | 3 | State | No | store, retention | 1,089 |
 | 4 | Page parts | Yes | dom, overlay, dialog, menu, split, columns, multiselect, pane, rating, rating-cell, table-control, drawing-cell, drawing-editor, landing, about | 2,295 |
-| 5 | Panes | Yes | shell, navigator, editor, relationships, graph, library, views | 4,298 |
+| 5 | Panes | Yes | shell, navigator, editor, relationships, graph, library, views, metamodel-pane | 4,298 |
 | 6 | Coordination | Yes | flows, actions | 1,325 |
 | 7 | Wiring | Yes | app | 183 |
 
@@ -103,6 +103,7 @@ Most of the first layer is data. The library and the example are about 6,000 lin
 | `graph.js` | 5 | The neighbourhood graph and its layout |
 | `library.js` | 5 | The library picker over the editor pane, its source the shipped library or a file picked for one opening |
 | `views.js` | 5 | The views pane over the workspace |
+| `metamodel-pane.js` | 5 | The metamodel over the workspace, zoomed and panned |
 | `flows.js` | 6 | Every flow, a line of questions ending in one commit |
 | `actions.js` | 6 | The one list of actions every menu and toolbar draws from |
 | `app.js` | 7 | Building and connecting everything, and the global keys |

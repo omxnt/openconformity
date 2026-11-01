@@ -169,6 +169,17 @@ export function createActions({ store, flows }) {
       run: () => flows.showAbout(),
     },
     {
+      id: 'shortcuts',
+      icon: 'i-keyboard',
+      label: 'Shortcuts',
+      group: 'help',
+      toolbar: false,
+      context: false,
+      menubar: true,
+      enabled: () => true,
+      run: () => flows.showShortcuts(),
+    },
+    {
       id: 'metamodel',
       icon: 'i-metamodel',
       label: 'Metamodel',

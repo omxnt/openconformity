@@ -216,6 +216,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-TST-172 | Headless | [test-risk.js](../tests/test-risk.js) | A rating reads its parameters as own keys only |
 | V-TST-128 | Headless | [test-shell.js](../tests/test-shell.js) | The notices |
 | V-TST-129 | Headless | [test-shell.js](../tests/test-shell.js) | The leave-prompt fires exactly when leaving costs something |
+| V-TST-216 | Headless | [test-shortcuts.js](../tests/test-shortcuts.js) | The shortcuts dialog says what the document says |
 | V-TST-130 | Headless | [test-store.js](../tests/test-store.js) | A fresh session has no project |
 | V-TST-131 | Headless | [test-store.js](../tests/test-store.js) | Commit records, persists and notifies |
 | V-TST-209 | Headless | [test-store.js](../tests/test-store.js) | A change that refuses after it began leaves nothing behind |
@@ -234,6 +235,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-TST-141 | Headless | [test-store.js](../tests/test-store.js) | Picker mode is never persisted |
 | V-TST-142 | Headless | [test-store.js](../tests/test-store.js) | The open view is session state with a way back |
 | V-TST-143 | Headless | [test-store.js](../tests/test-store.js) | A failing persist |
+| V-TST-217 | Headless | [test-store.js](../tests/test-store.js) | The metamodel open is session state needing no project |
 | V-TST-144 | Headless | [test-store.js](../tests/test-store.js) | A browser without IndexedDB |
 | V-TST-145 | Headless | [test-store.js](../tests/test-store.js) | The storage nearly full is told |
 | V-TST-146 | Headless | [test-store.js](../tests/test-store.js) | The project row's expansion is session state |
@@ -332,6 +334,8 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-DEM-027 | Drive | [drives.py](../tests/drives.py) | Choose Import from project and pick the example. The picker opens with the project named in its head and as its one root row with the project's icon, the preview row reads Nothing to preview until a row is highlighted, the project row previews the project's own tabs in that row and an entity its own, a pick is counted in the head and imports as a copy, and Import from library opens on the shipped catalogues with the project gone |
 | V-DEM-028 | Drive | [drives.py](../tests/drives.py) | Select an entity and click the status bar's messages. The relationship pane shows its Messages tab with the table, no head of its own and no close, Graph brings the graph back, and with the project row selected Messages stays offered while Graph and List stand down. The table holds one row per event, a concerns tag selects the measure itself as does its tag on the entity, marking one leaves the other, a measure edited since the project opened reads as changed in the table and as a warning notification on the scenario, and marking that goes too |
 | V-DEM-029 | Drive | [drives.py](../tests/drives.py) | Edit an entity that carries a diagram and change nothing. Cancel closes with no question, Save saves with no question and the diagram is still there, and the navigator's toolbar and filter stand level with the editor's head and tabs |
+| V-DEM-032 | Drive | [drives.py](../tests/drives.py) | Choose Metamodel from Help with no project open. The diagram takes the workspace, fitted, the stage focused. Zoom in, the wheel, a drag, Fit and the plus key each move it as named, Escape closes it and the workspace returns, and so does Close |
+| V-DEM-031 | Drive | [drives.py](../tests/drives.py) | Choose Shortcuts from Help. A dialog opens with one closed accordion item per place of `specs/shortcuts.md`, in its order, an item opens to rows of what a key does and the key as this platform writes it, and Escape closes the dialog |
 | V-DEM-030 | Drive | [drives.py](../tests/drives.py) | Begin an edit, a picking and an import in turn. Under the edit the navigator's tree and the relationship pane's body stand at the disabled strength while the editor stays at full, Cancel brings them back, under the picking the editor stands at the disabled strength while the tree and the relationship pane stay at full, and under the import nothing is dimmed |
 
 ### 2.4 Analyses
@@ -417,14 +421,14 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 |---|---|---|---|
 | F-APP-001 | Small viewport | V-INS-021, V-DEM-002 | Partly |
 | F-APP-002 | Direct entry | V-TST-001, V-TST-040, V-INS-018 | Tested |
-| F-SES-001 | Working state | V-TST-038, V-TST-130, V-TST-179, V-TST-133, V-TST-135, V-TST-136, V-TST-137, V-TST-138, V-TST-139, V-TST-140, V-TST-185, V-TST-193, V-TST-141, V-TST-142, V-TST-146, V-TST-147, V-TST-148, V-TST-208, V-DEM-003, V-DEM-025 | Partly |
+| F-SES-001 | Working state | V-TST-038, V-TST-130, V-TST-179, V-TST-133, V-TST-135, V-TST-136, V-TST-137, V-TST-138, V-TST-139, V-TST-140, V-TST-185, V-TST-193, V-TST-141, V-TST-142, V-TST-217, V-TST-146, V-TST-147, V-TST-148, V-TST-208, V-DEM-003, V-DEM-025 | Partly |
 | F-SES-002 | Model retention | V-TST-037, V-TST-128, V-TST-131, V-TST-209, V-TST-132, V-TST-135, V-TST-143, V-DEM-004 | Partly |
 | F-SES-003 | Browser removal | V-TST-060, V-TST-150, V-DEM-005 | Partly |
 | F-SES-004 | Restoration failure | V-TST-061, V-TST-137, V-TST-151 | Tested |
 | F-SES-005 | Persistence failure | V-TST-129, V-TST-134, V-TST-143 | Tested |
 | F-SES-006 | Storage nearly full | V-TST-145 | Tested |
 | F-SES-007 | Unconfirmed edit on leaving | V-TST-206, V-TST-129 | Tested |
-| F-WSP-001 | Model tree | V-TST-004, V-TST-211, V-TST-086, V-TST-090, V-TST-091, V-TST-092, V-TST-093, V-TST-094, V-INS-008, V-TST-108, V-TST-179, V-TST-208, V-DEM-016, V-DEM-025, V-DEM-026, V-DEM-028, V-DEM-029, V-DEM-030 | Partly |
+| F-WSP-001 | Model tree | V-TST-004, V-TST-211, V-TST-086, V-TST-090, V-TST-091, V-TST-092, V-TST-093, V-TST-094, V-INS-008, V-TST-108, V-TST-179, V-TST-208, V-DEM-016, V-DEM-025, V-DEM-026, V-DEM-028, V-DEM-029, V-DEM-032, V-DEM-030 | Partly |
 | F-WSP-002 | Entity attributes | V-DEM-006 | Manual |
 | F-WSP-003 | Entity relationships | V-TST-115, V-TST-117, V-TST-118, V-TST-119, V-TST-120, V-TST-121, V-DEM-015, V-DEM-016, V-DEM-018 | Partly |
 | F-WSP-004 | Free filing | V-TST-045, V-TST-058, V-TST-084, V-TST-085, V-TST-086, V-TST-087, V-INS-008, V-TST-105 | Tested |
@@ -497,7 +501,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | N-SEC-011 | Safe export | V-TST-073, V-TST-169, V-TST-174, V-TST-164, V-TST-167, V-TST-173 | Tested |
 | N-ACC-001 | Standard conformance | V-INS-019, V-INS-022, V-INS-023, V-ANA-028, V-DEM-015 | Partly |
 | N-ACC-002 | Colour independence | V-TST-068, V-ANA-029 | Partly |
-| N-ACC-003 | Keyboard operability | V-TST-002, V-TST-045, V-TST-095, V-TST-096, V-TST-097, V-INS-004, V-DEM-012, V-DEM-025 | Partly |
+| N-ACC-003 | Keyboard operability | V-TST-002, V-TST-045, V-TST-095, V-TST-096, V-TST-097, V-INS-004, V-TST-216, V-DEM-012, V-DEM-025, V-DEM-031 | Partly |
 | N-ACC-004 | Tree selection pattern | V-TST-200, V-TST-203, V-TST-211, V-DEM-021, V-DEM-022, V-DEM-026 | Partly |
 | N-CMP-001 | Desktop viewport | V-INS-021, V-DEM-013, V-DEM-025 | Partly |
 | N-CMP-002 | Browser support | V-INS-013, V-INS-020, V-TST-144, V-DEM-014 | Partly |

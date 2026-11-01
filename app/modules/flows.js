@@ -51,6 +51,7 @@ import { TYPE_ICONS } from './icons.js';
 import { openMenu } from './menu.js';
 import { el, download } from './dom.js';
 import { showAbout as aboutDialog } from './about.js';
+import { showShortcuts as shortcutsDialog } from './shortcuts.js';
 
 /**
  * @param {Object} context
@@ -1224,14 +1225,25 @@ export function createFlows({ store, overlay, dialogs, editor, fileInput, saveFi
    * The metamodel diagram, exported for each theme and carried with the
    * software, opened in the theme the page is in.
    */
-  function openMetamodel() {
-    const dark = document.documentElement.dataset.theme === 'g100';
-    window.open(`assets/images/metamodel-${dark ? 'dark' : 'light'}.png`, '_blank', 'noopener');
+  /** The metamodel over the workspace, an edit in progress asked about first as a view asks. */
+  async function openMetamodel() {
+    if (!(await confirmDiscard())) return;
+    endEditSession();
+    store.openMetamodel();
+  }
+
+  function closeMetamodel() {
+    store.closeMetamodel();
   }
 
   /** The About dialog; its content is chrome and lives in about.js. */
   function showAbout() {
     return aboutDialog(dialogs, store);
+  }
+
+  /** The Shortcuts dialog; its rows are the document's and live in shortcuts.js. */
+  function showShortcuts() {
+    return shortcutsDialog(dialogs);
   }
 
   /**
@@ -1310,7 +1322,9 @@ export function createFlows({ store, overlay, dialogs, editor, fileInput, saveFi
     closeLibrary,
     saveProject,
     openMetamodel,
+    closeMetamodel,
     showAbout,
+    showShortcuts,
     undo,
     redo,
   };

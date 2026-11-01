@@ -35,8 +35,8 @@ export function landing(onAction) {
   for (const offer of LANDING_OFFER) {
     const button = el(
       'button',
-      { className: 'ghost-button', attributes: { type: 'button', 'data-action': `landing-${offer.id}` } },
-      [icon(offer.icon), el('span', { text: offer.label })]
+      { className: 'ghost-button ghost-label', attributes: { type: 'button', 'data-action': `landing-${offer.id}` } },
+      [el('span', { text: offer.label }), icon(offer.icon)]
     );
     button.addEventListener('click', () => onAction(offer.id));
     landing.appendChild(button);

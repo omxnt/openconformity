@@ -135,6 +135,26 @@ export function tooltipTag(className, content, { caption, main = '', note = '' }
 }
 
 /**
+ * Carbon's accordion item, closed at first: a heading with the chevron
+ * first over what it holds, opened and closed by the heading. Items
+ * placed one after another stack, sharing one rule between them.
+ * @param {string} label
+ * @param {HTMLElement} content
+ */
+export function accordion(label, content) {
+  const chevron = el('span', { className: 'fold-chevron' }, [icon('i-chevron-right')]);
+  const heading = el('button', { className: 'fold-head', attributes: { type: 'button', 'aria-expanded': 'false' } }, [chevron, el('span', { text: label })]);
+  const body = el('div', { className: 'fold-body' }, [content]);
+  body.hidden = true;
+  heading.addEventListener('click', () => {
+    body.hidden = !body.hidden;
+    heading.setAttribute('aria-expanded', String(!body.hidden));
+    chevron.replaceChildren(icon(body.hidden ? 'i-chevron-right' : 'i-chevron-down'));
+  });
+  return el('div', { className: 'fold' }, [heading, body]);
+}
+
+/**
  * Carbon's tooltip on an icon-only button: its label, shown under it on
  * hover or focus and dismissed with Escape. The label is also the
  * button's accessible name, the tooltip itself hidden from assistive

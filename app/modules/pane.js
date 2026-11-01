@@ -78,7 +78,7 @@ export function emptyState(title, body = '', action = null) {
     ...(body ? [el('p', { className: 'empty-state-body', text: body })] : []),
   ]);
   if (action) {
-    const button = el('button', { className: 'ghost-button', attributes: { type: 'button' } }, [icon(action.icon), el('span', { text: action.label })]);
+    const button = el('button', { className: 'ghost-button ghost-label', attributes: { type: 'button' } }, [el('span', { text: action.label }), icon(action.icon)]);
     button.addEventListener('click', action.onPick);
     held.appendChild(button);
   }

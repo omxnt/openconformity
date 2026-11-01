@@ -14,6 +14,7 @@ import { createGraphView } from './graph.js';
 import { createFlows } from './flows.js';
 import { createActions } from './actions.js';
 import { createViewsPane } from './views.js';
+import { createMetamodelPane } from './metamodel-pane.js';
 import { createLibraryPane } from './library.js';
 import { createDrawingSurface } from './drawing-editor.js';
 import { LIBRARY } from '../library/data.js';
@@ -66,6 +67,7 @@ const shell = createShell({
   toast: dialogs.toast,
   onMessages: () => {
     if (store.view()) flows.closeView();
+    if (store.metamodel()) flows.closeMetamodel();
     store.setMessagesOpen(true);
   },
   draft: () => editor.hasUnconfirmedEdit() || (store.picker()?.picks.length ?? 0) > 0 || library.hasPicks() || store.drawingOpen(),
@@ -125,6 +127,14 @@ createViewsPane({
   body: document.getElementById('view-body'),
   onSelect: (id) => flows.openFromView(id),
   onClose: () => flows.closeView(),
+});
+createMetamodelPane({
+  store,
+  workspace: document.getElementById('workspace'),
+  pane: document.getElementById('pane-metamodel'),
+  head: document.getElementById('metamodel-head'),
+  body: document.getElementById('metamodel-body'),
+  onClose: () => flows.closeMetamodel(),
 });
 
 // The keys the platforms agree on, ⌘ on Apple keyboards and Ctrl elsewhere:

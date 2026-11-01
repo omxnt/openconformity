@@ -15,7 +15,7 @@
  * flow: the flow only asks for it.
  */
 
-import { el, icon } from './dom.js';
+import { el, icon, accordion } from './dom.js';
 import { VERSION, PHASE } from './version.js';
 import { ACTS } from '../library/index.js';
 
@@ -29,19 +29,8 @@ export async function showAbout(dialogs, store = null) {
   const link = (href, text) => el('a', { attributes: { href, target: '_blank', rel: 'noopener noreferrer' } }, [el('span', { text }), icon('i-launch')]);
   const text = (held) => document.createTextNode(held);
   const cell = (parts) => el('td', {}, typeof parts === 'string' ? [text(parts)] : parts);
-  /** An accordion item, closed at first: a heading with the chevron over its rows of three cells, a name, what it is, and a link or a control at the end. */
-  const fold = (label, rows) => {
-    const chevron = el('span', { className: 'about-fold-chevron' }, [icon('i-chevron-right')]);
-    const heading = el('button', { className: 'about-fold', attributes: { type: 'button', 'aria-expanded': 'false' } }, [chevron, el('span', { text: label })]);
-    const held = el('div', { className: 'about-credits' }, [el('table', { className: 'about-table' }, [el('tbody', {}, rows.map((row) => el('tr', {}, row.map(cell))))])]);
-    held.hidden = true;
-    heading.addEventListener('click', () => {
-      held.hidden = !held.hidden;
-      heading.setAttribute('aria-expanded', String(!held.hidden));
-      chevron.replaceChildren(icon(held.hidden ? 'i-chevron-right' : 'i-chevron-down'));
-    });
-    return el('div', { className: 'about-accordion' }, [heading, held]);
-  };
+  /** An accordion item over rows of three cells, a name, what it is, and a link or a control at the end. */
+  const fold = (label, rows) => accordion(label, el('table', { className: 'about-table' }, [el('tbody', {}, rows.map((row) => el('tr', {}, row.map(cell))))]));
 
   const consentText = () => (store?.consented() ? 'From embed.diagrams.net, not asking this session' : 'From embed.diagrams.net, asked before each edit');
   const consentLine = el('span', { text: consentText() });

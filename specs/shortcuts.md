@@ -1,106 +1,122 @@
 # Shortcuts
 
-The keys and modified clicks the software answers to, one table per place, with the key as a Mac keyboard writes it and as a PC keyboard writes it. N-ACC-003 requires full keyboard operability, and every action below has a keyboard path.
+The keys and modified clicks the software answers to, one table per place, with the key as a Mac keyboard writes it and as a PC keyboard writes it, and what it does. A key stands once per meaning. Everywhere holds what a key does in every place, and a place lists a key only where it does something else. N-ACC-003 requires full keyboard operability, and every action below has a keyboard path. The Shortcuts dialog under Help shows these tables, with the key as the reader's platform writes it, and a test holds it to this document.
 
 ## 1. Everywhere
 
 | Mac | PC | Does |
 |---|---|---|
-| ⌘S | Ctrl S | Saves the open edit, or the project to a file |
-| ⌘Enter | Ctrl Enter | Finishes what is open. Saves an edit, relates the picks, applies a diagram. |
-| ⌘Z | Ctrl Z | Undo |
-| ⇧⌘Z | Ctrl Y, Shift Ctrl Z | Redo |
-| ⌘F | Ctrl F | Focuses the tree's filter, opening the navigator where it is folded |
-| Escape | Escape | Closes what is open, innermost first. A menu, a tooltip, a dialog, an edit, a mode. |
-| Tab | Tab | Moves through the controls. A dialog keeps it inside. |
+| ⌘S | Ctrl S | Saves the edit, or the project to a file |
+| ⌘Enter | Ctrl Enter | Finishes the edit, the picking or the diagram |
+| ⌘Z | Ctrl Z | Undoes the last change |
+| ⇧⌘Z | Ctrl Y, Shift Ctrl Z | Redoes it |
+| ⌘F | Ctrl F | Focuses the filter, opening the navigator if folded |
+| Escape | Escape | Closes the innermost thing open |
+| Tab | Tab | Moves to the next control |
 
-## 2. The menu bar
+## 2. The tree
 
 | Mac | PC | Does |
 |---|---|---|
-| Enter, Space, ↓ | Enter, Space, ↓ | Opens the focused menu |
-| ← → | ← → | Walks the menus along the bar, open or not |
-| ↑ ↓ | ↑ ↓ | Walks the entries |
-| Home, End | Home, End | First and last entry |
+| ↑ ↓ | ↑ ↓ | Selects the row above or below |
+| → | → | Opens the folder, or moves into it |
+| ← | ← | Closes the folder, or moves to its parent |
+| Home, End | Home, End | Selects the first or last row |
+| Enter, Space, F2 | Enter, Space, F2 | Edits the selection, or renames the folder |
+| Double click | Double click | Edits the entity, or renames the folder |
+| ⌘⌫, Delete | Delete | Deletes the selection, asking first |
+| ⌥↑ ⌥↓ | Alt ↑ Alt ↓ | Moves the selection up or down among its siblings |
+| Drag | Drag | Files the row where it is dropped |
+| ⇧F10 | Shift F10, Menu | Opens the context menu |
+| Escape | Escape | Clears the filter, in the filter |
+
+## 3. The selection
+
+| Mac | PC | Does |
+|---|---|---|
+| ⇧↑ ⇧↓, ⇧click | Shift ↑ ↓, Shift click | Extends the selection from the anchor |
+| ⌘↑ ⌘↓ | Ctrl ↑ ↓ | Moves the focus, leaving the selection |
+| ⌘Space, ⌘click | Ctrl Space, Ctrl click | Adds the focused row, or removes it |
+| ⇧Space | Shift Space | Selects from the anchor to the focused row |
+| ⇧⌘Home, ⇧⌘End | Ctrl Shift Home, Ctrl Shift End | Selects from the focused row to the first or last |
+| ⌘A | Ctrl A | Selects every row shown |
+| ⇧⌘A | Ctrl Shift A | Selects the focused row and everything under it |
+| Escape | Escape | Returns to the anchor alone |
+
+## 4. The clipboard
+
+| Mac | PC | Does |
+|---|---|---|
+| ⌘X | Ctrl X | Cuts the selection, a second time forgets the cut |
+| ⌘C | Ctrl C | Copies the selection |
+| ⌘V | Ctrl V | Pastes into the selection |
+| Escape | Escape | Forgets the cut or the copy |
+
+## 5. The relationships
+
+| Mac | PC | Does |
+|---|---|---|
+| Click, Space | Click, Space | Picks the row, or unpicks it |
+| ↑ ↓, Home, End | ↑ ↓, Home, End | Moves the focus among the rows |
+| ⇧click | Shift click | Picks or unpicks the range |
+| ⌘A | Ctrl A | Picks every candidate shown |
+| Enter | Enter | Does nothing while picking |
+| Enter, Space | Enter, Space | Selects the entity, on a graph box |
+
+## 6. The editor
+
+| Mac | PC | Does |
+|---|---|---|
+| ← → | ← → | Moves between the tabs, in the tab bar |
+| Enter, Space | Enter, Space | Opens the rating dialog, on a rating |
+
+## 7. The library
+
+| Mac | PC | Does |
+|---|---|---|
+| ↑ ↓ | ↑ ↓ | Highlights the row above or below |
+| → ← | → ← | Opens or closes the row |
+| Space, click on the box | Space, click on the box | Picks the row and everything under it |
+| ⌥Space, ⌥click | Alt Space, Alt click | Picks the row alone |
+| Click on the text | Click on the text | Highlights the row |
+
+## 8. The panes
+
+| Mac | PC | Does |
+|---|---|---|
+| Click | Click | Folds or opens the navigator, on its chevron |
+| Click | Click | Folds or opens the relationship pane, on its chevron |
+| ← → | ← → | Moves the splitter 16 pixels |
+| Double click | Double click | Returns the splitter to its preset |
+
+## 9. The metamodel
+
+| Mac | PC | Does |
+|---|---|---|
+| Wheel | Wheel | Zooms about the pointer |
+| + - | + - | Zooms in or out |
+| 0 | 0 | Fits the whole diagram |
+| ↑ ↓ ← → | ↑ ↓ ← → | Pans |
+| Drag | Drag | Pans |
+
+## 10. The dialogs
+
+| Mac | PC | Does |
+|---|---|---|
+| Enter | Enter | Runs the default action, or the focused button's |
+| Enter, Space | Enter, Space | Sorts the table, on a column head |
+
+## 11. The menu bar
+
+| Mac | PC | Does |
+|---|---|---|
+| Enter, Space, ↓ | Enter, Space, ↓ | Opens the menu |
+| ← → | ← → | Moves to the next menu |
+| ↑ ↓ | ↑ ↓ | Moves to the next entry |
+| Home, End | Home, End | Moves to the first or last entry |
 | Enter, Space | Enter, Space | Runs the entry |
 
-## 3. The tree
-
-| Mac | PC | Does |
-|---|---|---|
-| ↑ ↓ | ↑ ↓ | Moves the selection |
-| ⇧↑ ⇧↓, ⇧click | Shift ↑ ↓, Shift click | Extends the selection from the anchor, in tree order |
-| ⌘↑ ⌘↓ | Ctrl ↑ ↓ | Moves the focus without changing the selection |
-| ⌘Space, ⌘click | Ctrl Space, Ctrl click | Adds the focused row to the selection, or removes it |
-| ⇧Space | Shift Space | Selects from the anchor to the focused row |
-| ⇧⌘Home, ⇧⌘End | Ctrl Shift Home, Ctrl Shift End | Selects from the focused row to the first or last row |
-| ⌘A | Ctrl A | Selects every row shown |
-| ⇧⌘A | Ctrl Shift A | Selects the focused row with everything under it, the software's own key beyond the pattern |
-| Escape with several selected | Escape with several selected | Returns to the anchor alone |
-| → | → | Opens the row, or moves into it |
-| ← | ← | Closes the row, or moves to its parent |
-| Home, End | Home, End | First and last row |
-| Enter, Space, F2 | Enter, Space, F2 | Edits the selected entity, or the selected entities of one type together, or renames the folder |
-| ⌘⌫, Delete | Delete | Deletes the selection, asking first |
-| ⌥↑ ⌥↓ | Alt ↑ Alt ↓ | Moves the selection among its siblings |
-| ⌘X | Ctrl X | Cuts the selection, and a second time forgets the cut |
-| ⌘C | Ctrl C | Copies the selection, held for a paste |
-| ⌘V | Ctrl V | Pastes a copy of the copied rows, or the cut rows, inside the selection |
-| Escape | Escape | Forgets the cut or the copy |
-| ⇧F10 | Shift F10, Menu | Opens the context menu |
-| Escape in the filter | Escape in the filter | Clears the filter |
-| Double click | Double click | Edits the entity, or renames the folder |
-| Drag | Drag | Files the row where it is dropped |
-| Click on the chevron at the end of the navigator toolbar | Click on the chevron at the end of the navigator toolbar | Folds the navigator to a rail, or opens it again |
-| Click on the chevron at the end of the relationship pane's head | Click on the chevron at the end of the relationship pane's head | Folds the relationship pane to its head, or opens it again |
-
-## 4. Picking relationships
-
-| Mac | PC | Does |
-|---|---|---|
-| Click, Space | Click, Space | Picks or unpicks the row, the selection staying on the subject |
-| ↑ ↓, Home, End | ↑ ↓, Home, End | Move the focus among the rows, the selection staying on the subject |
-| ⇧click | Shift click | Applies the last click to the range |
-| ⌘A | Ctrl A | Picks every candidate shown |
-| ⌘Enter | Ctrl Enter | Done |
-| Enter | Enter | Nothing |
-| Escape | Escape | Leaves without relating |
-
-## 5. The editor
-
-| Mac | PC | Does |
-|---|---|---|
-| ⌘S, ⌘Enter | Ctrl S, Ctrl Enter | Saves the edit, from a text area too |
-| Escape | Escape | Cancels the edit from anywhere on the page, asking when it is dirty |
-| Tab | Tab | Moves through the fields |
-| ← → in the tab bar | ← → in the tab bar | Moves between the tabs |
-| Enter, Space on a rating | Enter, Space on a rating | Opens the rating dialog |
-
-## 6. The library
-
-| Mac | PC | Does |
-|---|---|---|
-| ↑ ↓ | ↑ ↓ | Moves the highlight, the preview following |
-| → ← | → ← | Opens and closes the row |
-| Space, click on the box | Space, click on the box | Picks the row and what is beneath it |
-| ⌥Space, ⌥click | Alt Space, Alt click | Picks the one entity, nothing beneath |
-| Click on the text | Click on the text | Highlights the row, the preview following |
-| Escape | Escape | Closes the picker |
-
-## 7. Dialogs and the rest
-
-| Mac | PC | Does |
-|---|---|---|
-| Enter in a dialog | Enter in a dialog | The default action from a field or a list, the focused button's own action on a button, a new line in a text area |
-| Escape in a dialog | Escape in a dialog | Cancel |
-| ← → on a splitter | ← → on a splitter | Moves it 16 pixels |
-| Double click on a splitter | Double click on a splitter | Returns it to its preset |
-| Enter, Space on a table head | Enter, Space on a table head | Sorts by it |
-| Enter, Space on a graph box | Enter, Space on a graph box | Selects the entity |
-| ⌘Enter on a diagram | Ctrl Enter on a diagram | Apply |
-| Escape on a diagram | Escape on a diagram | Cancels the diagram edit, asking when it is dirty |
-
-## 8. References
+## 12. References
 
 | No. | Reference | Link |
 |---|---|---|

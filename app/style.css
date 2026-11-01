@@ -496,7 +496,7 @@ body {
 .empty-state { padding: 16px; max-width: 36rem; }  /* $spacing-05 */
 .empty-state-title { font-weight: 600; }  /* $heading-compact-01 */
 .empty-state-body { margin-top: 4px; color: var(--text-second); }  /* $spacing-02 */
-.empty-state .ghost-button { margin-top: 16px; height: 32px; padding: 0 12px; }  /* $spacing-05 */
+.empty-state .ghost-button { margin-top: 16px; height: 32px; }  /* $spacing-05 */
 .landing .empty-state-body { margin-top: 12px; line-height: 1.42857; text-wrap: pretty; }  /* $spacing-04, $body-01 */
 .landing .empty-state-body + .empty-state-body { margin-top: 12px; }
 .landing .empty-state-body a { color: var(--link); }
@@ -1548,9 +1548,9 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .about-meta { color: var(--text-helper); }
 .about-version { font: inherit; }  /* the version reads as prose in the release line, not in the mono of an identifier the model assigns */
 
-/* Carbon accordion, four items: each heading a full-width row with a rule
-   above and below and the chevron first, its table beneath when open. */
-.about-fold {
+/* Carbon accordion: each heading a full-width row with a rule above and
+   below and the chevron first, what it holds beneath when open. */
+.fold-head {
   display: flex;
   align-items: center;
   gap: 8px;                 /* $spacing-03 */
@@ -1567,13 +1567,22 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
   text-align: left;
   transition: background-color var(--motion-fast) var(--motion-standard);
 }
-.about-fold:hover { background: var(--hover); }
-.about-fold-chevron { display: inline-flex; width: 16px; height: 16px; }
-.about-fold-chevron .icon { width: 16px; height: 16px; fill: currentColor; }
-.about-accordion + .about-accordion { margin-top: -24px; }  /* the items stack, sharing one rule */
-.about-accordion + .about-accordion .about-fold { border-top: 0; }
-.about-credits { padding: 4px 0 8px 24px; }  /* $spacing-02, $spacing-03, the table in line with the heading past its chevron */
-.about-credits[hidden] { display: none; }
+.fold-head:hover { background: var(--hover); }
+.fold-chevron { display: inline-flex; width: 16px; height: 16px; }
+.fold-chevron .icon { width: 16px; height: 16px; fill: currentColor; }
+.about .fold + .fold { margin-top: -24px; }  /* the items stack, sharing one rule */
+.fold + .fold .fold-head { border-top: 0; }
+.fold-body { padding: 4px 0 8px 24px; }  /* $spacing-02, $spacing-03, the table in line with the heading past its chevron */
+.fold-body[hidden] { display: none; }
+
+/* ---------- Shortcuts dialog ---------- */
+
+.dialog:has(.shortcuts) { max-width: 880px; }
+.shortcuts { display: grid; }
+.shortcuts-table { width: 100%; border-collapse: collapse; table-layout: fixed; }  /* fixed, so the key column is one width across every item open */
+.shortcuts-table td { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }  /* $spacing-03, $spacing-05 */
+.shortcuts-table tr:last-child td { border-bottom: 0; }
+.shortcuts-table td:last-child { width: 16em; padding-right: 0; text-align: right; color: var(--text); white-space: nowrap; }  /* the key as the platform writes it, at the end, wide enough for the longest */
 .about-table { width: 100%; border-collapse: collapse; }
 .about-table td { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; white-space: nowrap; }  /* $spacing-03, $spacing-05 */
 .about-table tr:last-child td { border-bottom: 0; }
@@ -1749,10 +1758,23 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 /* ---------- Views ---------- */
 
 /* A view takes the workspace: the panes and their splitters step aside
-   while one is open. */
+   while one is open. The metamodel takes it the same way, over a view too. */
 .pane-view[hidden] { display: none; }
 .workspace.viewing > :not(.pane-view) { display: none; }
 .pane-view { flex: 1; }
+.pane-metamodel[hidden] { display: none; }
+.workspace.metamodel > :not(.pane-metamodel) { display: none; }
+.pane-metamodel { flex: 1; }
+.pane-metamodel .pane-body { position: relative; overflow: hidden; background: var(--background); }
+.metamodel-stage { position: absolute; inset: 0; overflow: hidden; cursor: grab; outline: none; background: #FFFFFF; }  /* the ground the image was exported on, so the diagram has no edge */
+:root[data-theme="g100"] .metamodel-stage { background: #020817; }  /* Mermaid Live's dark ground, read from the image */
+.metamodel-stage:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.metamodel-stage.dragging { cursor: grabbing; }
+.metamodel-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.metamodel-image { display: block; user-select: none; }
+.metamodel-image.dark { display: none; }
+:root[data-theme="g100"] .metamodel-image.light { display: none; }
+:root[data-theme="g100"] .metamodel-image.dark { display: block; }
 
 /* The head carries Carbon's contained tabs for the views: 40px on
    $layer-accent with a $border-strong divider, the open one on $layer
