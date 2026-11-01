@@ -17,7 +17,7 @@ import { ENTITY_TYPES } from './metamodel.js';
 import { TYPE_ICONS, FOLDER_ICON, PROJECT_ICON } from './icons.js';
 import { el, icon, tabKeys, tooltipTag, tooltipOn } from './dom.js';
 import { entityLabel, projectLabel, relatedIds } from './queries.js';
-import { staleText, recordOf, recordedStates, recordWritten, reviewedRecord, eventText, kindOf } from './records.js';
+import { staleText, recordOf, recordedStates, recordWritten, reviewedRecord, eventText, kindOf, digestKeyOf, digestsOf } from './records.js';
 import { emptyState, notice } from './pane.js';
 import { ratingCell } from './rating-cell.js';
 import { drawingCell } from './drawing-cell.js';
@@ -40,6 +40,7 @@ const NAME_AFTER = 2;
  * @param {HTMLElement} context.body
  * @param {ReturnType<import('./drawing-editor.js').createDrawingSurface>} [context.drawingSurface]  the pane over the workspace a diagram is edited on
  * @param {(id: string, definition: Object, entryId: string) => void} [context.onReview]  an event on a record marked reviewed in view
+ * @param {(id: string) => void} [context.onSelect]  an entity a record names, chosen from its tag in view
  * @param {ReturnType<import('./dialog.js').createDialogs>} [context.dialogs]  the dialogs a rating, a drawing and a table open
  * @param {ReturnType<import('./overlay.js').createOverlay>} [context.overlay]  the overlay a multiselect stacks on
  * @param {(id: string, values: Object<string, string>) => boolean} context.onSave
@@ -66,6 +67,7 @@ export function createEditor({
   onEscape = () => {},
   onAction = () => {},
   onReview = () => {},
+  onSelect = () => {},
   dialogs = null,
   drawingSurface = null,
   overlay = null,
@@ -85,7 +87,7 @@ export function createEditor({
   let refreshers = [];
   /** @type {Array<{ held: HTMLElement, shown: (draft: Object<string, string>) => boolean, group?: import('./attributes.js').AttributeGroup }>} what is shown on a condition, this render, in document order, a group's wrapper naming its group */
   let conditionals = [];
-  /** @type {Array<{ definition: Object, input: HTMLInputElement }>} the records of entities the open edit keeps, refreshed when the group each waits on changes */
+  /** @type {Array<{ definition: Object, input: HTMLInputElement, digests: HTMLInputElement }>} the records of entities the open edit keeps, with their digests, refreshed when the group each waits on changes */
   let records = [];
   /** @type {Map<string, HTMLElement>} the tab's grid each group stands on, by the group's name, so a record can flag the tab of the group it was written for */
   let panelOfGroup = new Map();
@@ -116,9 +118,11 @@ export function createEditor({
     if (!changed || isRationale(changed) || isOutcome(changed)) return;
     const group = groupOfKey.get(key);
     const draft = fieldValues();
-    for (const { definition, input } of records) {
+    for (const { definition, input, digests } of records) {
       if (definition.recorded !== group) continue;
-      input.value = recordWritten(current?.type ?? '', definition, draft) ? recordOf(relatedIds(store.model(), editingId, definition.relationship)) : '';
+      const ids = recordWritten(current?.type ?? '', definition, draft) ? relatedIds(store.model(), editingId, definition.relationship) : [];
+      input.value = recordOf(ids);
+      digests.value = digestsOf(store.model(), ids);
     }
   }
 
@@ -322,11 +326,11 @@ export function createEditor({
     const model = store.model();
     const subject = current?.id ?? null;
     const states = written
-      ? recordedStates(value, model, subject, definition.relationship)
+      ? recordedStates(value, model, subject, definition.relationship, values[digestKeyOf(definition)])
       : (subject === null ? [] : relatedIds(model, subject, definition.relationship)).map((id) => ({ id, label: entityLabel(/** @type {import('./model.js').Entity} */ (nodeOf(model, id))), state: /** @type {const} */ ('linked') }));
     if (states.length === 0) return el('div', { className: 'cell-value empty', text: '–' });
     const glyph = (state) => {
-      const held = icon(state === 'added' ? 'i-information' : 'i-error');
+      const held = icon(state === 'added' ? 'i-information' : state === 'changed' ? 'i-warning-circle' : 'i-error');
       held.classList.add('status-icon');
       return held;
     };
@@ -337,7 +341,8 @@ export function createEditor({
         [...(state === 'linked' ? [] : [glyph(state)]), el('span', { text: id })],
         { caption: id, main: label === id ? '' : label, note: state === 'linked' ? '' : words[state] },
         i,
-        tipKey
+        tipKey,
+        tipKey !== null && state !== 'deleted' ? () => onSelect(id) : null
       )
     );
     return el('div', { className: 'cell-value tags' }, tags);
@@ -360,14 +365,16 @@ export function createEditor({
       if (!recordWritten(current?.type ?? '', definition, values)) continue;
       const grid = panelOfGroup.get(definition.recorded);
       if (!grid) continue;
-      for (const entry of recordedStates(values[definition.key] ?? '', store.model(), subject, definition.relationship)) {
+      for (const entry of recordedStates(values[definition.key] ?? '', store.model(), subject, definition.relationship, values[digestKeyOf(definition)])) {
         if (entry.state === 'linked') continue;
         const review = tooltipOn(el('button', { className: 'icon-button neutral', attributes: { type: 'button' } }, [icon('i-checkmark')]), 'Mark reviewed', { align: 'end', label: `Mark ${entry.id} reviewed` });
         review.addEventListener('click', () => {
           if (mode === 'edit') {
             const record = records.find((held) => held.definition.key === definition.key);
             if (!record) return;
-            record.input.value = reviewedRecord(record.input.value, store.model(), editingId, definition.relationship, entry.id);
+            const reviewed = reviewedRecord({ record: record.input.value, digests: record.digests.value }, store.model(), editingId, definition.relationship, entry.id);
+            record.input.value = reviewed.record;
+            record.digests.value = reviewed.digests;
             record.input.dispatchEvent(new Event('input', { bubbles: true }));
           } else if (current) {
             onReview(current.id, definition, entry.id);
@@ -700,8 +707,10 @@ export function createEditor({
       };
       show(value, values);
       refreshers.push(() => show(hidden.value, fieldValues()));
-      records.push({ definition, input: hidden });
-      return el('div', {}, [shown, hidden]);
+      const digests = el('input', { attributes: { type: 'hidden', 'data-key': digestKeyOf(definition) } });
+      digests.value = values[digestKeyOf(definition)] ?? '';
+      records.push({ definition, input: hidden, digests });
+      return el('div', { className: 'field-held' }, [shown, hidden, digests]);
     }
     const input = el('input', {
       className: 'field-input',

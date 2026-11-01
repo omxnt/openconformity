@@ -26,6 +26,7 @@
  * @property {string} [parameter]  the parameter a rationale is given for, by key, within the same rating
  * @property {string} [relationship]  the relationship type a record of entities reads, by id
  * @property {string} [recorded]  the group whose values a record of entities is written with, by name
+ * @property {boolean} [digest]  a record's digests, stored under the record's key with Digest appended and never shown
  */
 
 /**
@@ -710,5 +711,7 @@ export const PROJECT = {
 export function attributesFor(code) {
   const type = typeOf(code);
   if (type === null) return [];
-  return [...type.attributes, ...type.groups.flatMap(groupAttributes)];
+  const own = [...type.attributes, ...type.groups.flatMap(groupAttributes)];
+  const digests = own.filter((definition) => definition.kind === 'entities').map((definition) => ({ ...definition, key: `${definition.key}Digest`, name: `${definition.name} digests`, digest: true }));
+  return [...own, ...digests];
 }

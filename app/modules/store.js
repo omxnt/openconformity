@@ -40,6 +40,7 @@
 import { createModel, nodeOf } from './model.js';
 import { createHistory } from './history.js';
 import { toFileObject, loadProject } from './files.js';
+import { fillDigests } from './records.js';
 import { memoryRetention } from './retention.js';
 
 /** The retention's record of the project and session blob. */
@@ -353,6 +354,7 @@ export function createStore({ storage, session = null, retention = memoryRetenti
     try {
       const loaded = loadProject(blob.project);
       if (!loaded.ok) return false;
+      fillDigests(loaded.model);
       model = loaded.model;
       const seeded = history.reset(model);
       savedSequence = blob.session?.dirty ? UNREACHABLE : seeded;

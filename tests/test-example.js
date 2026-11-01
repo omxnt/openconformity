@@ -171,7 +171,7 @@ if (loaded.ok) {
     const slotOf = new Map(groupsOf(code).filter((group) => group.when).flatMap((group) => group.attributes.map((definition) => [definition.key, `${group.name}/${group.when.key}`])));
     const slotFilled = (key) => [...slotOf].some(([other, slot]) => slot === slotOf.get(key) && filled(other));
     for (const definition of attributesFor(code)) {
-      if (definition.kind === 'computed' || definition.kind === 'drawing') continue;
+      if (definition.kind === 'computed' || definition.kind === 'drawing' || definition.digest) continue;
       if (!(slotOf.has(definition.key) ? slotFilled(definition.key) : filled(definition.key))) empty.push(`${code}.${definition.key}`);
     }
     for (const entity of entities) {

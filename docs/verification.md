@@ -330,7 +330,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-DEM-025 | Drive | [drives.py](../tests/drives.py) | Press the chevron at the end of the navigator toolbar and find the navigator folded to a rail one button wide with the chevron alone in it, the splitter beside it and the column wider, and no toggle in the shell bar. Reload and find it still folded. Press Cmd F on a Mac or Ctrl F elsewhere and find it open with the filter focused. Fold it and open it by the chevron. Select an entity, fold the pane and press Add relationship, and find it open with the candidates pickable. Fold it again and choose Delete from the Edit menu, and find it open under the question. The toolbar holds undo and redo before Delete and no move buttons |
 | V-DEM-026 | Drive | [drives.py](../tests/drives.py) | Select a row inside a folder, collapse the folder, and press Delete. The folder opens and the row stands selected in view under the question. Cancel and find it still in view |
 | V-DEM-027 | Drive | [drives.py](../tests/drives.py) | Choose Import from project and pick the example. The picker opens with the project named in its head and as its one root row with the project's icon, the preview row reads Nothing to preview until a row is highlighted, the project row previews the project's own tabs in that row and an entity its own, a pick is counted in the head and imports as a copy, and Import from library opens on the shipped catalogues with the project gone |
-| V-DEM-028 | Drive | [drives.py](../tests/drives.py) | Select an entity and click the status bar's messages. The relationship pane shows its Messages tab with the table, no head of its own and no close, Graph brings the graph back, and with the project row selected Messages stays offered while Graph and List stand down |
+| V-DEM-028 | Drive | [drives.py](../tests/drives.py) | Select an entity and click the status bar's messages. The relationship pane shows its Messages tab with the table, no head of its own and no close, Graph brings the graph back, and with the project row selected Messages stays offered while Graph and List stand down. The table holds one row per event, a concerns tag selects the measure itself as does its tag on the entity, marking one leaves the other, a measure edited since the project opened reads as changed in the table and as a warning notification on the scenario, and marking that goes too |
 | V-DEM-029 | Drive | [drives.py](../tests/drives.py) | Edit an entity that carries a diagram and change nothing. Cancel closes with no question, Save saves with no question and the diagram is still there, and the navigator's toolbar and filter stand level with the editor's head and tabs |
 | V-DEM-030 | Drive | [drives.py](../tests/drives.py) | Begin an edit, a picking and an import in turn. Under the edit the navigator's tree and the relationship pane's body stand at the disabled strength while the editor stays at full, Cancel brings them back, under the picking the editor stands at the disabled strength while the tree and the relationship pane stay at full, and under the import nothing is dimmed |
 
@@ -446,7 +446,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | F-MOD-008 | Undo action | V-TST-002, V-TST-043, V-TST-062, V-TST-063, V-TST-064, V-TST-065, V-TST-066, V-TST-067, V-TST-131 | Tested |
 | F-MOD-009 | Redo action | V-TST-002, V-TST-062, V-TST-063, V-TST-064, V-TST-067 | Tested |
 | F-MOD-010 | Library import | V-TST-201, V-TST-203, V-TST-057, V-TST-059, V-TST-180, V-TST-070, V-TST-071, V-TST-072, V-TST-207, V-TST-205, V-TST-215, V-DEM-018, V-DEM-023, V-DEM-024, V-DEM-027 | Partly |
-| F-MOD-011 | Record of related measures | V-TST-028, V-TST-051, V-TST-109, V-TST-110, V-TST-111, V-TST-112 | Tested |
+| F-MOD-011 | Record of related measures | V-TST-028, V-TST-051, V-TST-109, V-TST-110, V-TST-111, V-TST-112, V-DEM-028 | Partly |
 | F-MOD-012 | Bulk edit | V-TST-198, V-TST-196, V-DEM-021 | Partly |
 | F-VIE-001 | Model views | V-TST-201, V-TST-054, V-TST-073, V-TST-074, V-INS-009, V-TST-158, V-TST-159, V-TST-160, V-TST-161, V-TST-162, V-TST-163, V-TST-212, V-TST-184, V-TST-164, V-TST-165, V-TST-166, V-TST-167, V-TST-168, V-TST-183, V-DEM-007, V-DEM-023 | Partly |
 | F-VIE-002 | Messages | V-TST-112, V-TST-122, V-DEM-028 | Partly |
@@ -510,9 +510,9 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 |---|---|---|---|---|---|
 | Constraints | 24 | 6 | 4 | 14 | 0 |
 | Graphical | 7 | 3 | 1 | 3 | 0 |
-| Functional | 54 | 30 | 21 | 2 | 1 |
+| Functional | 54 | 29 | 22 | 2 | 1 |
 | Non-functional | 27 | 12 | 11 | 4 | 0 |
-| All | 112 | 51 | 37 | 23 | 1 |
+| All | 112 | 50 | 38 | 23 | 1 |
 
 Every other test block says in its header that it names no requirement, and pins a choice made within one.
 

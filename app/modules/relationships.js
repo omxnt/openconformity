@@ -518,9 +518,12 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
   function messageRow(finding) {
     const entity = nodeOf(store.model(), finding.id);
     const { id, label, state } = finding.entry;
-    const glyph = icon(state === 'added' ? 'i-information' : 'i-error');
+    const glyph = icon(state === 'added' ? 'i-information' : state === 'changed' ? 'i-warning-circle' : 'i-error');
     glyph.classList.add('status-icon');
-    const tag = tooltipTag(`tag ${state}`, [glyph, el('span', { text: id })], { caption: id, main: label === id ? '' : label, note: staleText()[state] }, 0, `message-${finding.id}-${id}`);
+    const tag = tooltipTag(`tag ${state}`, [glyph, el('span', { text: id })], { caption: id, main: label === id ? '' : label, note: staleText()[state] }, 0, `message-${finding.id}-${id}`, state === 'deleted' ? null : (event) => {
+      event.stopPropagation();
+      onSelect(id);
+    });
     const choose = () => {
       const tab = tabNameOf(finding.type, finding.definition.key);
       if (tab) store.setTab(finding.type, tab);

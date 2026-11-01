@@ -72,6 +72,8 @@
   --tag-blue: #0043CE;     /* $tag-color-blue, blue-70 */
   --tag-red-bg: #FFD7D9;   /* $tag-background-red, red-20 */
   --tag-red: #A2191F;      /* $tag-color-red, red-70 */
+  --tag-yellow-bg: #FDDC69;  /* yellow-20, the step Carbon's tags take in the light */
+  --tag-yellow: #684E00;   /* yellow-70 */
   --support-success: #24A148;  /* $support-success, green-50 */
 
   --button-disabled: #C6C6C6;  /* $button-disabled, gray-30 */
@@ -135,6 +137,8 @@
   --tag-blue: #D0E2FF;     /* g100 $tag-color-blue, blue-20 */
   --tag-red-bg: #A2191F;   /* g100 $tag-background-red, red-70 */
   --tag-red: #FFD7D9;      /* g100 $tag-color-red, red-20 */
+  --tag-yellow-bg: #684E00;  /* yellow-70, the step Carbon's tags take in the dark */
+  --tag-yellow: #FDDC69;   /* yellow-20 */
   --support-success: #42BE65;  /* g100 $support-success, green-40 */
 
   --button-disabled: #525252;  /* g100 $button-disabled, gray-70 */
@@ -860,7 +864,10 @@ select.field-input[size] {
   width: 904px;             /* the graph's width beneath, three 208px cards and two 140px gaps, at every window size, so the two panes' content ends on one line and the form scrolls inside its pane as the graph does */
 }
 .cells[hidden] { display: none; }
-.cell { min-width: 0; }
+.cell { min-width: 0; display: flex; flex-direction: column; }  /* the value takes the row's height, so two half cells end on one hairline */
+.cell > .cell-value, .cell > .field-held { flex: 1; }
+.field-held { display: flex; flex-direction: column; }
+.field-held > .field-static { flex: 1; }
 .cell.tall { grid-column: 1 / -1; }
 .cell-group { display: contents; }
 .cell-group[hidden] { display: none; }
@@ -897,7 +904,7 @@ select.field-input[size] {
 .cell a { color: var(--link); text-decoration: underline; overflow-wrap: anywhere; }
 .cell a:hover { color: var(--link-hover); }
 /* A set's tags wrap inside the slot. */
-.cell-value.tags { display: flex; flex-wrap: wrap; gap: 4px; }  /* $spacing-02 */
+.cell-value.tags { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; }  /* $spacing-02 */
 
 /* A drawing: the picture on a white card in either theme, as an image
    viewer shows it, opened at full size on a click; beneath it its size
@@ -944,13 +951,15 @@ select.field-input[size] {
 /* A recorded entity's state worn by its tag, Carbon's coloured tags: blue for one related since, the warning yellow for one removed, gone from the project or no longer related alike, the glyph in the text's colour. */
 .tag.added { background: var(--tag-blue-bg); color: var(--tag-blue); }
 .tag.deleted, .tag.unlinked { background: var(--tag-red-bg); color: var(--tag-red); }  /* removed, a deleted entity reading the same to the reader */
-.tag.added .status-icon, .tag.deleted .status-icon, .tag.unlinked .status-icon { color: inherit; margin-right: 4px; }  /* $spacing-02 between the outline glyph and the identifier */
+.tag.changed { background: var(--tag-yellow-bg); color: var(--tag-yellow); }
+.tag.added .status-icon, .tag.changed .status-icon, .tag.deleted .status-icon, .tag.unlinked .status-icon { color: inherit; margin-right: 4px; }  /* $spacing-02 between the outline glyph and the identifier */
 /* A record's notification at the top of its tab: the session notice's anatomy, across the grid. */
 .cells > .notice { grid-column: 1 / -1; border-bottom: none; }
 /* A record of entities in an edit: read only, shown as its tags at the field's height. */
 .field-static { display: flex; align-items: center; min-height: 32px; }
 button.tag-trigger { position: relative; border: 0; font: inherit; font-size: 12px; letter-spacing: 0.32px; cursor: default; }
 button.tag-trigger:hover, button.tag-trigger:focus-visible { background: var(--hover); }
+button.tag-trigger.operational { cursor: pointer; }  /* Carbon's operational tag, acting on click */
 button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .tag-trigger:hover .tooltip,
 .tag-trigger:focus-visible .tooltip { display: block; animation: tooltip-in 70ms var(--motion-standard) 100ms both; }

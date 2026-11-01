@@ -75,6 +75,7 @@ export function hiddenContent(model) {
       for (const definition of group.attributes) {
         if (isOutcome(definition) || (node.attributes[definition.key] ?? '') === '') continue;
         keys.add(definition.key);
+        if (definition.kind === 'entities') keys.add(`${definition.key}Digest`);
         under.add(group.when.value || `no ${leaderName(node.type, group.when.key)}`);
       }
     }

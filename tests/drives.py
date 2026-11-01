@@ -701,6 +701,30 @@ def drive_028(page):
       must(['Graph', 'List', 'Messages'].every((name) => byText('#pane-relationships .head-tabs .tab', name)?.disabled === false), 'with the project row selected every tab stays offered, Graph and List showing their empty state');
       byText('#pane-relationships .head-tabs .tab', 'Messages').click(); await wait(300);
       must(selected() === 'Messages' && messagesShown(), 'and opens from the tab with nothing selected');
+      const rows = () => [...document.querySelectorAll('#pane-relationships tbody tr')].map((r) => [r.querySelector('td:nth-child(2) .tag').classList[1], r.querySelector('td:nth-child(3)').textContent.trim()]);
+      must(rows().length === 2 && rows().every(([state, text]) => text.startsWith(state === 'added' ? 'PRM-005 was added' : 'PRM-008 was removed')), 'one row per event, each saying which measure and what happened: ' + JSON.stringify(rows()));
+      [...document.querySelectorAll('#pane-relationships tbody tr')].find((r) => r.textContent.includes('PRM-008')).querySelector('td:nth-child(2) .tag').click(); await wait(400);
+      must(document.querySelector('#editor-head').textContent.includes('PRM-008') && selected() === 'Messages', 'the concerns tag selects the measure itself, the Messages tab staying: ' + document.querySelector('#editor-head').textContent.trim());
+      [...document.querySelectorAll('#pane-relationships tbody tr')].find((r) => r.textContent.includes('HAZ-007')).click(); await wait(400);
+      document.querySelector('.pane-editor .tag.unlinked').click(); await wait(400);
+      must(document.querySelector('#editor-head').textContent.includes('PRM-008'), 'and so does the tag on the entity: ' + document.querySelector('#editor-head').textContent.trim());
+      [...document.querySelectorAll('#pane-relationships tbody tr')].find((r) => r.textContent.includes('PRM-005')).querySelector('td:nth-child(4) button').click(); await wait(400);
+      must(rows().length === 1 && rows()[0][1].startsWith('PRM-008'), 'marking one event reviewed leaves the other: ' + JSON.stringify(rows()));
+      for (let i = 0; i < 20 && !row('PRM-006'); i += 1) {
+        const f = [...document.querySelectorAll('.tree-row')].find((r) => (r.dataset.id || '').startsWith('F-') && r.getAttribute('aria-expanded') === 'false');
+        if (!f) break;
+        f.click(); await wait(150); key(row(f.dataset.id), { key: 'ArrowRight' }); await wait(250);
+      }
+      row('PRM-006').click(); await wait(300);
+      [...document.querySelectorAll('#editor-head button')].find((b) => b.getAttribute('aria-label') === 'Edit entity').click(); await wait(300);
+      const title = document.querySelector('#editor-body [data-key="title"]'); title.value = title.value + ' (revised)'; title.dispatchEvent(new Event('input', { bubbles: true })); await wait(100);
+      [...document.querySelectorAll('#editor-head button')].find((b) => b.textContent.trim() === 'Save').click(); await wait(400);
+      must(rows().some(([state, text]) => state === 'changed' && text === 'PRM-006 was changed since the last review.'), 'a measure the record names, edited since the project opened, is an event of its own, changed, the baseline written on opening: ' + JSON.stringify(rows()));
+      [...document.querySelectorAll('#pane-relationships tbody tr')].find((r) => r.textContent.includes('SCN-004')).click(); await wait(400);
+      const notice = document.querySelector('.pane-editor .notice');
+      must(notice && notice.classList.contains('notice-warning') && notice.textContent.includes('PRM-006 was changed'), 'and the scenario carries a warning notification saying so');
+      notice.querySelector('button').click(); await wait(400);
+      must(!document.querySelector('.pane-editor .notice') && rows().length === 1, 'marking it reviewed takes the digest it has now, and the notification goes');
     """))
 
 

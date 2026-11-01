@@ -49,6 +49,7 @@ const editor = createEditor({
   onEscape: () => flows.escapeEdit(),
   onAction: (id) => actions.find((action) => action.id === id)?.run({}),
   onReview: (id, definition, entryId) => flows.markReviewed(id, definition, entryId),
+  onSelect: (id) => flows.selectNode(id),
 });
 const flows = createFlows({
   store,

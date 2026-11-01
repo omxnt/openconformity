@@ -37,7 +37,7 @@ import { ENTITY_TYPES, PILLARS, RELATIONSHIP_TYPES } from './metamodel.js';
 import { groupsOf, groupShown, attributesFor } from './attributes.js';
 import { relationshipOptions, relatedTypeOffer, deletionQuestion, designated } from './queries.js';
 import { pickedRows } from './relate.js';
-import { reviewedRecord } from './records.js';
+import { reviewedRecord, digestKeyOf, fillDigests } from './records.js';
 import { removalText } from './fields.js';
 import { VIEWS } from './view-registry.js';
 import { plural } from './text.js';
@@ -616,18 +616,19 @@ export function createFlows({ store, overlay, dialogs, editor, fileInput, saveFi
   }
 
   /**
-   * The review of one event on a record: the entity added since written
-   * into the record, the one removed since struck out, as one change the
-   * history can undo.
+   * The review of one event on a record: the entity added or changed
+   * since written into the record with its digest, the one removed since
+   * struck out, as one change the history can undo.
    * @param {string} id
    * @param {{ key: string, relationship: string }} definition
    * @param {string} entryId
    */
   function markReviewed(id, definition, entryId) {
     const node = nodeOf(store.model(), id);
-    const record = node && node.kind === 'entity' ? node.attributes[definition.key] : '';
-    const value = reviewedRecord(record, store.model(), id, definition.relationship, entryId);
-    return toastRefusal('Could not mark reviewed', store.commit((model) => updateEntity(model, id, { [definition.key]: value })));
+    const attributes = node && node.kind === 'entity' ? node.attributes : {};
+    const digestKey = digestKeyOf(definition);
+    const reviewed = reviewedRecord({ record: attributes[definition.key], digests: attributes[digestKey] }, store.model(), id, definition.relationship, entryId);
+    return toastRefusal('Could not mark reviewed', store.commit((model) => updateEntity(model, id, { [definition.key]: reviewed.record, [digestKey]: reviewed.digests })));
   }
 
   /**
@@ -1021,6 +1022,7 @@ export function createFlows({ store, overlay, dialogs, editor, fileInput, saveFi
       return;
     }
     if (!(await clearHidden(result.model))) return;
+    fillDigests(result.model);
 
     endEditSession();
     store.replaceProject(result.model);
@@ -1187,6 +1189,7 @@ export function createFlows({ store, overlay, dialogs, editor, fileInput, saveFi
       return;
     }
     if (!(await clearHidden(result.model))) return;
+    fillDigests(result.model);
     endEditSession();
     store.replaceProject(result.model);
     await stateUnknown(result.model);

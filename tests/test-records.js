@@ -5,7 +5,7 @@
  */
 
 import './shim.js';
-import { recordOf, recordedStates, recordWritten, findings, messagesText, sizeText, tabNameOf, eventText, staleText, nounOf, reviewedRecord, kindOf } from '../app/modules/records.js';
+import { recordOf, recordedStates, recordWritten, findings, messagesText, sizeText, tabNameOf, eventText, staleText, nounOf, reviewedRecord, kindOf, digestOf, digestsOf, digestKeyOf, fillDigests } from '../app/modules/records.js';
 import { createModel, addEntity, relate, unrelate, removeEntity } from '../app/modules/model.js';
 import { groupsOf } from '../app/modules/attributes.js';
 import { ok, equal, deepEqual, summary } from './harness.js';
@@ -17,12 +17,25 @@ const elimination = groupsOf('HAZ').flatMap((group) => group.attributes).find((h
 
 equal(recordOf(['PRM-002', 'PRM-001', 'PRM-002']), 'PRM-001; PRM-002', 'a record is the identifiers once each, in order, parted by semicolons');
 equal(recordOf([]), '', 'and nothing with nothing');
-deepEqual(staleText(), { unlinked: 'Removed since the last review.', deleted: 'Removed since the last review.', added: 'Added since the last review.' }, 'the three states out of step name the rating the record was written with');
+deepEqual(staleText(), { unlinked: 'Removed since the last review.', deleted: 'Removed since the last review.', added: 'Added since the last review.', changed: 'Changed since the last review.' }, 'the three states out of step name the rating the record was written with');
 equal(eventText({ id: 'PRM-008', state: 'unlinked' }), 'PRM-008 was removed since the last review.', 'and an event says the entity and what happened, the note in a sentence');
 equal(eventText({ id: 'PRM-008', state: 'deleted' }), 'PRM-008 was removed since the last review.', 'a deleted entity alike');
 equal(eventText({ id: 'PRM-005', state: 'added' }), 'PRM-005 was added since the last review.', 'or added');
+equal(eventText({ id: 'PRM-005', state: 'changed' }), 'PRM-005 was changed since the last review.', 'or changed');
 equal(kindOf('added'), 'info', 'an entity added is information');
-equal(kindOf('unlinked'), 'error', 'and one removed an error');
+equal(kindOf('unlinked'), 'error', 'one removed an error');
+equal(kindOf('changed'), 'warning', 'and one changed a warning');
+equal(digestKeyOf(measures), 'measuresDigest', "the digests are stored under the record's key with Digest appended");
+{
+  const model = createModel();
+  const guard = addEntity(model, 'PRM', { attributes: { title: 'Fixed guard', description: 'Steel' } }).entity;
+  const same = digestOf(guard);
+  ok(/^[0-9a-f]{8}$/.test(same), 'a digest is eight hex characters');
+  equal(digestOf(guard), same, 'the same attributes give the same digest');
+  guard.attributes.description = 'Steel, 2 mm';
+  ok(digestOf(guard) !== same, 'and a changed attribute another');
+  equal(digestsOf(model, [guard.id, 'PRM-099']), `${guard.id} ${digestOf(guard)}`, 'the digests name each entity the record names with its digest, an entity gone left out');
+}
 equal(nounOf('HAZ'), 'hazard', 'an entity goes by the last word of its type');
 
 // --- V-TST-110 Whether a record was written (F-MOD-011) ----------------------
@@ -67,26 +80,49 @@ equal(tabNameOf('HAZ', 'title'), null, 'and the title on the first tab, which ha
   deepEqual([found[0].entry.id, found[0].entry.state], [guard, 'unlinked'], 'carrying the entry and its state');
   equal(found[0].text, `${guard} was removed since the last review.`, 'and the message the tab shows');
   equal(found[0].label, 'Moving parts', "with the entity's label");
-  equal(messagesText(found), '1 single hazard to revisit', 'which the status bar counts by type');
+  equal(messagesText(found), '1 message', 'which the status bar counts');
 
   relate(model, 'prm-reduces-risk-of-scn', guard, scn);
   found = findings(model);
   deepEqual(found.map(({ id }) => id), [haz, scn], 'a measure related since the rating is a finding on the scenario, in the model\'s order');
   deepEqual([found[1].entry.id, found[1].entry.state], [guard, 'added'], 'the measure as added, the recorded one still linked being no event');
-  equal(messagesText(found), '1 single hazard and 1 accident scenario to revisit', 'the bar lists each type once');
+  equal(messagesText(found), '2 messages', 'one per event');
 
   removeEntity(model, interlock);
   found = findings(model);
   deepEqual(found.slice(1).map(({ id, entry }) => [id, entry.id, entry.state]), [[scn, interlock, 'deleted'], [scn, guard, 'added']], 'a measure deleted since is an event of its own on the scenario, before the added one');
   equal(found[1].entry.label, interlock, 'with the identifier for its label, the entity being gone');
-  equal(reviewedRecord(model.nodes.get(scn).attributes.measures, model, scn, 'prm-reduces-risk-of-scn', interlock), '', 'reviewing the deleted measure strikes it from the record');
-  equal(reviewedRecord(model.nodes.get(scn).attributes.measures, model, scn, 'prm-reduces-risk-of-scn', guard), recordOf([interlock, guard]), 'and reviewing the added one writes it in, the rest standing');
-  model.nodes.get(scn).attributes.measures = reviewedRecord(reviewedRecord(model.nodes.get(scn).attributes.measures, model, scn, 'prm-reduces-risk-of-scn', interlock), model, scn, 'prm-reduces-risk-of-scn', guard);
+  const held = () => ({ record: model.nodes.get(scn).attributes.measures, digests: model.nodes.get(scn).attributes.measuresDigest });
+  deepEqual(reviewedRecord(held(), model, scn, 'prm-reduces-risk-of-scn', interlock), { record: '', digests: '' }, 'reviewing the deleted measure strikes it from the record');
+  const guardDigest = digestOf(/** @type {import('../app/modules/model.js').Entity} */ (model.nodes.get(guard)));
+  deepEqual(reviewedRecord(held(), model, scn, 'prm-reduces-risk-of-scn', guard), { record: recordOf([interlock, guard]), digests: `${guard} ${guardDigest}` }, 'and reviewing the added one writes it in with its digest, the rest standing');
+  const once = reviewedRecord(held(), model, scn, 'prm-reduces-risk-of-scn', interlock);
+  const twice = reviewedRecord({ record: once.record, digests: once.digests }, model, scn, 'prm-reduces-risk-of-scn', guard);
+  model.nodes.get(scn).attributes.measures = twice.record;
+  model.nodes.get(scn).attributes.measuresDigest = twice.digests;
   deepEqual(findings(model).map(({ id }) => id), [haz], 'both reviewed, the scenario is no finding');
+  model.nodes.get(guard).attributes.title = 'Fixed guard, hinged';
+  found = findings(model);
+  deepEqual(found.slice(1).map(({ id, entry }) => [id, entry.id, entry.state]), [[scn, guard, 'changed']], 'a measure whose attributes changed since its digest was taken is an event, changed');
+  equal(found[1].text, `${guard} was changed since the last review.`, 'saying so');
+  const again = reviewedRecord(held(), model, scn, 'prm-reduces-risk-of-scn', guard);
+  model.nodes.get(scn).attributes.measuresDigest = again.digests;
+  deepEqual(findings(model).map(({ id }) => id), [haz], 'reviewing it takes the digest it has now');
+  delete model.nodes.get(scn).attributes.measuresDigest;
+  model.nodes.get(guard).attributes.title = 'Fixed guard';
+  deepEqual(findings(model).map(({ id }) => id), [haz], 'and a record without digests, from before they were written, tells no change');
+  fillDigests(model);
+  equal(model.nodes.get(scn).attributes.measuresDigest, `${guard} ${digestOf(/** @type {import('../app/modules/model.js').Entity} */ (model.nodes.get(guard)))}`, 'the baseline a project opens with digests every measure a written record names as it stands, a measure gone left out');
+  equal(model.nodes.get(haz).attributes.measuresDigest, `${guard} ${digestOf(/** @type {import('../app/modules/model.js').Entity} */ (model.nodes.get(guard)))}`, 'a measure unlinked but standing digested too, since it may be linked again');
+  model.nodes.get(guard).attributes.title = 'Fixed guard, bolted';
+  deepEqual(findings(model).slice(1).map(({ entry }) => entry.state), ['changed'], 'so a change from there on is told');
+  model.nodes.get(scn).attributes.measuresDigest = `${guard} 00000000`;
+  fillDigests(model);
+  equal(model.nodes.get(scn).attributes.measuresDigest, `${guard} 00000000`, 'a digest already written is left alone');
   model.nodes.get(scn).attributes.measures = recordOf([interlock]);
 
   const other = addEntity(model, 'SCN', { attributes: { title: 'Second', residualRating: 'Low', measures: recordOf([guard]) } }).entity.id;
-  equal(messagesText(findings(model)), '1 single hazard and 2 accident scenarios to revisit', 'and pluralises past one');
+  equal(messagesText(findings(model)), '4 messages', 'and pluralises past one');
   equal(sizeText(createModel()), '0 entities and 0 relationships', 'an empty model counts as such');
   ok(other, 'the second scenario stands');
 }

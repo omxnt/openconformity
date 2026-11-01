@@ -302,10 +302,11 @@ for (const type of documentTypes) {
 // --- V-TST-009 Lookups (F-MOD-003) -------------------------------------------
 
 for (const type of documentTypes) {
+  const flat = (ATTRIBUTES[type.code] ? codeTabs(ATTRIBUTES[type.code], type.code) : []).flatMap((tab) => tab.attributes);
   deepEqual(
     attributesFor(type.code),
-    (ATTRIBUTES[type.code] ? codeTabs(ATTRIBUTES[type.code], type.code) : []).flatMap((tab) => tab.attributes),
-    `attributesFor(${type.code}) flattens the first tab, then each tab with its groups`
+    [...flat, ...flat.filter((definition) => definition.kind === 'entities').map((definition) => ({ ...definition, key: `${definition.key}Digest`, name: `${definition.name} digests`, digest: true }))],
+    `attributesFor(${type.code}) flattens the first tab, then each tab with its groups, then the digests of each record, never shown`
   );
 }
 deepEqual(attributesFor('XXX'), [], 'attributesFor of an unknown code is empty');

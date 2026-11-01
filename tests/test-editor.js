@@ -174,7 +174,7 @@ equal(
   relate(model, 'prm-reduces-risk-of-scn', third, scn);
   deepEqual(recordedStates(record, model, scn, 'prm-reduces-risk-of-scn').map(({ id, state }) => [id, state]), [[first, 'linked'], [second, 'deleted'], [third, 'added']], 'a measure related since the record stands after the recorded ones, added');
   deepEqual(recordedStates('', model, null, 'prm-reduces-risk-of-scn'), [], 'with no subject nothing is related');
-  deepEqual(staleText(), { unlinked: 'Removed since the last review.', deleted: 'Removed since the last review.', added: 'Added since the last review.' }, 'the three states out of step say so, naming the rating the record was written with');
+  deepEqual(staleText(), { unlinked: 'Removed since the last review.', deleted: 'Removed since the last review.', added: 'Added since the last review.', changed: 'Changed since the last review.' }, 'the four states out of step say so, naming the rating the record was written with');
 }
 
 summary('test-editor');

@@ -107,14 +107,17 @@ export function icon(symbolId, pillar) {
  * holds, the value or the title; and a note beneath where there is
  * one, a rationale or a state. Shown on hover or focus and dismissed
  * with Escape. Where a tag cannot be a button, within a field that is
- * itself a button, a span with the browser's own.
+ * itself a button, a span with the browser's own. With an action the
+ * tag is operational, as Carbon names it, acting on click and showing
+ * the pointer.
  * @param {string} className
  * @param {Array<Node>} content
  * @param {{ caption: string, main?: string, note?: string }} lines
  * @param {string|number} key  with the tipKey, the tooltip's id
  * @param {string|null} tipKey  null within a field, where a tag cannot be a button
+ * @param {((event: MouseEvent) => void)|null} [onAct]  what a click does, where the tag acts
  */
-export function tooltipTag(className, content, { caption, main = '', note = '' }, key, tipKey) {
+export function tooltipTag(className, content, { caption, main = '', note = '' }, key, tipKey, onAct = null) {
   const said = [caption, main].filter(Boolean).join(' ');
   if (tipKey === null) return el('span', { className, attributes: { title: note ? `${said}\n${note}` : said } }, content);
   const id = `tag-${tipKey}-${key}`;
@@ -123,10 +126,11 @@ export function tooltipTag(className, content, { caption, main = '', note = '' }
     ...(main ? [el('span', { className: 'tooltip-main', text: main })] : []),
     ...(note ? [el('span', { className: 'tooltip-note', text: note })] : []),
   ]);
-  const held = el('button', { className: `${className} tag-trigger`, attributes: { type: 'button', 'aria-describedby': id } }, [...content, tip]);
+  const held = el('button', { className: `${className} tag-trigger${onAct ? ' operational' : ''}`, attributes: { type: 'button', 'aria-describedby': id } }, [...content, tip]);
   held.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') held.blur();
   });
+  if (onAct) held.addEventListener('click', onAct);
   return held;
 }
 
