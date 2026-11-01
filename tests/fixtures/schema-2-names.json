@@ -316,11 +316,12 @@
       "reference": [],
       "title": [],
       "type": [
-        "Function/Performance",
-        "Fit/Operational",
-        "Form",
-        "Quality",
-        "Compliance"
+        "Ubiquitous",
+        "State driven",
+        "Event driven",
+        "Optional feature",
+        "Unwanted behaviour",
+        "Complex"
       ],
       "verificationMethod": [
         "Inspection",

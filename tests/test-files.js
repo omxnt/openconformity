@@ -214,7 +214,9 @@ deepEqual(opened.notices, [], 'with no migration notices while the chain is empt
   const after = JSON.parse(readFile('fixtures/schema-2.json'));
   const opened = loadProject(before);
   ok(opened.ok, 'a version 1 file opens');
-  deepEqual(opened.notices, [], 'silently, every value placed and nothing left as legacy');
+  deepEqual(opened.notices.map((notice) => notice.split('  ')[0]), before.entities.filter((entity) => entity.type === 'REQ').map((entity) => entity.id), 'naming each system requirement typed by a category of the earlier build, the EARS pattern being the user\'s to choose, every other value placed');
+  ok(opened.notices.every((notice) => /type (Function\/Performance|Fit\/Operational|Form|Quality|Compliance), a category of the earlier build/.test(notice)), 'each with the category it holds');
+  deepEqual(loadProject({ ...before, entities: before.entities.filter((entity) => entity.type !== 'REQ'), relationships: [] }).notices, [], 'and silently with no such requirement');
   const written = toFileObject(opened.model);
   equal(written.schemaVersion, 2, 'and is written at version 2');
   deepEqual(REVISION_KEYS_V1.map((key) => written.attributes[key]), [undefined, undefined, undefined, undefined, undefined], 'the five revision keys gone');

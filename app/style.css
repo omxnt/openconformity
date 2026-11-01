@@ -201,7 +201,9 @@ body {
      the 341px navigator, the 1px splitter and the 657px column; down, the
      48px shell bar, the 65px editor floor, the 1px splitter, the 185px
      relationships floor and the 25px status bar. A smaller window scrolls
-     the page to reach what lies beyond it, the panes holding their floors. */
+     the page to reach what lies beyond it, the panes holding their floors.
+     The shell sets the same two on the body as the folds change them, so
+     a folded pane gives a small window its room back. */
   min-width: 999px;
   min-height: 324px;
   overflow: hidden;

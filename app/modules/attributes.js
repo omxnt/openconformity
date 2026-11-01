@@ -562,9 +562,9 @@ export const ATTRIBUTES = {
     attributes: [
       { key: 'reference', name: 'Designation', kind: 'text', help: 'A short name of your own, shown in the label before the title.' },
       { key: 'title', name: 'Title', kind: 'text', help: "The name of the system requirement." },
-      { key: 'type', name: 'Type', kind: 'choice', values: ['Function/Performance', 'Fit/Operational', 'Form', 'Quality', 'Compliance'], help: 'The kind of requirement, from what the system does to what it must comply with.' },
+      { key: 'type', name: 'Pattern', kind: 'choice', values: ['Ubiquitous', 'State driven', 'Event driven', 'Optional feature', 'Unwanted behaviour', 'Complex'], help: 'The EARS pattern the requirement is written in.' },
       { key: 'verificationMethod', name: 'Verification method', kind: 'choice', values: ['Inspection', 'Analysis', 'Demonstration', 'Test'], help: 'How the system requirement is to be verified.' },
-      { key: 'description', name: 'Requirement', kind: 'multiline', help: 'What the system must do or be.' },
+      { key: 'description', name: 'Requirement', kind: 'multiline', help: 'What the system must do or be, in the pattern chosen.' },
       { key: 'rationale', name: 'Rationale', kind: 'multiline', help: 'Why the system requirement exists.' },
     ],
     groups: [drawingTab(), { name: 'Notes', tab: true, attributes: [{ key: 'notes', name: 'Notes', kind: 'multiline', help: 'Anything worth keeping that no field holds, such as how something was assessed.' }] }],
@@ -708,6 +708,32 @@ export const PROJECT = {
  * @param {string} code
  * @returns {AttributeDefinition[]}
  */
+/** The EARS patterns a system requirement is written in, by the type's value, each the syntax Mavin's site gives it. */
+export const REQUIREMENT_PATTERNS = {
+  Ubiquitous: 'The <system name> shall <system response>',
+  'State driven': 'While <precondition(s)>, the <system name> shall <system response>',
+  'Event driven': 'When <trigger>, the <system name> shall <system response>',
+  'Optional feature': 'Where <feature is included>, the <system name> shall <system response>',
+  'Unwanted behaviour': 'If <trigger>, then the <system name> shall <system response>',
+  Complex: 'While <precondition(s)>, When <trigger>, the <system name> shall <system response>',
+};
+
+/**
+ * The note under a field while it is edited, Carbon's helper text,
+ * read from the draft: under a system requirement, the syntax of the
+ * EARS pattern its type names. Empty where a field has none.
+ * @param {string} code  the entity type
+ * @param {string} key  the field
+ * @param {Object<string, string>} values  the draft as it stands
+ */
+export function fieldNote(code, key, values) {
+  if (code === 'REQ' && key === 'description') return REQUIREMENT_PATTERNS[values.type ?? ''] ?? '';
+  return '';
+}
+
+/** Whether a field carries a note while edited, so the editor keeps the place for it even while the note is empty. */
+export const hasNote = (code, key) => code === 'REQ' && key === 'description';
+
 export function attributesFor(code) {
   const type = typeOf(code);
   if (type === null) return [];

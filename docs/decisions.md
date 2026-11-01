@@ -1359,6 +1359,26 @@ The graph is three cards of 224 and two gaps of 192, 1056 wide, the neighbour st
 
 ---
 
+### D-156 The page's floor follows the folds
+
+`2026-11-01` `product`
+
+The body's least width and height are the panes' floors as they stand, set by the shell whenever the row across or the column changes: a folded navigator takes its rail's 32 off the width, a folded relationship pane takes its head's 33 off the height. A window under the floors scrolls the page as before. Amends D-146.
+
+> *The body held the floors of the open panes as fixed numbers, 999 by 324, so in a window narrower than that the page scrolled, and folding the navigator to give the heads room changed nothing, the Edit button and the relationship head's buttons staying off the right edge. The engine already knows the floors as they stand and sets them on the workspace, so the shell mirrors them on the body, and the page is as wide as the panes need and no wider.*
+
+---
+
+### D-157 The requirement types are the EARS patterns
+
+`2026-11-01` `product`
+
+A system requirement's Pattern, under the key type, is the EARS pattern it is written in, Ubiquitous, State driven, Event driven, Optional feature, Unwanted behaviour or Complex, as Mavin's site names them. While a requirement is edited, Carbon's helper text under the Requirement field reads the chosen pattern's form, "While <precondition(s)>, the <system name> shall <system response>", and follows the pattern as it changes. The five SEBoK categories and the field's old name, Type, go. A file holding one keeps it as written, the select shows it marked as not an option until a pattern is chosen, and the migration from version 1 names each requirement to choose for, under F-PER-009, version 2 being unreleased so the change rides in it.
+
+> *The categories said what a requirement was about, where the pattern says how it is written, and the requirements document already writes its own in EARS and tags each with its pattern, so the software now follows the document. Helper text rather than a placeholder, since Carbon keeps a placeholder for an example that may vanish and the helper for guidance that stays while the sentence is written. The migration maps nothing, a category saying nothing about a pattern, and states instead. Amends D-134 on what the version 1 migration says.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

@@ -333,6 +333,7 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
   function renderStatus() {
     if (!statusBar) return;
     statusBar.hidden = !store.hasProject();
+    floorPage();
     if (statusBar.hidden) return;
     const model = store.model();
     statusSize.textContent = sizeText(model);
@@ -355,6 +356,9 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
   /** The editor's floor: the 33px head and the 32px tab bar, the entity named and its tabs in reach, the form scrolling beneath. */
   const EDITOR_FLOOR = 65;
   /** The navigator's floor and preset: the toolbar, its 4px padding, eight 32px buttons, three 1px dividers with 8px margins, the 2px gaps and the chevron, 341 pixels measured. */
+  /** The shell bar and the status bar, the rows above and below the workspace that the page's floor counts with the column's. */
+  const SHELL_BAR = 48;
+  const STATUS_BAR = 25;
   const NAVIGATOR_FLOOR = 341;
   /** The relationship pane's floor: one row in the graph, the 33px head, the host's 16px padding and the graph's 16px margin above and below, a 64px card and its 24px strip. */
   const RELATIONSHIPS_FLOOR = 185;
@@ -376,8 +380,23 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
   // or with the library open the navigator, the library tree and the
   // preview. Down the column, the editor and the relationship pane.
   const kept = store.layout();
+  /**
+   * The page's floor follows the panes' floors as they stand: the body is
+   * never narrower than the row across nor shorter than the shell bar,
+   * the column and the status bar, so a folded pane gives a small window
+   * its room back instead of leaving the page scrolling to a width the
+   * panes no longer need.
+   */
+  const floorPage = () => {
+    document.body.style.minWidth = workspace.style.minWidth;
+    const columnFloor = Number.parseInt(column.style.minHeight, 10) || 0;
+    document.body.style.minHeight = `${SHELL_BAR + columnFloor + (statusBar.hidden ? 0 : STATUS_BAR)}px`;
+  };
   /** The sizes the user sets are kept for the session; the panes that take the rest have no size of their own to keep. */
-  const keep = (sizes) => store.setLayout({ navigator: sizes.navigator, relationships: sizes.relationships, libraryTree: sizes.libraryTree });
+  const keep = (sizes) => {
+    store.setLayout({ navigator: sizes.navigator, relationships: sizes.relationships, libraryTree: sizes.libraryTree });
+    floorPage();
+  };
   const mainSash = { element: document.getElementById('splitter-main') };
   const navigatorSpec = {
     name: 'navigator',

@@ -8,9 +8,10 @@
 
 import './shim.js';
 import { createActions } from '../app/modules/actions.js';
+import { REQUIREMENT_PATTERNS } from '../app/modules/attributes.js';
 import { createStore } from '../app/modules/store.js';
 import { hiddenContent, unknownContent } from '../app/modules/project.js';
-import { loadProject, REVISION_KEYS_V1 } from '../app/modules/files.js';
+import { loadProject, REVISION_KEYS_V1, REQUIREMENT_TYPES_V1 } from '../app/modules/files.js';
 import { LIBRARY } from '../app/library/data.js';
 import { EXAMPLE_PROJECT } from '../app/modules/example.js';
 import { ENTITY_TYPES, RELATIONSHIP_TYPES } from '../app/modules/metamodel.js';
@@ -235,7 +236,9 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
   const doc = readFile('../specs/attributes.md');
   ok(!doc.includes('PL risk graph') && !doc.includes('SIL matrix') && !doc.includes('| rated |') && !doc.includes('ISO 13849-1:2023, Safety of machinery'), 'no table of a harmonised standard reads a level, the tool ships no table nobody has verified');
   ok(!readFile('../app/modules/rating.js').includes('PL_') && !readFile('../app/modules/rating.js').includes('SIL_'), "the rating dialog draws the scenario's methods alone");
-  ok(doc.includes('| [2] | SEBoK, Guide to the Systems Engineering Body of Knowledge, System Requirements') && doc.includes("SEBoK's requirements article [2]"), 'the requirement categories cite their source, with none of its text');
+  ok(doc.includes('| [2] | EARS, Easy Approach to Requirements Syntax') && doc.includes('| Pattern | Syntax, EARS [2] |'), 'the requirement patterns cite their source');
+  const patternRows = Object.fromEntries([...doc.matchAll(/^\| ([A-Z][a-z ]+) \| `([^`]+)` \|$/gm)].map((match) => [match[1], match[2]]));
+  deepEqual(patternRows, REQUIREMENT_PATTERNS, "and the document's table of patterns is the one the software notes under the requirement");
 }
 
 // --- V-INS-017 Every glyph drawn is in the sprite, with its provenance (C-TEC-005, G-SYS-004) ---
@@ -403,6 +406,8 @@ for (const version of [1, 2]) {
   const published = JSON.parse(readFile(`fixtures/schema-${version}-names.json`));
   /** The keys a migration from this version places, so a file holding them keeps its meaning without the definition. */
   const placed = version === 1 ? { PROJECT: REVISION_KEYS_V1 } : {};
+  /** The choice values a migration from this version keeps as written and states, the select showing them as not an option until the user chooses. */
+  const kept = version === 1 ? { REQ: { type: REQUIREMENT_TYPES_V1 } } : {};
   const missing = [];
   for (const code of published.entityTypes) if (!Object.hasOwn(ENTITY_TYPES, code)) missing.push(`entity type ${code}`);
   for (const [id, ends] of Object.entries(published.relationshipTypes)) {
@@ -418,7 +423,7 @@ for (const version of [1, 2]) {
         if (!(placed[code] ?? []).includes(key)) missing.push(`${code} attribute ${key}`);
         continue;
       }
-      for (const value of values) if (!(definition.values ?? []).includes(value)) missing.push(`${code} attribute ${key} value ${value}`);
+      for (const value of values) if (!(definition.values ?? []).includes(value) && !(kept[code]?.[key] ?? []).includes(value)) missing.push(`${code} attribute ${key} value ${value}`);
     }
   }
   ok(published.schemaVersion === version && published.entityTypes.length === 18 && Object.keys(published.relationshipTypes).length === 44, `the frozen list is the one version ${version} published, eighteen entity types and forty-four relationship types`);

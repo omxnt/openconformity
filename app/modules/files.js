@@ -31,12 +31,17 @@ const FILE_FORMAT = 'openconformity-project';
 /** The project's five revision keys of schema version 1, which the revisions table holds from version 2. */
 export const REVISION_KEYS_V1 = ['version', 'date', 'author', 'role', 'changes'];
 
+/** The requirement types of schema version 1, SEBoK's categories, which the EARS patterns replace from version 2. */
+export const REQUIREMENT_TYPES_V1 = ['Function/Performance', 'Fit/Operational', 'Form', 'Quality', 'Compliance'];
+
 /**
  * Version 1 to 2: the project's five revision values become the first
  * row of its revisions table, under the key revisions, the author and
  * the role as one cell on two lines, and the five keys leave. A file
- * with none of the five filled gets no row. Everything else is carried
- * as written, so the step says nothing.
+ * with none of the five filled gets no row. A system requirement typed
+ * by one of SEBoK's categories keeps it as written and is named, since
+ * a category says nothing about the EARS pattern that stands in its
+ * place. Everything else is carried as written.
  * @param {any} data
  * @returns {{ data: any, notices: string[] }}
  */
@@ -49,7 +54,10 @@ function migrate1to2(data) {
   if (revisions !== '') attributes.revisions = revisions;
   const migrated = { ...data, schemaVersion: 2 };
   if (Object.hasOwn(data, 'attributes') || revisions !== '') migrated.attributes = attributes;
-  return { data: migrated, notices: [] };
+  const notices = (Array.isArray(data.entities) ? data.entities : [])
+    .filter((entity) => entity?.type === 'REQ' && REQUIREMENT_TYPES_V1.includes(entity.attributes?.type))
+    .map((entity) => `${entity.id}  type ${entity.attributes.type}, a category of the earlier build. Choose the EARS pattern the requirement is written in.`);
+  return { data: migrated, notices };
 }
 
 /**

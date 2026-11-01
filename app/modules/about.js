@@ -78,7 +78,7 @@ export async function showAbout(dialogs, store = null) {
         ['ISO/TR 14121-2:2012', 'Risk matrix 6.2.2, risk graph 6.3.2, numerical scoring 6.4.2', [link('https://www.iso.org/standard/57180.html', 'iso.org')]],
         ['EN ISO 13849-1:2023', 'Required performance level of a safety function', [link('https://www.iso.org/standard/73481.html', 'iso.org')]],
         ['EN IEC 62061:2021', 'Required safety integrity level of a safety function', [link('https://webstore.iec.ch/en/publication/59927', 'iec.ch')]],
-        ['SEBoK', 'System requirement types, after the INCOSE manual', [link('https://sebokwiki.org/wiki/System_Requirements_Definition', 'sebokwiki.org')]],
+        ['EARS', 'Easy Approach to Requirements Syntax', [link('https://alistairmavin.com/ears/', 'alistairmavin.com')]],
       ]),
       fold('Technology', [
         ['Web platform', 'HTML, CSS and JavaScript as ES modules, no framework and no build', [link('https://developer.mozilla.org/docs/Web', 'developer.mozilla.org')]],

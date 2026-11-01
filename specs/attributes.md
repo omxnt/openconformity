@@ -334,16 +334,14 @@ Each entity type shall be written using the template below. A sentence or two ma
 
 ### 6.4 System Requirement (REQ)
 
-The type follows the requirement categories of SEBoK's requirements article [2].
-
 | Tab | Attribute | Kind | Values | Help | Key |
 |---|---|---|---|---|---|
 | Requirement | Identifier | identifier |  | Assigned by the tool from the entity type's code and a running number, never changed and never reused. | id |
 | Requirement | Designation | text |  | A short name of your own, shown in the label before the title. | reference |
 | Requirement | Title | text |  | The name of the system requirement. | title |
-| Requirement | Type | choice | Function/Performance; Fit/Operational; Form; Quality; Compliance | The kind of requirement, from what the system does to what it must comply with. | type |
+| Requirement | Pattern | choice | Ubiquitous; State driven; Event driven; Optional feature; Unwanted behaviour; Complex | The EARS pattern the requirement is written in. | type |
 | Requirement | Verification method | choice | Inspection; Analysis; Demonstration; Test | How the system requirement is to be verified. | verificationMethod |
-| Requirement | Requirement | multiline |  | What the system must do or be. | description |
+| Requirement | Requirement | multiline |  | What the system must do or be, in the pattern chosen. | description |
 | Requirement | Rationale | multiline |  | Why the system requirement exists. | rationale |
 | Diagram | Diagram | drawing |  | A diagram of it, made in draw.io and shown as an image. | drawing |
 | Notes | Notes | multiline |  | Anything worth keeping that no field holds, such as how something was assessed. | notes |
@@ -475,9 +473,20 @@ The risk score is the two scores added.
 | EN IEC 62061:2021 | SIL 1; SIL 2; SIL 3 | sil |
 | No standard | text | ownLevel |
 
-## 9. References
+## 9. Requirement patterns
+
+| Pattern | Syntax, EARS [2] |
+|---|---|
+| Ubiquitous | `The <system name> shall <system response>` |
+| State driven | `While <precondition(s)>, the <system name> shall <system response>` |
+| Event driven | `When <trigger>, the <system name> shall <system response>` |
+| Optional feature | `Where <feature is included>, the <system name> shall <system response>` |
+| Unwanted behaviour | `If <trigger>, then the <system name> shall <system response>` |
+| Complex | `While <precondition(s)>, When <trigger>, the <system name> shall <system response>` |
+
+## 10. References
 
 | No. | Reference | Link |
 |---|---|---|
 | [1] | ISO/TR 14121-2:2012, Safety of machinery — Risk assessment — Part 2: Practical guidance and examples of methods | |
-| [2] | SEBoK, Guide to the Systems Engineering Body of Knowledge, System Requirements, categorising requirements, derived from the INCOSE Needs and Requirements Manual | https://sebokwiki.org/wiki/System_Requirements |
+| [2] | EARS, Easy Approach to Requirements Syntax, Alistair Mavin | https://alistairmavin.com/ears/ |

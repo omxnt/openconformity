@@ -573,6 +573,7 @@ def drive_025(page):
       const shown = [...document.querySelectorAll('#navigator-toolbar > *, #navigator-search, #navigator-body')].filter((e) => e.offsetParent !== null);
       must(shown.length === 1 && shown[0] === chevron && chevron.getAttribute('aria-expanded') === 'false', 'the chevron alone stands in the rail, pointing the other way');
       must(document.querySelector('#workspace-column').getBoundingClientRect().width > column, 'and the column took the width');
+      must(document.body.style.minWidth === '690px', 'and the page floor followed the fold, the rail in place of the navigator floor: ' + document.body.style.minWidth);
     """))
     page.reload()
     page.eval(script("""
@@ -805,6 +806,30 @@ def drive_032(page):
     """))
 
 
+def drive_033(page):
+    page.eval(script("""
+      await loadExample();
+      for (let i = 0; i < 20 && !row('REQ-001'); i += 1) {
+        const f = [...document.querySelectorAll('.tree-row')].find((r) => (r.dataset.id || '').startsWith('F-') && r.getAttribute('aria-expanded') === 'false');
+        if (!f) break;
+        f.click(); await wait(150); key(row(f.dataset.id), { key: 'ArrowRight' }); await wait(250);
+      }
+      row('REQ-001').click(); await wait(300);
+      must(!document.querySelector('#editor-body .field-note'), 'in view the requirement stands alone, no pattern beneath it');
+      [...document.querySelectorAll('#editor-head button')].find((b) => b.getAttribute('aria-label') === 'Edit entity').click(); await wait(300);
+      const type = document.querySelector('#editor-body select[data-key="type"]');
+      must([...type.options].map((o) => o.value).join('|') === '|Ubiquitous|State driven|Event driven|Optional feature|Unwanted behaviour|Complex' && document.querySelector('#editor-body [data-cell="type"] .cell-name').textContent.startsWith('Pattern'), 'the Pattern field offers the six EARS patterns: ' + [...type.options].map((o) => o.value).join('|'));
+      const note = () => document.querySelector('#editor-body [data-cell="description"] .field-note');
+      must(note() && !note().hidden && note().textContent === 'The <system name> shall <system response>', 'and under the requirement Carbon helper text reads the chosen pattern: ' + note()?.textContent);
+      type.value = 'Unwanted behaviour'; type.dispatchEvent(new Event('input', { bubbles: true })); await wait(100);
+      must(note().textContent === 'If <trigger>, then the <system name> shall <system response>', 'following the pattern as it changes: ' + note().textContent);
+      type.value = ''; type.dispatchEvent(new Event('input', { bubbles: true })); await wait(100);
+      must(note().hidden, 'and gone with no pattern chosen');
+      byText('#editor-head .button-secondary', 'Cancel').click(); await wait(300);
+      if (dialogTitle()) { byText('.dialog-button', 'Discard').click(); await wait(300); }
+    """))
+
+
 def drive_030(page):
     page.eval(script("""
       await loadExample();
@@ -849,6 +874,7 @@ DRIVES = [
     ('V-DEM-030', 'A pane a mode has made inert stands at the disabled strength', drive_030),
     ('V-DEM-031', 'The shortcuts as a dialog from Help', drive_031),
     ('V-DEM-032', 'The metamodel over the workspace', drive_032),
+    ('V-DEM-033', 'The EARS pattern under the requirement', drive_033),
 ]
 
 

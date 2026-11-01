@@ -9,7 +9,7 @@
  * one, and a render never rebuilds over an open draft.
  */
 
-import { attributesFor, typeOf, groupsOf, SHARED_HELP, isOutcome, isRationale, leaderOf, groupShown } from './attributes.js';
+import { attributesFor, typeOf, groupsOf, SHARED_HELP, isOutcome, isRationale, leaderOf, groupShown, fieldNote, hasNote } from './attributes.js';
 import { firstTabName, setValues, joinSet, tableRows, linkable, draftChanged , choiceOptions } from './fields.js';
 import { openMultiSelect } from './multiselect.js';
 import { nodeOf } from './model.js';
@@ -188,7 +188,18 @@ export function createEditor({
   function fieldCell(definition, values, editing, alone = false) {
     const value = values[definition.key];
     const held = editing ? control(definition, value ?? '', values) : valueNode(definition, value, values);
-    return el('div', { className: takesRow(definition, alone) ? 'cell tall' : 'cell', attributes: { 'data-cell': definition.key } }, [nameNode(definition, editing), held]);
+    const parts = [nameNode(definition, editing), held];
+    if (editing && hasNote(current?.type ?? '', definition.key)) {
+      const note = el('p', { className: 'field-note' });
+      const show = (draft) => {
+        note.textContent = fieldNote(current?.type ?? '', definition.key, draft);
+        note.hidden = note.textContent === '';
+      };
+      show(values);
+      refreshers.push(() => show(fieldValues()));
+      parts.push(note);
+    }
+    return el('div', { className: takesRow(definition, alone) ? 'cell tall' : 'cell', attributes: { 'data-cell': definition.key } }, parts);
   }
 
   /**
