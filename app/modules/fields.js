@@ -139,6 +139,9 @@ export function choiceOptions(definition, value) {
   return [...(outside ? [{ value: held, outside: true }] : []), ...values.map((choice) => ({ value: choice, outside: false }))];
 }
 
+/** Whether a table's rows are numbered: a table opening with a text names its rows itself, one opening with a date, a choice or a number does not. */
+export const numbered = (definition) => definition.columns[0]?.kind !== 'text';
+
 /**
  * A table as it is stored, read back as rows: one row per line, the
  * cells parted by tabs in column order, a quoted cell holding what it

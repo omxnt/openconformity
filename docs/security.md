@@ -180,7 +180,7 @@ Each scenario shall carry a status, whether what remains of it is acceptable, wi
 | EP-18 | The drawing handed to the editor | Out | TB-04 | `drawing-editor.js` `createSession` |
 | EP-19 | A link leaving the page | Out | TB-06 | `shell.js` `openLink`, `about.js` `showAbout`, `flows.js` `openMetamodel`, `index.html` |
 | EP-20 | A saved file | Out | TB-01 | `flows.js` `saveProject`, `dom.js` `download`, `files.js` `filenameFor` |
-| EP-21 | A view saved as a workbook | Out | TB-09 | `views.js` `saveExcel` and `viewSheets`, `xlsx.js` `workbook` |
+| EP-21 | A view saved as a workbook, alone or in a zip with its diagrams as SVG files | Out | TB-09 | `views.js` `saveExcel` and `viewSheets`, `xlsx.js` `workbook`, `zip.js` `zip` |
 | EP-22 | A view saved as Markdown, alone or in a zip with its diagrams as SVG files | Out | TB-09 | `views.js` `saveMarkdown` and `sectionMarkdown`, `markdown.js` `markdown`, `zip.js` `zip` |
 
 ## 4. Threats

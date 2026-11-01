@@ -67,7 +67,6 @@ The keys and modified clicks the software answers to, one table per place, with 
 
 | Mac | PC | Does |
 |---|---|---|
-| ← → | ← → | Moves between the tabs, in the tab bar |
 | Enter, Space | Enter, Space | Opens the rating dialog, on a rating |
 
 ## 7. The library
@@ -88,6 +87,10 @@ The keys and modified clicks the software answers to, one table per place, with 
 | Click | Click | Folds or opens the relationship pane, on its chevron |
 | ← → | ← → | Moves the splitter 16 pixels |
 | Double click | Double click | Returns the splitter to its preset |
+| ← →, Home, End | ← →, Home, End | Moves between the tabs, in a tab bar |
+| Click | Click | Brings the next hidden tab into view, on a tab bar's chevron |
+| Hold | Hold | Scrolls the tabs until released, on a tab bar's chevron |
+| Wheel | Wheel | Scrolls the tabs sideways, on a tab bar that holds hidden tabs |
 
 ## 9. The metamodel
 

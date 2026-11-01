@@ -74,7 +74,8 @@ Most of the first layer is data. The library and the example are about 6,000 lin
 | `type-columns.js` | 2 | A type's attributes as the columns of a row about one of its entities, read from the definitions |
 | `view-risk.js` | 2 | The risk assessment as a description of sections, columns and rows |
 | `view-safety.js` | 2 | The safety function specification as six tables over every function |
-| `view-model.js` | 2 | The model workbook, a tab per entity type with the project first and the relationships last |
+| `view-project.js` | 2 | The project and its revisions as the sheets the model workbook and the risk assessment open with |
+| `view-model.js` | 2 | The model workbook, the project, its revisions, the messages, the relationships and the diagrams first, then a tab per entity type with the verification results after the system verifications |
 | `view-registry.js` | 2 | The list of views in menu and tab order |
 | `xlsx.js` | 2 | An Excel workbook written from tables of text |
 | `markdown.js` | 2 | A Markdown document written from tables of text and figures |

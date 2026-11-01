@@ -15,7 +15,7 @@ import { openMultiSelect } from './multiselect.js';
 import { nodeOf } from './model.js';
 import { ENTITY_TYPES } from './metamodel.js';
 import { TYPE_ICONS, FOLDER_ICON, PROJECT_ICON } from './icons.js';
-import { el, icon, tabKeys, tooltipTag, tooltipOn } from './dom.js';
+import { el, icon, tabKeys, tooltipTag, tooltipOn, scrollingTabs } from './dom.js';
 import { entityLabel, projectLabel, relatedIds } from './queries.js';
 import { staleText, recordOf, recordedStates, recordWritten, reviewedRecord, eventText, kindOf, digestKeyOf, digestsOf } from './records.js';
 import { emptyState, notice } from './pane.js';
@@ -539,7 +539,7 @@ export function createEditor({
       panel.grid.setAttribute('role', 'tabpanel');
       panel.grid.setAttribute('id', `${id}-panel`);
       panel.grid.setAttribute('aria-labelledby', id);
-      tab.addEventListener('click', () => select(i, false));
+      tab.addEventListener('click', () => select(i, true));
       return tab;
     });
     const show = () => {
@@ -548,6 +548,7 @@ export function createEditor({
         tab.tabIndex = selected === j ? 0 : -1;
         panels[j].grid.hidden = selected !== j;
       });
+      if (tabs[selected]) /** @type {any} */ (bar).reveal?.(tabs[selected]);
     };
     function select(i, focus) {
       selected = i;
@@ -557,8 +558,9 @@ export function createEditor({
     }
     tabKeys(bar, (i) => select(i, true));
     for (const tab of tabs) bar.appendChild(tab);
+    const strip = scrollingTabs(bar);
     show();
-    return bar;
+    return strip;
   }
 
   /**

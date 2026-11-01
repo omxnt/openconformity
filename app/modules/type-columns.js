@@ -36,8 +36,59 @@ export function valueCell(definition, value) {
  * @property {string} key  the attribute's key, or the variant group's name where several variants share the column
  * @property {string} name  the attribute's name
  * @property {string} tab  the tab it stands on
+ * @property {string} kind  the attribute's kind, or variant where several variants share the column
+ * @property {string} width  the width the column is given in a view, by what it is expected to hold, one of WIDTHS
+ * @property {Object} [definition]  the attribute's definition, where one attribute alone stands behind the column
  * @property {(values: Object<string, string>) => *} cell  the cell for an entity's values, the project's beneath them
  */
+
+/**
+ * The widths a view's columns take, by what a column is expected to hold,
+ * in ems on the page, a sheet deriving its own from them, fixed: a longer value
+ * wraps inside, a header longer than it widening the column alone. Prose
+ * is the widest, being what runs on, and a title the next.
+ */
+export const WIDTHS = {
+  mark: { em: 8 },
+  identifier: { em: 9 },
+  designation: { em: 10 },
+  reference: { em: 15 },
+  date: { em: 9 },
+  number: { em: 5 },
+  entities: { em: 9 },
+  tag: { em: 12 },
+  text: { em: 14 },
+  link: { em: 20 },
+  title: { em: 22 },
+  prose: { em: 34 },
+  value: { em: 44 },
+  picture: { em: 64 },
+};
+
+/**
+ * A kind's width in a sheet, in Excel's characters, from its width on the
+ * page: the page's 14px em over the seven pixels a character of Excel's
+ * default font takes, so a sheet's columns stand as wide as the view's
+ * and text wraps at about the same place.
+ * @param {keyof typeof WIDTHS} kind
+ */
+export const sheetWidth = (kind) => Math.round((WIDTHS[kind].em * 14) / 7);
+
+/**
+ * The width kind an attribute's column takes: a revision's mark, the
+ * designation, a reference where the legislative framework names it so,
+ * and the title by their keys, an author or who performed
+ * a run a short text though it runs to two lines, the rest by the attribute's kind, prose
+ * for any text that runs on.
+ * @param {{ key?: string, name?: string, kind: string }} definition
+ */
+export function widthOf(definition) {
+  if (definition.key === 'revision') return 'mark';
+  if (definition.key === 'reference') return definition.name === 'Reference' ? 'reference' : 'designation';
+  if (definition.key === 'title') return 'title';
+  if (definition.key === 'author' || definition.key === 'by') return 'text';
+  return { text: 'text', multiline: 'prose', choice: 'tag', set: 'tag', date: 'date', number: 'number', hyperlink: 'link', entities: 'entities', table: 'prose' }[definition.kind] ?? 'text';
+}
 
 /**
  * @param {string} code
@@ -50,7 +101,7 @@ export function typeColumns(code) {
   const columns = [];
   const field = (definition, tab) => {
     if (definition.kind === 'drawing') return;
-    columns.push({ key: definition.key, name: definition.name, tab, cell: (values) => valueCell(definition, values[definition.key]) });
+    columns.push({ key: definition.key, name: definition.name, tab, kind: definition.kind, width: widthOf(definition), definition, cell: (values) => valueCell(definition, values[definition.key]) });
   };
   const variants = new Map();
   const variant = (sub, tab) => {
@@ -64,6 +115,8 @@ export function typeColumns(code) {
       key: sub.name,
       name: sub.name,
       tab,
+      kind: 'variant',
+      width: 'tag',
       cell: (values) => {
         const shown = held.find((candidate) => groupShown(candidate, values));
         if (!shown) return { lines: [''] };

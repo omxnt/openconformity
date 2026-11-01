@@ -693,7 +693,7 @@ async function restored(retention, storage = fakeStorage(), session = null) {
   equal(second.relationshipView(), 'graph', 'a restored session opens on the default view again');
 }
 
-// --- V-TST-142 The open view is session state with a way back (F-SES-001) ----
+// --- V-TST-142 The open view is never kept, a reload closing it, and has a way back (F-SES-001) ----
 
 {
   const storage = fakeStorage();
@@ -719,20 +719,21 @@ async function restored(retention, storage = fakeStorage(), session = null) {
   store.setViewSection(2);
   store.setViewSection(-1);
   equal(notified, 2, 'the same or a nonsense section is nothing');
-  equal(JSON.parse(session.read('openconformity.open-view')).section, 2, 'the browser session keeps the view and section');
+  equal(session.read('openconformity.open-view'), null, 'the browser session never keeps the view');
   deepEqual(
     Object.keys((await blobIn(store, retention)).session),
     ['selection', 'expanded', 'projectCollapsed', 'dirty'],
     'the blob never carries it'
   );
 
+  session.setItem('openconformity.open-view', JSON.stringify({ id: 'risk', section: 2 }));
   const second = await restored(retention, storage, session);
-  deepEqual(second.view(), { id: 'risk', section: 2 }, 'a reload returns to the view');
+  equal(second.view(), null, 'so a reload closes it and returns to the workspace, an earlier build\'s entry ignored');
+  equal(session.read('openconformity.open-view'), null, 'and cleared');
 
-  store.setViewReturn({ id: 'risk', name: 'Risk assessment report', section: 2, rowId: 'SCN-002' });
+  store.setViewReturn({ id: 'risk', name: 'Risk assessment', section: 2, rowId: 'SCN-002' });
   store.closeView();
   equal(store.view(), null, 'closed');
-  equal(session.read('openconformity.open-view'), null, 'and forgotten by the session');
   store.select('SCN-002');
   equal(store.viewReturn()?.rowId, 'SCN-002', 'selecting the row the user came from keeps the way back');
   store.select('SCN-001');

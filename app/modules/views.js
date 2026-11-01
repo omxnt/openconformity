@@ -13,11 +13,12 @@
  * function specification reads a field as.
  */
 
-import { el, icon, download } from './dom.js';
+import { el, icon, download, scrollingTabs, tabKeys } from './dom.js';
 import { ENTITY_TYPES } from './metamodel.js';
 import { TYPE_ICONS } from './icons.js';
 import { entityLabel } from './queries.js';
 import { VIEWS } from './view-registry.js';
+import { sheetWidth } from './type-columns.js';
 import { workbook, headGrid } from './xlsx.js';
 import { markdown } from './markdown.js';
 import { zip } from './zip.js';
@@ -91,7 +92,7 @@ export function exportText(held, labelOf) {
   if ('identifier' in held) return held.identifier;
   if ('code' in held) return labelled(held.code, held.note);
   if ('outcome' in held) return labelled(held.outcome?.outcome ?? '', held.note);
-  if ('lines' in held) return held.lines.filter(Boolean).join('\n');
+  if ('lines' in held) return held.lines.join('\n').replace(/^\n+|\n+$/g, '');  // the lines as written, a blank line between paragraphs kept
   return cellText(held, labelOf);
 }
 
@@ -110,6 +111,7 @@ export function cellText(held, labelOf) {
   if ('outcome' in held) return held.outcome?.outcome ?? '';
   if ('choice' in held) return held.choice;
   if ('choices' in held) return held.choices.join('; ');
+  if ('drawing' in held) return held.id ?? '';
   if ('lines' in held) return held.lines.join('; ');
   return String(held);
 }
@@ -174,12 +176,12 @@ export function sectionMarkdown(built, section, labelOf, subtitle = '') {
  * named for the section, or its register where it carries one, each
  * cell as the exports write it. A view saved whole whose sheets come
  * from its first section alone gives that section's sheet only.
- * @param {{ wholeSheets?: 'first', sections: Array<{ name: string, tables: Array<{ columns: Array<*>, rows: Array<{ cells: Array<*> }> }>, register?: { columns: Array<*>, rows: Array<{ cells: Array<*> }> } }> }} built
+ * @param {{ wholeSheets?: 'first', sections: Array<{ name: string, files?: boolean, tables: Array<{ columns: Array<*>, rows: Array<{ cells: Array<*> }> }>, register?: { columns: Array<*>, rows: Array<{ cells: Array<*> }> } }> }} built
  * @param {(id: string) => string} labelOf
  * @returns {Array<import('./xlsx.js').Sheet>}
  */
 export function viewSheets(built, labelOf) {
-  const sections = built.wholeSheets === 'first' ? built.sections.slice(0, 1) : built.sections;
+  const sections = (built.wholeSheets === 'first' ? built.sections.slice(0, 1) : built.sections).filter((section) => !section.files);
   return sections.flatMap((section) =>
     (section.register ? [section.register] : section.tables).map((table) => {
       const columns = table.columns.map(asColumn);
@@ -188,6 +190,7 @@ export function viewSheets(built, labelOf) {
         bands: columns.map((column) => column.band ?? ''),
         groups: columns.map((column) => column.group ?? ''),
         headers: columns.map(columnText),
+        widths: columns.map((column) => (column.width ? sheetWidth(column.width) : 0)),
         rows: table.rows.map((row) => row.cells.map((held) => ({ text: exportText(held, labelOf) }))),
       };
     })
@@ -247,6 +250,8 @@ export function groupEdges(columns) {
 export function createViewsPane({ store, overlay, workspace, pane, head, body, onSelect, onClose }) {
   /** @type {Map<string, { column: number, direction: 'asc'|'desc' }>} sort per table, keyed by view, section and table */
   const sorts = new Map();
+  /** Whether the chosen section tab takes the focus after the redraw, as it does when the keys chose it. */
+  let focusSection = false;
   /** The row last scrolled to on a return, so a re-render leaves the scroll alone. */
   let revealed = null;
 
@@ -296,20 +301,25 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
   }
 
   function cell(held, column) {
-    const narrow = column.narrow ? 'narrow' : '';
+    const narrow = [column.narrow ? 'narrow' : '', column.width ? `w-${column.width}` : ''].filter(Boolean).join(' ');
     if (held !== null && typeof held === 'object') {
-      if ('entities' in held) return el('td', {}, held.entities.length === 0 ? [empty()] : held.entities.map(entityRow));
+      if ('entities' in held) return el('td', { className: narrow }, held.entities.length === 0 ? [empty()] : held.entities.map(entityRow));
       if ('identifiers' in held) return el('td', { className: narrow }, held.identifiers.length === 0 ? [empty()] : held.identifiers.map(identifierRow));
       if ('identifier' in held) return el('td', { className: narrow }, [identifierRow(held.identifier)]);
       if ('code' in held) return el('td', { className: narrow }, held.code ? rated(el('span', { className: 'tag', text: held.code, attributes: held.title ? { title: held.title } : {} }), held.note) : [empty()]);
       if ('outcome' in held) return el('td', { className: narrow }, held.outcome?.outcome ? rated(outcomeTag(held.outcome), held.note) : [empty()]);
       if ('choice' in held) return el('td', { className: narrow }, [held.choice ? tag(held.choice) : empty()]);
-      if ('choices' in held) return el('td', {}, held.choices.length === 0 ? [empty()] : [el('span', { className: 'tags' }, held.choices.map(tag))]);
-      if ('lines' in held) return el('td', { className: narrow }, held.lines.map((line) => el('p', { text: line || '–' })));
+      if ('drawing' in held) return el('td', { className: narrow }, [el('div', { className: 'view-thumb' }, [el('img', { attributes: { src: dataUrl(held.drawing), alt: `Diagram of ${[held.id, labelOf(held.id)].filter(Boolean).join(' ')}` } })])]);
+      if ('choices' in held) return el('td', { className: narrow }, held.choices.length === 0 ? [empty()] : [el('span', { className: 'tags' }, held.choices.map(tag))]);
+      if ('lines' in held) {
+        const filled = held.lines.some((line) => line.trim() !== '');
+        // An empty cell shows the dash; a blank line between paragraphs keeps a line's space.
+        return el('td', { className: [narrow, column.width ? '' : held.lines.some((line) => line.length > 40) ? 'wide' : ''].filter(Boolean).join(' ') }, filled ? held.lines.map((line) => el('p', { text: line || '\u00a0' })) : [empty()]);
+      }
     }
     const text = held === null || held === undefined ? '' : String(held);
     if (text === '') return el('td', { className: narrow }, [empty()]);
-    return el('td', { className: narrow || (text.length > 40 ? 'wide' : '') }, [el('p', { text })]);
+    return el('td', { className: [narrow, column.width ? '' : text.length > 40 ? 'wide' : ''].filter(Boolean).join(' ') }, [el('p', { text })]);
   }
 
   function headRows(columns, key, sortable) {
@@ -317,7 +327,7 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
     const edges = groupEdges(columns);
     const sort = sorts.get(key) ?? null;
     const th = (column, i, extra = {}) => {
-      const classes = [column.narrow ? 'narrow' : '', ...edges[i].split(' ').filter(Boolean).map((edge) => `group-${edge}`), sortable ? 'sortable' : ''].filter(Boolean).join(' ');
+      const classes = [column.narrow ? 'narrow' : '', column.width ? `w-${column.width}` : '', ...edges[i].split(' ').filter(Boolean).map((edge) => `group-${edge}`), sortable ? 'sortable' : ''].filter(Boolean).join(' ');
       const held = el('th', { className: classes, attributes: { ...(column.title ? { title: column.title } : {}), ...extra } }, [
         el('span', { text: column.text }),
         ...(column.sub ? [el('small', { text: column.sub })] : []),
@@ -345,9 +355,7 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
       });
       return held;
     };
-    /** a column grouped under its own name stands once, from the top of the head down, as a group */
-    const own = (column) => column.group !== undefined && column.group === column.text;
-    const levels = [cells.map((column) => column.band ?? ''), cells.map((column) => (own(column) ? '' : column.group ?? ''))].filter((level) => level.some(Boolean));
+    const levels = [cells.map((column) => column.band ?? ''), cells.map((column) => column.group ?? '')].filter((level) => level.some(Boolean));
     levels.push(cells.map((column) => column.text));
     const grid = headGrid(levels);
     return grid.map((placed) =>
@@ -356,11 +364,7 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
         {},
         placed.map((held) => {
           const span = { ...(held.colspan > 1 ? { colspan: String(held.colspan) } : {}), ...(held.rowspan > 1 ? { rowspan: String(held.rowspan) } : {}) };
-          if (held.level === levels.length - 1) {
-            const name = th(cells[held.column], held.column, span);
-            if (own(cells[held.column])) name.classList.add('group');
-            return name;
-          }
+          if (held.level === levels.length - 1) return th(cells[held.column], held.column, span);
           return el('th', { className: 'group group-first group-last', text: held.text, attributes: span });
         })
       )
@@ -424,7 +428,13 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
     const part = savedPart(built, Math.min(open.section, built.sections.length - 1));
     const model = store.model();
     const about = { title: `${model.name.trim() || 'Untitled'}, ${part.built.title.toLowerCase()}`, description: savedLine(model.name, new Date(), latestRevision(model)) };
-    download(part.filename, workbook(viewSheets(part.built, labelOf), WRITER, about), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    const book = workbook(viewSheets(part.built, labelOf), WRITER, about);
+    const files = part.built.files ?? [];
+    if (files.length === 0) {
+      download(part.filename, book, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      return;
+    }
+    download(part.filename.replace(/\.xlsx$/, '.zip'), zip([{ name: part.filename, data: book }, ...files]), 'application/zip');
   }
 
   /** The open section saved as Markdown, the first section holding every block, and as a zip with its diagrams beside it where it has any. */
@@ -456,19 +466,38 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
     const built = view.build(store.model());
     const section = Math.min(open.section, built.sections.length - 1);
     renderHead(open, built);
+    const keptScroll = /** @type {any} */ (body.querySelector('.tabs'))?.heading?.() ?? 0;
     body.textContent = '';
     if (built.sections.length > 1) {
-      const tabs = el('nav', { className: 'tabs', attributes: { 'aria-label': 'Sections' } });
+      const tabs = el('div', { className: 'tabs', attributes: { role: 'tablist', 'aria-label': 'Sections' } });
       built.sections.forEach((held, i) => {
-        const tab = el('button', { className: 'tab', text: held.name, attributes: { type: 'button', role: 'tab', 'aria-selected': String(i === section) } });
-        tab.addEventListener('click', () => store.setViewSection(i));
+        const tab = el('button', {
+          className: 'tab',
+          text: held.name,
+          attributes: { type: 'button', role: 'tab', id: `view-tab-${i}`, 'aria-controls': `view-section-${i}`, 'aria-selected': String(i === section), tabindex: i === section ? '0' : '-1' },
+        });
+        tab.addEventListener('click', () => {
+          focusSection = true;
+          store.setViewSection(i);
+          if (i === section) tab.focus();
+        });
         tabs.appendChild(tab);
       });
-      body.appendChild(tabs);
+      // The arrows, Home and End walk the sections as in the editor's tab bar, the focus following the chosen tab across the redraw.
+      tabKeys(tabs, (i) => {
+        focusSection = true;
+        store.setViewSection(i);
+      });
+      body.appendChild(scrollingTabs(tabs));
+      tabs.scrollLeft = keptScroll;
+      const chosen = /** @type {HTMLElement|null} */ (tabs.querySelector('[aria-selected="true"]'));
+      if (chosen) /** @type {any} */ (tabs).reveal(chosen);
+      if (chosen && focusSection) chosen.focus();
+      focusSection = false;
     }
     const scroll = el('div', { className: 'view-scroll' });
     built.sections.forEach((held, i) => {
-      const block = el('div', { className: 'section' });
+      const block = el('div', { className: 'section', attributes: built.sections.length > 1 ? { role: 'tabpanel', id: `view-section-${i}`, 'aria-labelledby': `view-tab-${i}` } : {} });
       block.hidden = i !== section;
       held.tables.forEach((spec, j) => {
         if (spec.heading) block.appendChild(el('h2', { className: 'view-block-head', attributes: { 'data-id': spec.heading } }, [...(spec.chapter ? [el('span', { className: 'view-block-number', text: spec.chapter })] : []), entityRow(spec.heading)]));

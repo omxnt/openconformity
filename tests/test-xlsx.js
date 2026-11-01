@@ -88,9 +88,11 @@ function unzip(bytes) {
   const under = sheetXml({ name: 'Under', bands: ['Estimation', 'Estimation', 'Estimation'], groups: ['Severity', 'Severity', ''], headers: ['Value', 'Rationale', 'Rating'], rows: [] });
   ok(under.includes('<mergeCell ref="A1:C1"/>') && under.includes('<mergeCell ref="A2:B2"/>') && under.includes('<mergeCell ref="C2:C3"/>'), 'a band merges over a group and a column without one, which names itself from under the band down');
   const owned = sheetXml({ name: 'Owned', groups: ['Scenario', 'Scenario', 'Notes'], headers: ['Identifier', 'Title', 'Notes'], rows: [] });
-  ok(owned.includes('<mergeCell ref="C1:C2"/>') && owned.includes('<c r="C1" s="1" t="inlineStr"><is><t xml:space="preserve">Notes</t></is></c>') && !owned.includes('<c r="C2" s="1" t="inlineStr">'), 'a column grouped under its own name stands once down the head, centred as a group');
+  ok(!owned.includes('ref="C1:C2"') && owned.includes('<c r="C1" s="1" t="inlineStr"><is><t xml:space="preserve">Notes</t></is></c>') && owned.includes('<c r="C2" s="2" t="inlineStr"><is><t xml:space="preserve">Notes</t></is></c>'), 'a column grouped under its own name names its group above and itself below, nothing merged down, so the last head row names every column');
   const plain = sheetXml({ name: 'Plain', groups: ['', ''], headers: ['A', 'B'], rows: [] });
   ok(!plain.includes('mergeCells') && plain.includes('<pane ySplit="1" topLeftCell="A2"'), 'a table without groups has one head row and nothing merged');
+  const kinded = sheetXml({ name: 'Kinded', groups: ['', ''], headers: ['Requirement designation', 'Notes'], widths: [20, 0], rows: [[{ text: 'R-1' }, { text: 'Short' }]] });
+  ok(kinded.includes('<col min="1" max="1" width="20" customWidth="1"/>') && kinded.includes('<col min="2" max="2" width="12" customWidth="1"/>'), "a column of a kind keeps its kind's width however long its name, the name wrapping in its head cell, and a column without one is measured from its content");
 }
 
 // --- V-TST-168 The workbook (F-VIE-001) --------------------------------------
@@ -115,8 +117,9 @@ function unzip(bytes) {
   const core = text(described.find((entry) => entry.name === 'docProps/core.xml').data);
   ok(core.includes('<dc:title>Mixer line, risk assessment report</dc:title>') && core.includes('<dc:description>Mixer line, revision 2 of 1 May 2026, saved 2 May 2026 by openconformity 1.0.0-test &amp; co</dc:description>'), 'the core properties carry the title and the description, escaped');
   ok(text(described.find((entry) => entry.name === '[Content_Types].xml').data).includes('PartName="/docProps/core.xml"') && text(described.find((entry) => entry.name === '_rels/.rels').data).includes('Target="docProps/core.xml"'), 'declared and related from the package root');
+  ok(parts.filter((entry) => entry.name.startsWith('xl/worksheets/')).every((entry) => text(entry.data).includes('<sheetView showGridLines="0"')), "every sheet opens with Excel's own gridlines off, so only the table's grid shows");
   const styles = part('xl/styles.xml');
-  ok(styles.includes('<cellXfs count="4">') && !styles.includes('patternType="solid"') && styles.includes('<font><b/>') && !styles.includes('style="thin"'), 'the formatting is wrapping and alignment, the head styles bold, with no fill and no borders');
+  ok(styles.includes('<cellXfs count="4">') && styles.includes('<fgColor rgb="FFE0E0E0"/>') && (styles.match(/fillId="2"/g) ?? []).length === 2 && styles.includes('<font><b/>') && styles.includes('<borders count="2">') && (styles.match(/borderId="1"/g) ?? []).length === 3, 'the formatting is wrapping and alignment, the head styles bold on gray 20 and the body unfilled, and a thin grid on every head and body cell');
 }
 
 // --- V-TST-183 A cell is cut at Excel's limit (F-VIE-001) ---------------------

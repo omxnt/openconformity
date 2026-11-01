@@ -420,8 +420,10 @@ body {
 .status-messages .status-icon.kind-error { color: var(--danger); }  /* one glyph per kind among the messages, in the kind's support colour */
 .status-messages .status-icon.kind-warning { color: var(--support-warning); }
 .status-messages .status-icon.kind-info { color: var(--support-info); }
-.status-messages:hover { background: var(--hover); }
-.status-messages:active { background: var(--active); }
+.status-messages:hover:not(:disabled) { background: var(--hover); }
+.status-messages:active:not(:disabled) { background: var(--active); }
+.status-messages:disabled { color: var(--disabled); cursor: not-allowed; }  /* Carbon's disabled strength under a mode, the count and the glyphs still read */
+.status-messages:disabled .status-icon { color: var(--disabled); }
 .status-messages[hidden] { display: none; }
 
 .pane {
@@ -777,6 +779,24 @@ select.field-input.wide { max-width: none; }
 /* In a pane head the tabs stand in the name's place, on the head's own
    ground and rule, their labels on the head's key line. */
 .pane-head > .tabs { flex: 1; align-self: stretch; height: auto; margin-left: -16px; background: none; border-bottom: none; }
+
+/* Carbon's overflowing tabs: the strip is the bar's row, the bar inside
+   it scrolls with no scrollbar of its own, and a chevron stands at each
+   end while tabs lie hidden that side. */
+.tab-strip { position: relative; display: flex; flex: none; height: 32px; background: var(--layer); border-bottom: 1px solid var(--border-subtle); }
+.tabs.scrolling { position: relative; flex: 1; min-width: 0; height: auto; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; border-bottom: none; background: none; }  /* positioned, so a tab's offset is measured from the bar and not from the chevron before it */
+.tabs.scrolling::-webkit-scrollbar { display: none; }
+.tab-scroll { position: absolute; z-index: 1; top: 0; bottom: -1px; display: flex; align-items: center; justify-content: center; width: 40px; border: 0; border-bottom: 2px solid var(--border-subtle); background: var(--layer); color: var(--text); cursor: pointer; }  /* over the bar's end on its ground with the tabs' own rule beneath, as Carbon's overflow buttons are, so the bar keeps one width as they come and go */
+.tab-scroll.left { left: 0; }
+.tab-scroll.right { right: 0; }
+.tab-scroll.gone { display: none; }
+.tab-scroll .icon { width: 16px; height: 16px; fill: currentColor; }
+.tab-scroll:hover { background: var(--hover); }  /* Carbon's $spacing-08 wide, the chevron in $icon-primary at rest and on hover */
+.tab-scroll:active { background: var(--active); }
+/* Carbon's fade at the button's inner edge, so a tab sliding under it goes under rather than cutting off. */
+.tab-scroll::after { content: ''; position: absolute; top: 0; bottom: 0; width: 8px; pointer-events: none; }  /* above the rule, which runs unbroken beneath */
+.tab-scroll.left::after { left: 100%; background: linear-gradient(to right, var(--layer), transparent); }
+.tab-scroll.right::after { right: 100%; background: linear-gradient(to left, var(--layer), transparent); }
 
 /* The head's committing pair, shared by the editor's Save and the
    relationship pane's Done: a small primary beside a ghost. */
@@ -1429,7 +1449,6 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .library-row.catalogue .row-title { font-weight: 600; color: var(--text); }  /* $heading-compact-01, the group row */
 .library-row .pick { position: relative; display: flex; align-items: center; cursor: pointer; }
 .library-row input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
-.library-preview .tabs { overflow-x: auto; scrollbar-width: none; }  /* a tab row wider than the preview scrolls */
 .library-note { margin: 0; padding: 16px; color: var(--text-second); }  /* $spacing-05 */
 
 /* ---------- Diagram editor ---------- */
@@ -1785,28 +1804,60 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
    with the $border-interactive top edge, the body beneath on that same
    layer. */
 .pane-view .pane-body { display: flex; flex-direction: column; background: var(--background); overflow: hidden; }
-.pane-view .tabs { background: var(--layer); }
+.pane-view .tab-strip { background: var(--layer); }
 .view-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 0 64px; }  /* the table fills the pane edge to edge as the relationship list does, its head band its top edge under the tab row's line */
 .pane-view .section[hidden] { display: none; }
+.data .w-picture { --w: 64em; min-width: var(--w); }
+.data .view-thumb { width: calc(64em - 24px); padding: 8px; background: #ffffff; color-scheme: light; border: 1px solid var(--border-subtle); }  /* a diagram in its cell on the drawing card's white ground, as wide as the column */
+.data .view-thumb img { display: block; max-width: 100%; max-height: 480px; width: auto; height: auto; margin: 0 auto; }  /* the editor's own cap on a diagram's height */
 
 /* Carbon's data table: heads on $layer-accent in $heading-compact-01,
    rows ruled by $border-subtle, cells on the type's compact sizes. A
    grouped head is two rows on the one ground, the group centred over
    its columns with a strong rule beneath it and its edges ruled down
    through the head and, faintly, the body. */
-.data { border-collapse: collapse; width: 100%; background: var(--layer); font-size: 14px; }
+.data { border-collapse: collapse; width: auto; background: var(--layer); font-size: 14px; }  /* a static table: every column at its content's width, prose at a fixed reading width, the table as wide as its columns and no wider, ending before the pane's edge or scrolling past it, never reshaped by the window */
 .data th { text-align: left; font-weight: 600; background: var(--layer-accent); padding: 8px 12px; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; vertical-align: bottom; }
 .data th small { display: block; font-weight: 400; color: var(--text-second); }
 .data th.group { text-align: center; vertical-align: middle; border-bottom: 1px solid var(--border-subtle); }
 .data th[rowspan] { vertical-align: middle; }  /* a name reaching up over levels it lacks sits in the middle of them */
 .data th.group-first, .data td.group-first { border-left: 1px solid var(--border-subtle); }
 .data th.group-last, .data td.group-last { border-right: 1px solid var(--border-subtle); }
-.data th.sortable { cursor: pointer; user-select: none; }
+.data th.sortable { position: relative; padding-right: 32px; cursor: pointer; user-select: none; }  /* the arrow's room reserved from the start, so sorting widens nothing */
 .data th.sortable:hover { background: var(--hover); }
-.data th .sort { width: 16px; height: 16px; vertical-align: -3px; margin-left: 4px; }
+.data th .sort { position: absolute; right: 12px; bottom: 9px; width: 16px; height: 16px; }
 .data td { padding: 8px 12px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
-.data td.wide { min-width: 16ch; }
-.data td p { margin: 0; min-width: 28ch; max-width: 40ch; white-space: pre-wrap; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.28572; letter-spacing: 0.16px; }  /* $body-compact-01 */
+.data td.wide p { width: 40ch; }  /* prose wraps at a fixed reading width, where a column has no kind of its own */
+/* The width a column takes by what it is expected to hold, the same kind
+   the same width in every view, fixed: what is longer wraps inside it, the
+   column's name included. Prose has the widest, since it is what runs on,
+   and a title the next. */
+.data .w-mark { --w: 8em; min-width: var(--w); }
+.data .w-identifier { --w: 9em; min-width: var(--w); }
+.data .w-designation { --w: 10em; min-width: var(--w); }
+.data .w-reference { --w: 15em; min-width: var(--w); }  /* a legislative reference, Regulation (EU) 2023/1230, on one line */
+.data .w-date { --w: 9em; min-width: var(--w); }
+.data .w-number { --w: 5em; min-width: var(--w); }
+.data .w-entities { --w: 9em; min-width: var(--w); }
+.data .w-tag { --w: 12em; min-width: var(--w); }
+.data .w-text { --w: 14em; min-width: var(--w); }
+.data .w-link { --w: 20em; min-width: var(--w); }
+.data .w-title { --w: 22em; min-width: var(--w); }
+.data .w-prose { --w: 34em; min-width: var(--w); }
+.data .w-value { --w: 44em; min-width: var(--w); }  /* the one value column of a sheet of fields, the project's description and notes */
+.pane-view .data th { box-sizing: border-box; width: var(--w); }  /* a column's head at its kind's width, the name wrapping inside it */
+.pane-view .data th > span { white-space: normal; }
+.data td.w-mark p, .data td.w-identifier p, .data td.w-date p, .data td.w-number p, .data td.w-tag p { white-space: nowrap; }  /* one-line values, which the width is set to hold */
+.data td.w-link p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(20em - 24px); }
+/* The text that runs on wraps at the column's width, the width set on the
+   text itself so the table can neither squeeze the column nor stretch it. */
+.data td.w-designation p { width: calc(10em - 24px); overflow-wrap: anywhere; }
+.data td.w-reference p { width: calc(15em - 24px); overflow-wrap: anywhere; }
+.data td.w-text p { width: calc(14em - 24px); overflow-wrap: anywhere; }
+.data td.w-title p { width: calc(22em - 24px); overflow-wrap: anywhere; }
+.data td.w-prose p { width: calc(34em - 24px); overflow-wrap: anywhere; }
+.data td.w-value p { width: calc(44em - 24px); overflow-wrap: anywhere; }
+.data td p { margin: 0; white-space: pre-wrap; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.28572; letter-spacing: 0.16px; }  /* $body-compact-01 */
 .data td .cell-note .tag { margin-right: 8px; vertical-align: 1px; }
 .data th.narrow, .data td.narrow { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
 .data td.narrow p { min-width: 0; }
@@ -1820,6 +1871,9 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .data .entity + .entity { margin-top: 4px; }
 .data .entity .icon { width: 16px; height: 16px; flex: none; }
 .data .entity .entity-title { color: var(--link); }
+.data td.w-prose .entity { width: calc(34em - 24px); align-items: flex-start; white-space: normal; }  /* an entity in a list column, its label wrapping under itself beside the glyph and identifier */
+.data td.w-prose .entity .icon { margin-top: 1px; }
+.data td.w-prose .entity .mono { flex: none; white-space: nowrap; }
 /* A block of a view, as a safety function in its specification: the
    entity as the heading, its text beneath, then each table under its
    caption. A table of field and value reads like a form, without a
@@ -1839,9 +1893,9 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .view-figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 .view-figure-empty { margin: 0 0 16px; }
 .data.spec { max-width: 1200px; }
-.data.spec td:first-child { width: 28ch; color: var(--text-second); }
+.data.spec td:first-child { color: var(--text-second); }
 .data.spec td:first-child p { min-width: 0; }
-.data.spec td p { max-width: 80ch; }
+.data.spec td:not(.w-value) p { max-width: 80ch; }
 
 /* In a view each entity keeps to one line, a little apart from the next
    in the same cell. */

@@ -497,20 +497,20 @@ def drive_023(page):
       must(byText('#pane-editor .button-primary', 'Import') && byText('#pane-editor .button-secondary', 'Cancel'), 'the library head reads Import and Cancel');
       byText('#pane-editor .button-secondary', 'Cancel').click(); await wait(300);
       must(!byText('#pane-editor .button-primary', 'Import'), 'and Cancel closes it');
-      await menu('View', 'Risk assessment report'); await wait(400);
+      await menu('View', 'Risk assessment'); await wait(400);
       const viewing = await menuState();
       must(viewing.Edit === true && viewing.New === true && viewing.Delete === true, 'while a view is open the changers stand down: ' + JSON.stringify(viewing));
-      const viewEntry = async () => { for (let i = 0; i < 2; i += 1) { byText('.menubar-item', 'View').click(); await wait(250); const e = byText('.menu-entry', 'Risk assessment report'); if (e) { const state = e.disabled; document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); document.body.click(); await wait(200); return state; } } return 'absent'; };
+      const viewEntry = async () => { for (let i = 0; i < 2; i += 1) { byText('.menubar-item', 'View').click(); await wait(250); const e = byText('.menu-entry', 'Risk assessment'); if (e) { const state = e.disabled; document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); document.body.click(); await wait(200); return state; } } return 'absent'; };
       must((await viewEntry()) === false, 'while switching views stays offered');
       const closeView = byText('#pane-view .button-secondary', 'Close');
-      must(closeView && byText('#pane-view .head-title', 'Risk assessment report') && byText('#pane-view .button-primary', 'Export'), 'the view head names the view and offers Close and Export');
+      must(closeView && byText('#pane-view .head-title', 'Risk assessment') && byText('#pane-view .button-primary', 'Export'), 'the view head names the view and offers Close and Export');
       closeView.click(); await wait(400);
       must(document.querySelector('#pane-view').hidden, 'and closes');
       [...document.querySelectorAll('#editor-head button')].find((b) => b.querySelector('use[href="#i-edit"]')).click(); await wait(300);
       const editing = await menuState();
       must(editing.Add === true && editing.Import === true && editing.New === true && editing.Delete === true, 'while editing the changers stand down, Add relationship and Import among them: ' + JSON.stringify(editing));
       byText('.menubar-item', 'View').click(); await wait(250);
-      must(byText('.menu-entry', 'Risk assessment report')?.disabled === true, 'and the views stand down too');
+      must(byText('.menu-entry', 'Risk assessment')?.disabled === true, 'and the views stand down too');
       document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); document.body.click(); await wait(200);
       const editedId = document.querySelector('.tree-row.selected').dataset.id;
       const otherRow = [...document.querySelectorAll('.tree-row')].find((r) => r.dataset.id && r.dataset.id !== editedId);
@@ -746,7 +746,7 @@ def drive_029(page):
       byText('#editor-body .tab', 'Diagram').click(); await wait(300);
       must(document.querySelector('#editor-body .drawing-image'), 'the diagram still there afterwards');
       const r = (sel) => Math.round(document.querySelector(sel).getBoundingClientRect().bottom);
-      must(r('#navigator-toolbar') === r('#editor-head') && r('#navigator-search') === r('#editor-body .tabs'), 'the navigator toolbar and filter stand level with the editor head and tabs: ' + [r('#navigator-toolbar'), r('#editor-head'), r('#navigator-search'), r('#editor-body .tabs')].join());
+      must(r('#navigator-toolbar') === r('#editor-head') && r('#navigator-search') === r('#editor-body .tab-strip'), 'the navigator toolbar and filter stand level with the editor head and tabs: ' + [r('#navigator-toolbar'), r('#editor-head'), r('#navigator-search'), r('#editor-body .tab-strip')].join());
     """))
 
 
@@ -777,6 +777,8 @@ def drive_032(page):
       must(document.querySelector('#metamodel-head .head-title').textContent === 'Metamodel' && document.activeElement.classList.contains('metamodel-stage'), 'its head names it and the stage takes the focus');
       byText('.menubar-item', 'Edit').click(); await wait(250);
       must([...document.querySelectorAll('.menu-entry')].every((e) => e.disabled), 'the Edit menu stands down while the metamodel is open, since it is a mode');
+      const corner = document.querySelector('#status-messages');
+      must(!corner || corner.hidden || corner.disabled, 'and so does the messages corner, so the metamodel is left by its own buttons alone');
       key(document.activeElement, { key: 'Escape' }); await wait(200);
       byText('.menubar-item', 'Help').click(); await wait(250);
       must(!byText('.menu-entry', 'About').disabled && !byText('.menu-entry', 'Shortcuts').disabled, 'while the help dialogs stay');
@@ -830,6 +832,61 @@ def drive_033(page):
     """))
 
 
+def drive_034(page):
+    page.viewport(1000, 700)
+    page.eval(script("""
+      await loadExample();
+      const entity = await firstEntity(); entity.click(); await wait(300);
+      const editorStrip = document.querySelector('#editor-body .tab-strip');
+      const gone = (b) => b.classList.contains('gone');
+      must(editorStrip && gone(editorStrip.querySelector('.tab-scroll.left')) && gone(editorStrip.querySelector('.tab-scroll.right')), 'the entity tabs stand in a strip whose chevrons stay folded away while every tab fits');
+      await menu('View', 'Model workbook'); await wait(500);
+      const bar = document.querySelector('#view-body .tabs');
+      const left = document.querySelector('#view-body .tab-scroll.left');
+      const right = document.querySelector('#view-body .tab-scroll.right');
+      must(bar.scrollWidth > bar.clientWidth && gone(left) && !gone(right), 'the twenty-four section tabs of the model workbook overflow the bar, the right chevron shown and the left folded away');
+      const shown = (tab) => { const atStart = bar.scrollLeft < 1, atEnd = bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 1; return tab.offsetLeft >= bar.scrollLeft + (atStart ? 0 : 40) - 1 && tab.offsetLeft + tab.offsetWidth <= bar.scrollLeft + bar.clientWidth - (atEnd ? 0 : 40) + 1; };
+      const firstHidden = [...bar.querySelectorAll('.tab')].find((tab) => tab.offsetLeft + tab.offsetWidth > bar.clientWidth - 32);
+      right.click(); await wait(600);
+      must(bar.scrollLeft > 0 && shown(firstHidden) && !gone(left), 'the right chevron brings the next hidden tab fully into view before it, and the left chevron appears: ' + bar.scrollLeft);
+      const before = bar.scrollLeft;
+      const hiddenLeft = [...bar.querySelectorAll('.tab')].filter((tab) => tab.offsetLeft < bar.scrollLeft + 40 - 1).at(-1);
+      left.click(); await wait(600);
+      must(bar.scrollLeft < before && shown(hiddenLeft), 'and the left chevron brings the next hidden tab on the left fully into view');
+      for (let i = 0; i < 40 && !gone(right); i += 1) { right.click(); await wait(250); }
+      must(gone(right) && !gone(left), 'pressed to the end the right chevron goes and the left stays');
+      const last = [...bar.querySelectorAll('.tab')].at(-1);
+      must(last.getBoundingClientRect().right <= bar.getBoundingClientRect().right + 1, 'with the last tab in view');
+      const lastName = last.textContent;
+      [...bar.querySelectorAll('.tab')].find((t) => t.textContent === 'Single hazards').click(); await wait(400);
+      const identifierHead = document.querySelector('#view-body .section:not([hidden]) table.data thead tr:last-child th');
+      const scroller = document.querySelector('#view-body .view-scroll');
+      must(identifierHead.getBoundingClientRect().width < 160 && scroller.scrollWidth > scroller.clientWidth, 'a column of a view takes the width its content needs, the identifier narrow, and the view scrolls sideways past the pane: ' + Math.round(identifierHead.getBoundingClientRect().width) + ' of ' + scroller.scrollWidth);
+      [...bar.querySelectorAll('.tab')].find((t) => t.textContent === 'Revisions').click(); await wait(400);
+      window.__revisionsWidth = Math.round(document.querySelector('#view-body .section:not([hidden]) table.data').getBoundingClientRect().width);
+      last.click(); await wait(400);
+      must(document.querySelector('#view-body .tab[aria-selected="true"]')?.textContent === lastName, 'and it opens its section, the bar redrawn with it in view');
+      const back = document.querySelector('#view-body .tab-scroll.left');
+      for (let i = 0; i < 40 && !gone(back); i += 1) { back.click(); await wait(250); }
+      must(gone(back) && document.querySelector('#view-body .tabs').scrollLeft === 0 && !gone(document.querySelector('#view-body .tab-scroll.right')), 'walked back to the first tab the left chevron goes and the right returns');
+    """))
+    page.viewport(1400, 700)
+    page.eval(script("""
+      await wait(300);
+      [...document.querySelectorAll('#view-body .tab')].find((t) => t.textContent === 'Revisions').click(); await wait(400);
+      const table = document.querySelector('#view-body .section:not([hidden]) table.data');
+      const width = Math.round(table.getBoundingClientRect().width);
+      const pane = document.querySelector('#view-body .view-scroll').clientWidth;
+      must(width === window.__revisionsWidth && width < pane - 40, 'a table keeps one width whatever the window, the revisions ending before the edge of a wide pane: ' + width + ' at both widths, in ' + pane);
+      const heads = [...table.querySelectorAll('thead tr:last-child th')];
+      const before = heads.map((th) => Math.round(th.getBoundingClientRect().width));
+      heads[0].click(); await wait(300);
+      const after = [...document.querySelector('#view-body .section:not([hidden]) table.data').querySelectorAll('thead tr:last-child th')].map((th) => Math.round(th.getBoundingClientRect().width));
+      must(JSON.stringify(before) === JSON.stringify(after) && document.querySelector('#view-body th[aria-sort]'), 'every column sorts, and sorting widens nothing, the arrow having its room from the start: ' + before.join(' ') + ' then ' + after.join(' '));
+      byText('#view-head button', 'Close').click(); await wait(300);
+    """))
+
+
 def drive_030(page):
     page.eval(script("""
       await loadExample();
@@ -875,6 +932,7 @@ DRIVES = [
     ('V-DEM-031', 'The shortcuts as a dialog from Help', drive_031),
     ('V-DEM-032', 'The metamodel over the workspace', drive_032),
     ('V-DEM-033', 'The EARS pattern under the requirement', drive_033),
+    ('V-DEM-034', 'Tabs that overflow scroll by their chevrons', drive_034),
 ]
 
 

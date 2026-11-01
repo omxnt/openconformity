@@ -100,7 +100,7 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
   const statusBar = document.getElementById('status-bar');
   const statusSize = document.getElementById('status-size');
   const statusSelection = document.getElementById('status-selection');
-  const statusMessages = document.getElementById('status-messages');
+  const statusMessages = /** @type {HTMLButtonElement} */ (document.getElementById('status-messages'));
   const statusMessagesText = document.getElementById('status-messages-text');
   const actionById = new Map(actions.map((action) => [action.id, action]));
   const workspace = document.getElementById('workspace');
@@ -341,6 +341,8 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
     if (statusSelection) statusSelection.textContent = chosen.length > 1 ? `${chosen.join(', ')} selected` : '';
     const found = findings(model);
     statusMessages.hidden = found.length === 0;
+    // The corner stands down under any mode, as every action but the mode's own does, so a mode is left by its own buttons.
+    statusMessages.disabled = store.mode() !== null;
     statusMessagesText.textContent = messagesText(found);
     for (const stale of statusMessages.querySelectorAll('.status-icon')) stale.remove();
     const glyphs = { error: 'i-error', warning: 'i-warning-circle', info: 'i-information' };

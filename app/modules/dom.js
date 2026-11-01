@@ -90,6 +90,169 @@ export function tabKeys(bar, pick) {
 }
 
 /**
+ * Carbon's tab bar when its tabs overflow: the bar scrolls, with no bar
+ * of its own shown, and a chevron button stands at each end while tabs
+ * lie hidden that side, a press bringing the next hidden tab on its side
+ * fully into view and a hold scrolling the tabs until released, as
+ * Carbon's overflow buttons do, and the wheel scrolls it sideways. The bar's size and scroll are watched, so the chevrons come and
+ * go as the window does. Returns the strip holding the bar, and on the
+ * bar a way to bring a tab into view, which moves the bar only while the
+ * tab lies hidden, past a chevron, and by the least that shows it, and
+ * where the bar is heading, its slide's target while one is under way.
+ * @param {HTMLElement} bar  the tab bar, its tabs the elements with role tab
+ * @returns {HTMLElement}
+ */
+export function scrollingTabs(bar) {
+  bar.classList.add('scrolling');
+  const chevron = (side, symbolId) => {
+    const button = el('button', { className: `tab-scroll ${side} gone`, attributes: { type: 'button', 'aria-label': side === 'left' ? 'Scroll the tabs left' : 'Scroll the tabs right', tabindex: '-1', 'aria-hidden': 'true' } }, [icon(symbolId)]);
+    return button;
+  };
+  const left = chevron('left', 'i-chevron-left');
+  const right = chevron('right', 'i-chevron-right');
+  const tabs = () => /** @type {HTMLElement[]} */ ([...bar.querySelectorAll('[role="tab"]')]);
+  const show = (button, shown) => {
+    button.classList.toggle('gone', !shown);
+    button.setAttribute('aria-hidden', String(!shown));
+  };
+  // The chevrons are judged from where the bar is going, so on a press to
+  // an end the chevron there goes as the slide begins and the last tab
+  // slides into the free end, rather than arriving under a chevron that
+  // then pops away. While no slide is under way the bar's own position
+  // is the judge, as after a wheel or a window change.
+  let goingTo = null;
+  const settle = () => {
+    const at = goingTo ?? bar.scrollLeft;
+    show(left, at >= 1);
+    show(right, at + bar.clientWidth < bar.scrollWidth - 1);
+  };
+  // The slide is the bar's own, 150ms from wherever the bar is to the
+  // target on Carbon's productive curve, so a press during a slide
+  // re-aims it and the bar keeps up with quick presses, where the
+  // browser's smooth scroll restarts slowly from rest on every call.
+  const SLIDE = 150;
+  const ease = (t) => 1 - (1 - t) * (1 - t) * (1 - t * 0.2);
+  let frame = 0;
+  const slideTo = (target) => {
+    goingTo = Math.max(0, Math.min(target, bar.scrollWidth - bar.clientWidth));
+    settle();
+    cancelAnimationFrame(frame);
+    // With the system asking for less motion the bar jumps to its target.
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      bar.scrollLeft = goingTo;
+      goingTo = null;
+      settle();
+      return;
+    }
+    const from = bar.scrollLeft;
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / SLIDE);
+      bar.scrollLeft = from + (goingTo - from) * ease(t);
+      if (t < 1) frame = requestAnimationFrame(step);
+      else {
+        goingTo = null;
+        settle();
+      }
+    };
+    frame = requestAnimationFrame(step);
+  };
+  // A press brings the next hidden tab on its side fully into view, past
+  // the chevron that lies over the bar's end there: to the right, the
+  // first tab whose end lies under or beyond the right chevron ends just
+  // before it; to the left, the last tab whose start lies under or before
+  // the left chevron starts just after it, the first tab at the bar's
+  // own edge.
+  // A press counts from where the bar is going, so presses in quick
+  // succession each add a tab without waiting for the slide to rest.
+  /** The chevron's width as the stylesheet sets it, read even while the chevron is hidden, so the two cannot drift apart. */
+  const chevronWidth = () => Number.parseFloat(getComputedStyle(left).width) || 40;
+  const from = () => goingTo ?? bar.scrollLeft;
+  const step = { left: () => {
+    const CHEVRON = chevronWidth();
+    const hidden = tabs().filter((tab) => tab.offsetLeft < from() + CHEVRON - 1).at(-1);
+    if (hidden) slideTo(hidden.offsetLeft - CHEVRON);
+  }, right: () => {
+    const CHEVRON = chevronWidth();
+    const hidden = tabs().find((tab) => tab.offsetLeft + tab.offsetWidth > from() + bar.clientWidth - CHEVRON + 1);
+    if (hidden) slideTo(hidden.offsetLeft + hidden.offsetWidth - bar.clientWidth + CHEVRON);
+  } };
+  // A hold past HOLD scrolls the tabs 5px a frame until the pointer is
+  // released, Carbon's rate, and the click that ends a hold steps nothing.
+  const HOLD = 300;
+  /** @type {Array<{ button: HTMLElement, direction: number, side: 'left'|'right' }>} */
+  const ends = [{ button: left, direction: -1, side: 'left' }, { button: right, direction: 1, side: 'right' }];
+  for (const { button, direction, side } of ends) {
+    let timer = 0;
+    let held = false;
+    let loop = 0;
+    const stop = () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(loop);
+      window.removeEventListener('pointerup', stop);
+      window.removeEventListener('pointercancel', stop);
+    };
+    button.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      held = false;
+      timer = setTimeout(() => {
+        held = true;
+        cancelAnimationFrame(frame);
+        goingTo = null;
+        const scroll = () => {
+          bar.scrollLeft += 5 * direction;
+          settle();
+          const atEnd = direction < 0 ? bar.scrollLeft < 1 : bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 1;
+          if (!atEnd) loop = requestAnimationFrame(scroll);
+        };
+        loop = requestAnimationFrame(scroll);
+      }, HOLD);
+      window.addEventListener('pointerup', stop);
+      window.addEventListener('pointercancel', stop);
+    });
+    button.addEventListener('click', () => {
+      if (held) {
+        held = false;
+        return;
+      }
+      step[side]();
+    });
+  }
+  /** A slide gives way the moment the user moves the bar by hand. */
+  const stopSlide = () => {
+    if (goingTo === null) return;
+    cancelAnimationFrame(frame);
+    goingTo = null;
+    settle();
+  };
+  // An up-and-down wheel scrolls the bar sideways while it holds hidden
+  // tabs, at once and not slid, as VS Code's tab bar does; a sideways
+  // swipe scrolls it natively and is left alone, and a bar that fits
+  // lets the wheel pass.
+  bar.addEventListener('wheel', (event) => {
+    if (bar.scrollWidth <= bar.clientWidth + 1) return;
+    stopSlide();
+    if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+    event.preventDefault();
+    bar.scrollLeft += event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+  }, { passive: false });
+  bar.addEventListener('pointerdown', stopSlide);
+  bar.addEventListener('scroll', settle);
+  new ResizeObserver(settle).observe(bar);
+  /** Bring a tab into view, past the chevrons, moving the bar only while the tab lies hidden. */
+  const reveal = (tab) => {
+    const CHEVRON = chevronWidth();
+    const from = bar.scrollLeft;
+    const hiddenLeft = from >= 1 && tab.offsetLeft < from + CHEVRON;
+    const hiddenRight = tab.offsetLeft + tab.offsetWidth > from + bar.clientWidth - (from + bar.clientWidth < bar.scrollWidth - 1 ? CHEVRON : 0);
+    if (hiddenLeft) bar.scrollLeft = Math.max(0, tab.offsetLeft - CHEVRON);
+    else if (hiddenRight) bar.scrollLeft = tab.offsetLeft + tab.offsetWidth - bar.clientWidth + CHEVRON;
+  };
+  Object.assign(bar, { reveal, heading: () => goingTo ?? bar.scrollLeft });
+  return el('div', { className: 'tab-strip' }, [left, bar, right]);
+}
+
+/**
  * An icon referencing a symbol of the sprite in `index.html`. A pillar
  * tints it with the pillar's colour where the icon stands for a type.
  * @param {string} symbolId

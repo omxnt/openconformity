@@ -233,7 +233,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-TST-185 | Headless | [test-store.js](../tests/test-store.js) | The cut is session state, never persisted, repaired on deletion |
 | V-TST-193 | Headless | [test-store.js](../tests/test-store.js) | Several rows selected, with an anchor |
 | V-TST-141 | Headless | [test-store.js](../tests/test-store.js) | Picker mode is never persisted |
-| V-TST-142 | Headless | [test-store.js](../tests/test-store.js) | The open view is session state with a way back |
+| V-TST-142 | Headless | [test-store.js](../tests/test-store.js) | The open view is never kept, a reload closing it, and has a way back |
 | V-TST-143 | Headless | [test-store.js](../tests/test-store.js) | A failing persist |
 | V-TST-217 | Headless | [test-store.js](../tests/test-store.js) | The metamodel open needs no project and never outlives a reload |
 | V-TST-144 | Headless | [test-store.js](../tests/test-store.js) | A browser without IndexedDB |
@@ -334,6 +334,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-DEM-027 | Drive | [drives.py](../tests/drives.py) | Choose Import from project and pick the example. The picker opens with the project named in its head and as its one root row with the project's icon, the preview row reads Nothing to preview until a row is highlighted, the project row previews the project's own tabs in that row and an entity its own, a pick is counted in the head and imports as a copy, and Import from library opens on the shipped catalogues with the project gone |
 | V-DEM-028 | Drive | [drives.py](../tests/drives.py) | Select an entity and click the status bar's messages. The relationship pane shows its Messages tab with the table, no head of its own and no close, Graph brings the graph back, and with the project row selected Messages stays offered while Graph and List stand down. The table holds one row per event, a concerns tag selects the measure itself as does its tag on the entity, marking one leaves the other, a measure edited since the project opened reads as changed in the table and as a warning notification on the scenario, and marking that goes too |
 | V-DEM-029 | Drive | [drives.py](../tests/drives.py) | Edit an entity that carries a diagram and change nothing. Cancel closes with no question, Save saves with no question and the diagram is still there, and the navigator's toolbar and filter stand level with the editor's head and tabs |
+| V-DEM-034 | Drive | [drives.py](../tests/drives.py) | At 1000 wide, open the model workbook, whose twenty-four section tabs overflow the bar. A chevron stands at the right end and none at the left, the right one brings the next hidden tab fully into view and the left one appears, pressed to the end the right one goes and the last tab is in view and opens its section. The entity tabs stand in the same strip with both chevrons hidden while every tab fits |
 | V-DEM-033 | Drive | [drives.py](../tests/drives.py) | Edit a system requirement. The Pattern field offers the six EARS patterns, Carbon's helper text under the Requirement field reads the chosen pattern's syntax and follows it as it changes, is gone with no pattern, and in view the requirement stands alone |
 | V-DEM-032 | Drive | [drives.py](../tests/drives.py) | Choose Metamodel from Help with no project open. The diagram takes the workspace, fitted, the stage focused, the Edit menu stood down and the help dialogs live. Zoom in, the wheel, a drag, Fit and the plus key each move it as named, Escape closes it and the workspace returns, and so does Close |
 | V-DEM-031 | Drive | [drives.py](../tests/drives.py) | Choose Shortcuts from Help. A dialog opens with one closed accordion item per place of `specs/shortcuts.md`, in its order, an item opens to rows of what a key does and the key as this platform writes it, and Escape closes the dialog |
@@ -453,7 +454,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | F-MOD-010 | Library import | V-TST-201, V-TST-203, V-TST-057, V-TST-059, V-TST-180, V-TST-070, V-TST-071, V-TST-072, V-TST-207, V-TST-205, V-TST-215, V-DEM-018, V-DEM-023, V-DEM-024, V-DEM-027 | Partly |
 | F-MOD-011 | Record of related measures | V-TST-028, V-TST-051, V-TST-109, V-TST-110, V-TST-111, V-TST-112, V-DEM-028 | Partly |
 | F-MOD-012 | Bulk edit | V-TST-198, V-TST-196, V-DEM-021 | Partly |
-| F-VIE-001 | Model views | V-TST-201, V-TST-054, V-TST-073, V-TST-074, V-INS-009, V-TST-158, V-TST-159, V-TST-160, V-TST-161, V-TST-162, V-TST-163, V-TST-212, V-TST-184, V-TST-164, V-TST-165, V-TST-166, V-TST-167, V-TST-168, V-TST-183, V-DEM-007, V-DEM-023 | Partly |
+| F-VIE-001 | Model views | V-TST-201, V-TST-054, V-TST-073, V-TST-074, V-INS-009, V-TST-158, V-TST-159, V-TST-160, V-TST-161, V-TST-162, V-TST-163, V-TST-212, V-TST-184, V-TST-164, V-TST-165, V-TST-166, V-TST-167, V-TST-168, V-TST-183, V-DEM-007, V-DEM-023, V-DEM-034 | Partly |
 | F-VIE-002 | Messages | V-TST-112, V-TST-122, V-DEM-028 | Partly |
 | F-VIE-003 | Risk assessment | V-TST-159, V-TST-160 | Tested |
 | F-VIE-004 | Safety function specification | V-TST-163 | Tested |
@@ -502,7 +503,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | N-SEC-011 | Safe export | V-TST-073, V-TST-169, V-TST-174, V-TST-164, V-TST-167, V-TST-173 | Tested |
 | N-ACC-001 | Standard conformance | V-INS-019, V-INS-022, V-INS-023, V-ANA-028, V-DEM-015 | Partly |
 | N-ACC-002 | Colour independence | V-TST-068, V-ANA-029 | Partly |
-| N-ACC-003 | Keyboard operability | V-TST-002, V-TST-045, V-TST-095, V-TST-096, V-TST-097, V-INS-004, V-TST-216, V-DEM-012, V-DEM-025, V-DEM-031 | Partly |
+| N-ACC-003 | Keyboard operability | V-TST-002, V-TST-045, V-TST-095, V-TST-096, V-TST-097, V-INS-004, V-TST-216, V-DEM-012, V-DEM-025, V-DEM-034, V-DEM-031 | Partly |
 | N-ACC-004 | Tree selection pattern | V-TST-200, V-TST-203, V-TST-211, V-DEM-021, V-DEM-022, V-DEM-026 | Partly |
 | N-CMP-001 | Desktop viewport | V-INS-021, V-DEM-013, V-DEM-025 | Partly |
 | N-CMP-002 | Browser support | V-INS-013, V-INS-020, V-TST-144, V-DEM-014 | Partly |

@@ -27,6 +27,7 @@ License: Apache License 2.0, see LICENSE.txt.
 | `i-information` | `information` | 16 | `information.svg` |
 | `i-warning` | `warning--alt` | 16 | `warning--alt.svg` |
 | `i-warning-circle` | `warning` | 16 | `warning.svg` |
+| `i-chevron-left` | `chevron--left` | 16 | `chevron--left.svg` |
 | `i-chevron-right` | `chevron--right` | 16 | `chevron--right.svg` |
 | `i-chevron-down` | `chevron--down` | 16 | `chevron--down.svg` |
 | `i-chevron-up` | `chevron--up` | 16 | `chevron--up.svg` |

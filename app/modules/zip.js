@@ -41,7 +41,7 @@ export function crc32(bytes) {
 /**
  * Files packed as a zip, each stored without compression, with the
  * local headers, the central directory and its end record.
- * @param {Array<{ name: string, text: string }>} files
+ * @param {Array<{ name: string, text?: string, data?: Uint8Array }>} files  each its text, or its bytes as they are
  * @returns {Uint8Array}
  */
 export function zip(files) {
@@ -51,7 +51,7 @@ export function zip(files) {
   const DOS_DATE = 0x21;
   for (const file of files) {
     const name = utf8(file.name);
-    const data = utf8(file.text);
+    const data = file.data ?? utf8(file.text ?? '');
     const crc = crc32(data);
     const local = new DataView(new ArrayBuffer(30));
     local.setUint32(0, 0x04034b50, true);

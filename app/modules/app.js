@@ -65,11 +65,7 @@ const shell = createShell({
   overlay,
   actions,
   toast: dialogs.toast,
-  onMessages: () => {
-    if (store.view()) flows.closeView();
-    if (store.metamodel()) flows.closeMetamodel();
-    store.setMessagesOpen(true);
-  },
+  onMessages: () => store.setMessagesOpen(true),
   draft: () => editor.hasUnconfirmedEdit() || (store.picker()?.picks.length ?? 0) > 0 || library.hasPicks() || store.drawingOpen(),
 });
 createNavigator({

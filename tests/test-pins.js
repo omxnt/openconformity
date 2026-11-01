@@ -123,7 +123,7 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
   deepEqual([...metamodel.matchAll(/src: '([^']+)'/g)].map((match) => match[1]), ['assets/images/metamodel-light.png', 'assets/images/metamodel-dark.png'], 'the metamodel pane draws the two bundled exports and nothing else');
   ok(sources.every(([name, source]) => name === 'drawing-cell' || name === 'views' || name === 'metamodel-pane' || !/el\('img'/.test(source)) && !page.includes('<img'), 'and no other module but the views and the metamodel pane, nor the page, draws a picture');
   const viewPictures = [...readFile('../app/modules/views.js').matchAll(/el\('img', \{ attributes: \{ src: ([^,]+),/g)].map((match) => match[1]);
-  deepEqual(viewPictures, ['dataUrl(spec.figure.drawing)'], 'the view draws a diagram only as an image from a data address');
+  deepEqual(viewPictures, ['dataUrl(held.drawing)', 'dataUrl(spec.figure.drawing)'], 'the view draws a diagram only as an image from a data address, in a table cell or a figure');
   ok(!cell.includes("el('svg'") && !cell.includes("el('object'") && !cell.includes("el('embed'"), 'never as markup in the page');
 }
 
@@ -145,7 +145,8 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
 
 {
   ok(sources.every(([, source]) => !/window\.print\(/.test(source)) && !sheet.includes('@media print') && !sheet.includes('@page'), 'no module prints and the stylesheet holds no print layout');
-  ok(readFile('../app/modules/views.js').includes("download(part.filename, workbook(viewSheets(part.built, labelOf), WRITER, about)"), 'the view saves as an Excel workbook');
+  const viewSource = readFile('../app/modules/views.js');
+  ok(viewSource.includes('const book = workbook(viewSheets(part.built, labelOf), WRITER, about);') && viewSource.includes('download(part.filename, book,') && viewSource.includes('zip([{ name: part.filename, data: book }, ...files])'), 'the view saves as an Excel workbook, in a zip with the diagrams it names where the view holds any');
 }
 
 // --- V-INS-010 The way to report a vulnerability is published where tools look (C-PRJ-006) ---

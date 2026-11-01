@@ -75,7 +75,6 @@ export const SECTIONS = [
   {
     name: 'The editor',
     rows: [
-      { mac: '← →', pc: '← →', does: 'Moves between the tabs, in the tab bar' },
       { mac: 'Enter, Space', pc: 'Enter, Space', does: 'Opens the rating dialog, on a rating' },
     ],
   },
@@ -96,6 +95,10 @@ export const SECTIONS = [
       { mac: 'Click', pc: 'Click', does: 'Folds or opens the relationship pane, on its chevron' },
       { mac: '← →', pc: '← →', does: 'Moves the splitter 16 pixels' },
       { mac: 'Double click', pc: 'Double click', does: 'Returns the splitter to its preset' },
+      { mac: '← →, Home, End', pc: '← →, Home, End', does: 'Moves between the tabs, in a tab bar' },
+      { mac: 'Click', pc: 'Click', does: 'Brings the next hidden tab into view, on a tab bar\'s chevron' },
+      { mac: 'Hold', pc: 'Hold', does: 'Scrolls the tabs until released, on a tab bar\'s chevron' },
+      { mac: 'Wheel', pc: 'Wheel', does: 'Scrolls the tabs sideways, on a tab bar that holds hidden tabs' },
     ],
   },
   {

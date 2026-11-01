@@ -1,22 +1,27 @@
 /**
- * The model workbook as a view: the whole model, a tab per entity type
- * in metamodel order, the project first and the relationships last. A
- * row is one entity in tree order: its identifier, where it is filed,
- * every attribute under its tab's name, read from the type's
- * definitions, then one column per relationship label the type takes
- * part in on each side, under Incoming and Outgoing as the graph lays
- * them out, named by the label alone and read from the row's entity,
- * holding the far ends' identifiers a line each whatever their type, and
- * named by its side too where a label stands on both. The project is
- * its name and attributes as field and value, and the relationships
- * one row each, source, label and target. A pure function of the model.
+ * The model workbook as a view: the whole model, the project first as
+ * field and value, its revisions as a sheet of their own, the messages,
+ * the relationships and the diagrams, then a tab per entity type in
+ * metamodel order, the verification results as a sheet of their own
+ * after the system verifications. A row of a type's tab is one entity in
+ * tree order: its identifier under the type's first tab, every attribute
+ * under its tab's name read from the type's definitions, a table
+ * attribute left to its own sheet, and the file its diagram is saved as.
+ * Where an entity is filed is not written, folders being filing and not
+ * model content. The messages are one row each as the Messages tab has
+ * them, the relationships one row each, source, label and target, under
+ * one head row, and the diagrams not a sheet but the folder of drawings
+ * the export saves beside the workbook, named by identifier. A pure
+ * function of the model.
  */
 
-import { PROJECT } from './attributes.js';
 import { ENTITY_TYPES, RELATIONSHIP_TYPES } from './metamodel.js';
 import { childrenOf } from './model.js';
-import { relatedIds } from './queries.js';
-import { typeColumns, valueCell } from './type-columns.js';
+import { projectSections, sheetOf, filled } from './view-project.js';
+import { isRating, ratingColumns, ratingCells } from './view-risk.js';
+import { findings } from './records.js';
+import { entityLabel } from './queries.js';
+import { typeColumns } from './type-columns.js';
 
 /**
  * A type's name as a tab names its list: the name with its first word
@@ -45,82 +50,123 @@ export function buildModelView(model) {
   };
   walk(null);
   const values = (held) => ({ ...model.attributes, ...held.attributes });
-  /** Where an entity is filed: the folder's path of names, or the entity it is part of. */
-  const filedUnder = (node) => {
-    const parent = node.parent === null ? null : model.nodes.get(node.parent);
-    if (!parent) return '';
-    if (parent.kind === 'entity') return { identifiers: [parent.id] };
-    const names = [];
-    for (let held = /** @type {import('./model.js').Node|undefined} */ (parent); held; held = held.parent === null ? undefined : model.nodes.get(held.parent)) names.unshift(held.kind === 'folder' ? held.name : held.id);
-    return names.join(' / ');
-  };
+  /** Where an entity's diagram stands beside the workbook, named by its identifier. */
+  const diagramFile = (id) => `diagrams/${id}.svg`;
+  /** A record of entities stands as the identifiers alone, a line each, as every reference in the workbook does, the far type's own tab holding the rest. */
+  const byIdentifier = (held) => (held && typeof held === 'object' && 'entities' in held ? { identifiers: held.entities } : held);
 
-  const project = {
-    name: 'Project',
-    tables: [
-      {
-        spec: true,
-        sortable: false,
-        columns: ['Field', 'Value'],
-        rows: [
-          { id: null, cells: ['Name', model.name] },
-          ...[...PROJECT.attributes, ...PROJECT.groups.flatMap((group) => group.attributes)].map((definition) => ({ id: null, cells: [definition.name, valueCell(definition, model.attributes[definition.key])] })),
-        ],
-      },
-    ],
+  const [project, revisionsSection] = projectSections(model);
+
+  const method = model.attributes.estimationMethod ?? '';
+  /** The group the Diagram and Notes columns of every type stand under. */
+  const ANNOTATIONS = 'Annotations';
+  /**
+   * A type's parts in the editor's order, each its columns and the cells
+   * of an entity under them: the identifier under the first tab, every
+   * attribute under its tab's name, a rating as its parameters with their
+   * rationales and what it comes to under the method in force, under its
+   * tab's name too, the column names saying which estimation, and the
+   * diagram's file where the Diagram tab stands, before the notes, the two
+   * under Annotations.
+   */
+  const partsOf = (code) => {
+    const attributes = typeColumns(code).filter((column) => column.kind !== 'table');
+    const first = attributes[0]?.tab ?? ENTITY_TYPES[code].name.split(' ').at(-1);
+    /** @type {Array<{ rating?: string, columns: Array<Object>, cells: (node: import('./model.js').Entity) => Array<*> }>} */
+    const parts = [{ columns: [{ text: 'Identifier', group: first, narrow: true, width: 'identifier' }], cells: (node) => [{ identifier: node.id }] }];
+    for (const column of attributes) {
+      if (column.tab === 'Notes') parts.push({ columns: [{ text: 'Diagram', group: ANNOTATIONS, narrow: true, width: 'text' }], cells: (node) => [(node.attributes.drawing ?? '') === '' ? '' : diagramFile(node.id)] });
+      if (column.kind === 'variant' && isRating(column.key)) {
+        parts.push({ rating: column.key, columns: ratingColumns(column.key, method).map((held) => ({ ...held, group: column.tab })), cells: (node) => ratingCells(node, column.key, method, true) });
+        continue;
+      }
+      const part = { columns: [{ text: column.name, group: column.tab === 'Notes' ? ANNOTATIONS : column.tab, width: column.width }], cells: (node) => [byIdentifier(column.cell(values(node)))] };
+      // A record written with a rating stands just before that rating, the ground it rests on, so the initial and the residual estimation are parted by it.
+      const before = column.kind === 'entities' ? parts.findIndex((held) => held.rating !== undefined && held.rating === column.definition?.recorded) : -1;
+      if (before >= 0) parts.splice(before, 0, part);
+      else parts.push(part);
+    }
+    return parts;
   };
 
   const types = Object.keys(ENTITY_TYPES).map((code) => {
-    const attributes = typeColumns(code);
-    /** The labels of one side, each once, in metamodel order. */
-    const labels = (side) => [...new Set(Object.values(RELATIONSHIP_TYPES).filter((type) => type[side] === code).map((type) => type.label))];
-    const incoming = labels('target');
-    const outgoing = labels('source');
-    const both = incoming.filter((label) => outgoing.includes(label));
-    const named = (label, group) => {
-      const text = `${label[0].toUpperCase()}${label.slice(1)}`;
-      return both.includes(label) ? { text, title: `${group} ${label}`, group } : { text, group };
-    };
-    const columns = [
-      { text: 'Identifier', narrow: true },
-      'Filed under',
-      ...attributes.map((column) => ({ text: column.name, group: column.tab })),
-      ...incoming.map((label) => named(label, 'Incoming')),
-      ...outgoing.map((label) => named(label, 'Outgoing')),
-    ];
-    const far = (node, label, side) =>
-      [...model.relationships.values()]
-        .filter((relationship) => RELATIONSHIP_TYPES[relationship.type]?.label === label && relationship[side === 'target' ? 'source' : 'target'] === node.id)
-        .map((relationship) => relationship[side])
-        .sort();
+    const parts = partsOf(code);
+    const columns = parts.flatMap((part) => part.columns);
     const rows = ordered
       .filter((node) => node.type === code)
-      .map((node) => ({
-        id: node.id,
-        cells: [
-          { identifier: node.id },
-          filedUnder(node),
-          ...attributes.map((column) => column.cell(values(node))),
-          ...incoming.map((label) => ({ identifiers: far(node, label, 'source') })),
-          ...outgoing.map((label) => ({ identifiers: far(node, label, 'target') })),
-        ],
-      }));
-    return { name: listed(code), tables: [{ sortable: false, columns, rows: rows.length > 0 ? rows : [{ id: null, cells: columns.map(() => '') }] }] };
+      .map((node) => ({ id: node.id, cells: parts.flatMap((part) => part.cells(node)) }));
+    return { name: listed(code), tables: [filled(columns, rows)] };
   });
+
+  /** The verification results, a sheet of their own after the system verifications: the verification's identifier under its first tab's name, the run's number and its columns under the Result tab's name, a row per run in tree order. */
+  const verification = typeColumns('VER');
+  const runs = verification.find((column) => column.kind === 'table');
+  const runSheet = sheetOf(runs.definition, runs.tab);
+  const runRows = ordered
+    .filter((node) => node.type === 'VER')
+    .flatMap((node) => runSheet.rowsOf(node.attributes[runs.key]).map((cells) => ({ id: node.id, cells: [{ identifier: node.id }, ...cells] })));
+  const runsSection = {
+    name: 'Verification results',
+    tables: [filled([{ text: 'Identifier', group: verification[0].tab, narrow: true, width: 'identifier' }, ...runSheet.columns], runRows)],
+  };
 
   const relationships = {
     name: 'Relationships',
     tables: [
-      {
-        sortable: false,
-        columns: [{ text: 'Source', narrow: true }, 'Relationship', { text: 'Target', narrow: true }],
-        rows: [...model.relationships.values()].map((relationship) => ({ id: null, cells: [{ identifier: relationship.source }, RELATIONSHIP_TYPES[relationship.type]?.label ?? relationship.type, { identifier: relationship.target }] })),
-      },
+      filled(
+        [
+          { text: 'Source', narrow: true, width: 'identifier' },
+          { text: 'Relationship', width: 'text' },
+          { text: 'Target', narrow: true, width: 'identifier' },
+        ],
+        [...model.relationships.values()].map((relationship) => ({
+          id: null,
+          cells: [{ identifier: relationship.source }, RELATIONSHIP_TYPES[relationship.type]?.label ?? relationship.type, { identifier: relationship.target }],
+        }))
+      ),
     ],
   };
-  if (relationships.tables[0].rows.length === 0) relationships.tables[0].rows.push({ id: null, cells: ['', '', ''] });
 
-  return { id: 'model', title: 'Model workbook', exports: ['excel'], saves: /** @type {const} */ ('whole'), sections: [project, ...types, relationships] };
+  /** The messages, the review state of the whole model, one row per message as the Messages tab has them: the entity, the measure it concerns, and what happened. */
+  const messages = {
+    name: 'Messages',
+    tables: [
+      filled(
+        [
+          { text: 'Identifier', narrow: true, width: 'identifier' },
+          { text: 'Concerns', narrow: true, width: 'identifier' },
+          { text: 'Message', width: 'prose' },
+        ],
+        findings(model).map((finding) => ({ id: finding.id, cells: [{ identifier: finding.id }, { identifier: finding.entry.id }, finding.text] }))
+      ),
+    ],
+  };
+
+  /**
+   * The diagrams, after the relationships: not a sheet but the folder saved beside the
+   * workbook, a table like every other tab, a row per drawing in tree
+   * order, its entity, its file and the picture, so the view shows what
+   * the export holds.
+   */
+  const drawn = ordered.filter((node) => (node.attributes.drawing ?? '') !== '');
+  const diagrams = {
+    name: 'Diagrams',
+    files: true,
+    tables: [
+      filled(
+        [
+          { text: 'Identifier', narrow: true, width: 'identifier' },
+          { text: 'Title', width: 'title' },
+          { text: 'File', width: 'text' },
+          { text: 'Diagram', width: 'picture' },
+        ],
+        drawn.map((node) => ({ id: node.id, cells: [{ identifier: node.id }, entityLabel(node), diagramFile(node.id), { drawing: node.attributes.drawing, id: node.id }] }))
+      ),
+    ],
+  };
+  const files = drawn.map((node) => ({ name: diagramFile(node.id), text: node.attributes.drawing }));
+
+  return { id: 'model', title: 'Model workbook', exports: ['excel'], saves: /** @type {const} */ ('whole'), sections: [project, revisionsSection, messages, relationships, diagrams, ...Object.keys(ENTITY_TYPES).flatMap((code, i) => (code === 'VER' ? [types[i], runsSection] : [types[i]]))], files };
 }
 
 export const MODEL_VIEW = { id: 'model', name: 'Model workbook', build: buildModelView };

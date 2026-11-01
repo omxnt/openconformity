@@ -6,7 +6,7 @@
  */
 
 import { el, icon, tooltipOn } from './dom.js';
-import { tableRows, joinTable } from './fields.js';
+import { tableRows, joinTable, numbered } from './fields.js';
 
 /**
  * How wide a column is, by what it is expected to hold: fit for a date,
@@ -24,8 +24,6 @@ const columnWidth = (column, mark, last) => {
   return mark ? 'short' : 'brief';
 };
 
-/** Whether a table's rows are numbered: a table opening with a text names its rows itself, one opening with a date, a choice or a number does not. */
-export const numbered = (definition) => definition.columns[0]?.kind !== 'text';
 
 /**
  * A table attribute's table: the row number where the table is numbered,

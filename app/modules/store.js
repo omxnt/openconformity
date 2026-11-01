@@ -76,6 +76,7 @@ const CONSENT_KEY = 'openconformity.drawio-consent';
 /** The chosen tabs' key in the browser session: the tab chosen for a type stays chosen until the session ends. */
 const TABS_KEY = 'openconformity.tabs';
 /** Session storage: the view open over the workspace, and its section, so a reload returns to it. */
+/** Where an earlier build kept the open view, cleared on start since a reload now closes it. */
 const OPEN_VIEW_KEY = 'openconformity.open-view';
 
 /** Session storage: the splitter positions, the navigator's width and the relationship pane's height, so a reload keeps the layout. */
@@ -182,14 +183,9 @@ export function createStore({ storage, session = null, retention = memoryRetenti
   }
   /** @type {boolean} whether the user chose not to be asked again this session before the external drawing editor loads: session state, never the file's */
   let consented = sessionRead(CONSENT_KEY) === '1';
-  /** @type {{ id: string, section: number }|null} the view open over the workspace, session state */
+  /** @type {{ id: string, section: number }|null} the view open over the workspace, never kept, a reload closing it */
   let openView = null;
-  try {
-    const stored = JSON.parse(sessionRead(OPEN_VIEW_KEY) ?? 'null');
-    if (stored && typeof stored.id === 'string') openView = { id: stored.id, section: Number.isInteger(stored.section) ? stored.section : 0 };
-  } catch {
-    // A session holding nonsense changes nothing.
-  }
+  sessionWrite(OPEN_VIEW_KEY, null);
   /** @type {boolean} whether the metamodel is open over the workspace, needing no project and never kept, a reload closing it */
   let metamodelOpen = false;
   /** @type {Object<string, number>} the splitter positions dragged this browser session, by pane */
@@ -204,9 +200,6 @@ export function createStore({ storage, session = null, retention = memoryRetenti
   }
   /** @type {{ id: string, name: string, section: number, rowId: string }|null} the view an entity was chosen from, for the way back; never stored */
   let viewReturn = null;
-  function keepOpenView() {
-    sessionWrite(OPEN_VIEW_KEY, openView === null ? null : JSON.stringify(openView));
-  }
   /** The navigator's filter as typed: session state, never persisted, one truth for the tree and every enablement. */
   let navigatorFilter = '';
   /** @type {{ subject: string, picks: Array<{ id: string, form: { typeId: string, direction: 'outgoing'|'incoming' }|null }> }|null} */
@@ -673,7 +666,6 @@ export function createStore({ storage, session = null, retention = memoryRetenti
       editing = false;
       openView = null;
       viewReturn = null;
-      keepOpenView();
       projectOpen = true;
       persist();
       notify();
@@ -961,14 +953,12 @@ export function createStore({ storage, session = null, retention = memoryRetenti
     openView(id, section = 0) {
       if (!projectOpen || typeof id !== 'string' || metamodelOpen) return;
       openView = { id, section: Number.isInteger(section) && section >= 0 ? section : 0 };
-      keepOpenView();
       notify();
     },
 
     closeView() {
       if (openView === null) return;
       openView = null;
-      keepOpenView();
       notify();
     },
 
@@ -991,7 +981,6 @@ export function createStore({ storage, session = null, retention = memoryRetenti
     setViewSection(section) {
       if (openView === null || !Number.isInteger(section) || section < 0 || section === openView.section) return;
       openView = { ...openView, section };
-      keepOpenView();
       notify();
     },
 

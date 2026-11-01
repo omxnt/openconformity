@@ -1379,6 +1379,86 @@ A system requirement's Pattern, under the key type, is the EARS pattern it is wr
 
 ---
 
+### D-158 Tabs that overflow scroll by their chevrons
+
+`2026-11-01` `graphical`
+
+A tab bar wider than its row scrolls, showing no scrollbar, with a chevron button lying over each end while tabs lie hidden that side, so the bar keeps one width as they come and go, a press bringing the next hidden tab on its side fully into view and a hold scrolling the tabs at five pixels a frame until released, as Carbon's tabs overflow. An up-and-down wheel scrolls a bar that holds hidden tabs sideways at once, as VS Code's tab bar does, a sideways swipe left to the browser; a slide gives way the moment the bar is moved by hand, and with the system asking for less motion a press jumps rather than slides. Carbon says nothing of the wheel, so that rule is ours. A chevron is Carbon's 40 pixels wide on the bar's ground, the glyph in the primary icon colour, with Carbon's 8-pixel fade at its inner edge. Every tab bar is a tab list the arrow keys, Home and End walk, the view's section tabs among them. The entity tabs in the editor and the library preview and the section tabs of a view stand in such a strip. The arrow keys walk the tabs as before and bring the chosen one into view.
+
+> *The model workbook has a section per entity type, twenty tabs that no window shows at once, and a tab past the edge could be reached by the keys alone. Carbon's answer to overflowing tabs is the scrolling bar with its two chevrons, not a menu of the rest, so that is what the bars got, one builder for the three. The chevrons come and go with the window, so a bar that fits shows nothing new.*
+
+---
+
+### D-159 The model workbook's sheets
+
+`2026-11-01` `product`
+
+The model workbook is the project as field and value without its revisions, the revisions as a sheet of their own, the messages, the relationships, source, label and target, and the diagrams, then a tab per entity type in metamodel order, the verification results as a sheet of their own right after the system verifications, the verification's identifier and the run's number before each run's columns. A type's tab is the identifier under the type's first tab, every attribute under its tab's name but a table attribute, and a Diagram column reading Yes where one is held. No tab says where an entity is filed, and no tab carries a column per relationship label. Every column stands in a group, so each head carries the bands and the rules the risk assessment report has. The tables of every view are static, every column at a fixed width by what it is expected to hold, the same kind the same width in every view: a revision's mark 7 ems, a number 5, an identifier, a date or a list of identifiers 9, a designation 10, a reference of the legislative framework 15, a choice, a rating or a result 12, a short text or an author 14, a link 20, a title 22, prose, a requirement, a rationale, a description, guidance or notes, 34, the one value column of the project's sheet 44, and a diagram's picture 64, its height held to the editor's 480 pixels. A longer value wraps inside its column, a link is cut at its edge, and only a header longer than its width widens a column. A record of entities stands in the workbook as identifiers, as every other reference there does. A type's columns follow the editor's order, the Diagram column standing where the Diagram tab does, before the notes. The Diagram and the Notes columns every type ends with stand under one group, Annotations. A column grouped under its own name names its group above and itself below like every other column, so no head cell spans the head rows and the last head row can hold an Excel table. A rating stands as its parameters, each with its rationale beside it, and what it comes to, under the method in force, under its tab's name like every other column, the column names saying which estimation. Every value stands as it is stored, a rating's parameter as its value and not the code the report shows, a rationale whenever one is held, a text with its blank lines. The messages stand on a sheet of their own after the revisions, the project's open review items before the model's sheets, one row per message as the Messages tab has them, since a reader of the workbook cannot work them out from the other sheets. The revisions, the messages, the relationships and the diagrams carry one head row, the columns' names alone, since a band over the whole table would only say the sheet's name again. The verification results carry the tabs their columns come from above them, the identifier under Verification and the run under Result, as a type's sheet does. The diagrams stand on a tab after the relationships, each drawing under its entity's heading with its file's name beneath, a tab that is no sheet but shows what the export saves beside the workbook: where the model holds a drawing, Export saves one zip holding the workbook and a diagrams folder with each drawing as stored, named by its identifier, diagrams/SAF-001.svg, and the Diagram column names that file. A model with no drawing saves the workbook alone. A record written with a rating stands just before it, so the protective measures part the initial estimation from the residual one, a flow the editor's tab leaves to its order. A table the editor numbers, the runs, keeps its number in the workbook and in the specification's results. The table is as wide as its columns and no wider, so a short table ends before the pane's edge and a long one scrolls past it, and nothing is reshaped by the window. Every column of every table sorts, ascending, descending and off, each header holding the arrow's room from the start so sorting widens nothing. The sheets take the same widths, each kind's characters derived from its ems at seven pixels a character, so a sheet's columns stand as wide as the view's and text wraps at about the same place. Amends D-133 and D-145.
+
+> *A table in a cell, the revisions a line each in the project sheet and the runs in the verifications tab, is unreadable as a table and unusable in Excel, so a table attribute gets a sheet. Where an entity is filed was written on every row against F-WSP-006, whose rationale has folders as filing and not model content, appearing in no view or export, and the file keeps the filing. The relationship columns repeated what the relationships sheet holds and made a tab fifteen columns wide, and a reader filtering that sheet by an identifier gets the same follow-through, the prefix naming the far type. The diagram cannot travel in a workbook, and a column saying one exists keeps nothing omitted, which was the point of the export. The identifier and the relationship columns stood in no group, so those tables had no band row and no rules where the risk assessment report has both, and one head for every table is what the user asked for. Diagram over Diagram and Notes over Notes repeated a word on every type's tab, and the two tabs every type ends with read as one part under one name. A name standing once down both head rows blocked a table on the last head row, since Excel makes no table over merged cells. The runs are a system verification's own content carried over to a second sheet, so they stand beside the system verifications, named and headed by the tab they come from in the editor, the name the safety function specification's Results sheet already uses. The relationships and the diagrams stood after the type tabs, twenty tabs along and past the chevrons, so they stand with the other sheets of the whole model at the front and the type tabs run as one block.*
+
+---
+
+### D-160 A reload closes every mode over the workspace
+
+`2026-11-01` `product`
+
+A reload closes a view and the metamodel alike and lands in the workspace, the selection, the tree and the panes as they were. Neither is kept for the session. Amends D-064 and D-153.
+
+> *The software kept the open view and its tab for the session, so a reload landed back in the report, while the metamodel closed on a reload by D-153, whose rationale cited D-142 for the view's rule, which says nothing of reloads. The user's reading is that a reload returns to the work, and a view or the diagram is a document looked at, not work left half done, so both close. F-SES-001 asks for the working state, which the selection, the tree and the panes are and a view is not. An earlier build's entry in the session is cleared on start, so it opens nothing.*
+
+---
+
+### D-161 The messages corner stands down under a mode
+
+`2026-11-01` `product`
+
+The messages in the status bar's corner are live only while no mode is open. Under an edit, a picking, the library, the diagram editor, a view or the metamodel the corner stands at the disabled strength, its count and glyphs still read, and opens nothing. Amends D-120.
+
+> *The corner opened the Messages tab from anywhere, closing a view or the metamodel on the way, so a click on it left a mode by a door that was not the mode's own. Under an edit the relationship pane is inert and under a picking it is held for the picks, so the tab could not be used there either. Every other action already stands down under a mode, and the corner now follows the same rule, still saying that messages wait.*
+
+---
+
+### D-162 Every exported sheet ruled by a thin grid
+
+`2026-11-01` `product`
+
+Every cell of every sheet the software writes, head and body, carries a thin border on all four sides, so the risk assessment report, the safety function specification's register and the model workbook open ruled as a table, a merged head block outlined as one. Excel's own gridlines are off on every sheet, so the table's grid is the only one and the cells around it stand plain. The heads stay bold and merged. Amends D-105.
+
+> *D-105 left the borders out so the user would set their own, and Excel's gridlines stood in for them on screen. Those gridlines are a view setting, gone in print, in a PDF and in other readers, so a sheet passed on read as loose text. A grid is what every reader of a register expects and what no one takes out, the test D-105 itself set for what stays.*
+
+---
+
+### D-163 The head rows of an exported sheet on Carbon's gray 20
+
+`2026-11-01` `graphical`
+
+The head rows of every sheet the software writes, band, group and column names, stand on Carbon's gray 20, #E0E0E0, the layer accent the views' heads stand on in the light theme. The body rows carry no fill. Amends D-106.
+
+> *D-106 left the heads unfilled since colour is a choice about looks the user makes. A light head fill is the one that marks where the head ends and the data begins, the reason Carbon gives its table head the layer accent, and it keeps a sheet looking like the view it came from. Stripes on the body were left out, since a sort or a filter in Excel scrambles them, and the grid already parts the rows.*
+
+---
+
+### D-164 The risk assessment
+
+`2026-11-01` `product`
+
+The view is named the risk assessment, as its requirement is. It opens with the project and its revisions as the model workbook has them, then every accident scenario on one tab, Accident scenarios. The tab per phase and the tab of scenarios with no phase are gone. A row holds the scenario's identifier, designation and title apart, its hazardous event and potential consequence, then under Hazardous situation the single hazards, system actors and system tasks related to it and the system phases those tasks occur during, the initial risk estimation, under Risk reduction the protective measures reducing its risk and the safety functions realising them, the residual risk estimation, and the conclusion. A related list is one column named by its type, each entity a line of its identifier and its label, the designation in brackets and the title, as the software labels an entity everywhere. On the page each entity leads to the editor and a long label wraps under itself. A list column is as wide as prose. The view saves whole from any tab. Amends D-126 and D-131.
+
+> *A list's identifiers, designations and titles stood in three columns, a line each, in step only while no title wrapped. A long title pushed every line below it down, and a reader matched a measure to the wrong title. One line per entity keeps an identifier with its label whatever wraps. A list cell already held several identifiers, so one value per cell never held for a list, and a filter on a cell containing PRM-002 still finds the row. The scenario's own identifier, designation and title stay apart, single values a reader sorts and filters on. A hazardous situation is ISO 12100's term for a person exposed to a hazard, which the hazards, actors, tasks and phases describe together. Risk reduction is the process the protective measures and the safety functions serve, the name a measure's Step already uses, where risk-reducing measures would be a second name for protective measures. The tabs per phase repeated rows the first tab held, and a phase column gives the same in one table a reader filters. Report in the name was a second word for the document the regulation calls the risk assessment. The project and its revisions tell a reader of the file whose assessment it is and at which revision.*
+
+---
+
+### D-165 A column's name wraps inside its width
+
+`2026-11-01` `graphical`
+
+A column's name in the head wraps inside the column's width, on the page and in the sheets, and never widens it, so every column of a kind stands at its kind's width in every view. A revision's mark takes 8 ems, the room its one-word name needs beside the sort arrow. The field column of the project's sheet takes the width of a short text, as every column of that kind does. Amends D-159.
+
+> *A header longer than its column widened it, so the identifier columns of one table stood between 126 and 167 pixels and the designation columns between 140 and 183, with 33 columns across the views off their kind's width. Columns of one kind at one width read as one kind, and a name on two lines costs a head row's height and nothing more. A word cannot wrap, so a kind is as wide as its longest one-word name needs. The field column kept an older width for tables of fields, 28 characters, where its sheet gave it the text width.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

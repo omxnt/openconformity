@@ -18,6 +18,7 @@ import { zip } from './zip.js';
  * @typedef {Object} Sheet
  * @property {string} name  the tab it came from
  * @property {string[]} [bands]  each column's band over its group, empty where it has none
+ * @property {number[]} [widths]  each column's width in characters by its kind, 0 where it is measured from its content
  * @property {string[]} groups  each column's group, empty where it has none
  * @property {string[]} headers  each column's name
  * @property {Array<Array<{ text: string }>>} rows
@@ -75,17 +76,18 @@ export function columnLetters(index) {
 /** The styles by index: 0 the default, 1 a group head, 2 a column head, 3 a cell. */
 const STYLE = { group: 1, header: 2, cell: 3 };
 
-/** The stylesheet the styles above stand in, alignment and wrapping, the head styles bold, a group centred both ways. */
+/** The stylesheet the styles above stand in, alignment and wrapping, the head styles bold on Carbon's gray 20, the head rows' layer accent in the views, a group centred both ways, every head and body cell ruled by a thin grid, a merged head block outlined since its covered cells carry its style. */
 function stylesheet() {
-  const xf = (horizontal, vertical, font = 0) =>
-    `<xf numFmtId="0" fontId="${font}" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="${horizontal}" vertical="${vertical}" wrapText="1"/></xf>`;
-  const xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>', xf('center', 'center', 1), xf('left', 'top', 1), xf('left', 'top')];
+  const xf = (horizontal, vertical, font = 0, fill = 0) =>
+    `<xf numFmtId="0" fontId="${font}" fillId="${fill}" borderId="1" xfId="0" applyFont="1" applyFill="${fill ? 1 : 0}" applyBorder="1" applyAlignment="1"><alignment horizontal="${horizontal}" vertical="${vertical}" wrapText="1"/></xf>`;
+  const xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>', xf('center', 'center', 1, 2), xf('left', 'top', 1, 2), xf('left', 'top')];
   return (
     PROLOGUE +
     `<styleSheet xmlns="${MAIN}">` +
     '<fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts>' +
-    '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
-    '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+    '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE0E0E0"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+    '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' +
+    '<border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders>' +
     '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
     `<cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs>` +
     '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
@@ -158,17 +160,14 @@ export function headGrid(levels) {
 }
 
 /**
- * One sheet's XML: the head rows frozen above the body, columns wide
- * enough for their longest line within bounds, the bands and groups
- * merged across and a name without them merged down, a column grouped
- * under its own name standing once and centred as a group.
+ * One sheet's XML: the head rows frozen above the body, each column at
+ * its kind's width, or wide enough for its longest line within bounds
+ * where it has none, the bands and groups merged across and a name
+ * without them merged down.
  * @param {Sheet} sheet
  */
 export function sheetXml(sheet) {
-  /** a column grouped under its own name stands once, from the top of the head down */
-  const own = (i) => sheet.groups[i] !== '' && sheet.groups[i] === sheet.headers[i];
-  const groups = sheet.groups.map((group, i) => (own(i) ? '' : group));
-  const levels = [sheet.bands ?? [], groups].filter((level) => level.some(Boolean));
+  const levels = [sheet.bands ?? [], sheet.groups].filter((level) => level.some(Boolean));
   levels.push(sheet.headers);
   const heads = levels.length;
   const cell = (row, column, text, style) =>
@@ -182,7 +181,7 @@ export function sheetXml(sheet) {
   const head = Array.from({ length: heads }, () => sheet.headers.map(() => ({ text: '', style: STYLE.header })));
   grid.forEach((placed, r) => {
     for (const held of placed) {
-      const style = held.level < heads - 1 || own(held.column) ? STYLE.group : STYLE.header;
+      const style = held.level < heads - 1 ? STYLE.group : STYLE.header;
       for (let dr = 0; dr < held.rowspan; dr += 1) for (let dc = 0; dc < held.colspan; dc += 1) head[r + dr][held.column + dc] = { text: '', style };
       head[r][held.column] = { text: held.text, style };
       if (held.colspan > 1 || held.rowspan > 1) merges.push(`${columnLetters(held.column)}${r + 1}:${columnLetters(held.column + held.colspan - 1)}${r + held.rowspan}`);
@@ -193,6 +192,7 @@ export function sheetXml(sheet) {
     rows.push(`<row r="${heads + 1 + r}">${row.map((held, i) => cell(heads + 1 + r, i, held.text, STYLE.cell)).join('')}</row>`);
   });
   const widths = sheet.headers.map((header, i) => {
+    if (sheet.widths?.[i]) return sheet.widths[i];
     let widest = 12;
     for (const text of [header, ...sheet.rows.map((row) => row[i]?.text ?? '')]) {
       for (const line of text.split('\n')) widest = Math.max(widest, line.length + 2);
@@ -203,7 +203,7 @@ export function sheetXml(sheet) {
   return (
     PROLOGUE +
     `<worksheet xmlns="${MAIN}" xmlns:r="${DOCUMENT}">` +
-    `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${heads}" topLeftCell="A${heads + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
+    `<sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="${heads}" topLeftCell="A${heads + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
     '<sheetFormatPr defaultRowHeight="15"/>' +
     `<cols>${cols}</cols>` +
     `<sheetData>${rows.join('')}</sheetData>` +

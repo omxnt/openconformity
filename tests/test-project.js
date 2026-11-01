@@ -9,7 +9,7 @@ import './shim.js';
 import { projectSweep, hiddenContent, unknownContent } from '../app/modules/project.js';
 import { createModel, addEntity } from '../app/modules/model.js';
 import { attributesFor } from '../app/modules/attributes.js';
-import { numbered } from '../app/modules/table-control.js';
+import { numbered } from '../app/modules/fields.js';
 import { ok, equal, deepEqual, summary } from './harness.js';
 
 const MATRIX = 'Risk matrix (ISO/TR 14121-2:2012, 6.2.2)';

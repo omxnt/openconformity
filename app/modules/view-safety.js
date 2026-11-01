@@ -20,8 +20,8 @@
 import { ATTRIBUTES, groupShown } from './attributes.js';
 import { ENTITY_TYPES } from './metamodel.js';
 import { relatedIds } from './queries.js';
-import { tableRows } from './fields.js';
-import { typeColumns, valueCell } from './type-columns.js';
+import { tableRows, numbered } from './fields.js';
+import { typeColumns, valueCell, widthOf } from './type-columns.js';
 
 /**
  * A tab's fields in the order the specification reads them: its own, with
@@ -67,9 +67,9 @@ export function buildSafetyView(model) {
   /** The three columns an entity opens its row with, under a group, each named in full by the last word of its type or the word given. */
   const named3 = (code, group, word = ENTITY_TYPES[code].name.split(' ').at(-1)) => {
     return [
-      { text: `${word} identifier`, group, narrow: true },
-      { text: `${word} designation`, group, narrow: true },
-      { text: `${word} title`, group },
+      { text: `${word} identifier`, group, narrow: true, width: 'identifier' },
+      { text: `${word} designation`, group, narrow: true, width: 'designation' },
+      { text: `${word} title`, group, width: 'title' },
     ];
   };
   const named3Cells = (held) => [held ? { identifier: held.id } : '', text(held, 'reference'), text(held, 'title')];
@@ -80,7 +80,7 @@ export function buildSafetyView(model) {
   };
   /** A type's attribute columns but the designation, the title and a table, grouped by tab, and the cells of one entity under them. */
   const specified = (code) => typeColumns(code).filter((column) => !['reference', 'title', 'runs'].includes(column.key));
-  const attributeColumns = (code) => specified(code).map((column) => ({ text: column.name, group: column.tab }));
+  const attributeColumns = (code) => specified(code).map((column) => ({ text: column.name, group: column.tab, width: column.width }));
   const attributeCells = (code, held) => specified(code).map((column) => (held ? column.cell(values(held)) : ''));
 
   const FUNCTION = 'Safety function';
@@ -92,7 +92,7 @@ export function buildSafetyView(model) {
   const runs = ATTRIBUTES.VER.groups.flatMap((group) => group.attributes).find((definition) => definition.kind === 'table');
 
   /** A tab of one table, one empty row where it has none. */
-  const section = (name, columns, rows) => ({ name, tables: [{ sortable: false, columns, rows: rows.length > 0 ? rows : [{ id: null, cells: columns.map(() => '') }] }] });
+  const section = (name, columns, rows) => ({ name, tables: [{ columns, rows: rows.length > 0 ? rows : [{ id: null, cells: columns.map(() => '') }] }] });
   const sections = [
     section(
       'Risk assessment',
@@ -126,10 +126,10 @@ export function buildSafetyView(model) {
     ),
     section(
       'Results',
-      [...named3('SAF', FUNCTION), ...named3('VER', 'System verification'), ...runs.columns.map((column) => ({ text: column.name, group: 'Run' }))],
+      [...named3('SAF', FUNCTION), ...named3('VER', 'System verification'), ...(numbered(runs) ? [{ text: 'No.', group: 'Run', narrow: true, width: 'number' }] : []), ...runs.columns.map((column) => ({ text: column.name, group: 'Run', width: widthOf(column) }))],
       ordered.flatMap((saf) =>
         unique(requirementsOf(saf).flatMap(verificationsOf)).flatMap((id) =>
-          tableRows(runs, entity(id)?.attributes[runs.key]).map((row) => ({ id: saf.id, cells: [...named3Cells(saf), ...named3Cells(entity(id)), ...row.map((cell, j) => valueCell(runs.columns[j], cell))] }))
+          tableRows(runs, entity(id)?.attributes[runs.key]).map((row, i) => ({ id: saf.id, cells: [...named3Cells(saf), ...named3Cells(entity(id)), ...(numbered(runs) ? [String(i + 1)] : []), ...row.map((cell, j) => valueCell(runs.columns[j], cell))] }))
         )
       )
     ),
