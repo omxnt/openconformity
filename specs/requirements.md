@@ -445,13 +445,13 @@ The software shall present the panes arranged as below.
 
 ---
 
-#### F-APP-001 Small-viewport notice
+#### F-APP-001 Small viewport
 
 `unwanted behaviour`
 
-If the viewport is smaller than the supported viewport, then the software shall display a notice that a desktop-sized screen is required.
+If the viewport is smaller than the supported viewport, then the software shall keep every pane at its floor and scroll the workspace to reach what lies beyond the viewport.
 
-> *Below the supported viewport the multi-pane interface cannot function. A notice is honest about the limitation, where a degraded interface would misrepresent what the software can do.*
+> *Below the supported viewport the panes cannot all be in view at once. Each pane's floor is the least it holds whole, so holding the floors and scrolling keeps the interface usable in pieces, where a notice shut the door and a shrinking layout would clip what the floors protect.*
 
 ---
 

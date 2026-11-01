@@ -269,23 +269,28 @@ export function stripText(group) {
  */
 export function caption(entity) {
   const text = entityLabel(entity) || entity.id;
-  return text.length > 27 ? `${text.slice(0, 26)}…` : text;
+  return text.length > 25 ? `${text.slice(0, 24)}…` : text;
 }
 
-// The box holds three lines of Carbon type at a 16px gutter; the gap
-// between boxes holds a group's strip, one compact line.
-const NODE_WIDTH = 224;
+// The box holds three lines of Carbon type at a 16px gutter, the widest
+// type name ending before the remove button; the gap between boxes
+// holds a group's strip, one compact line. Three boxes and two column
+// gaps are the graph's width, 904, which the editor's form takes too,
+// and with the host's padding the column's floor.
+const NODE_WIDTH = 208;
 const NODE_HEIGHT = 64;
 const ROW_GAP = 24;
 // A group's strip fills the gap under its last shown box.
 const STRIP_HEIGHT = ROW_GAP;
 // The gap is the static worst case: the longest relationship label sits
 // over the guaranteed horizontal with the channel zone reserved.
-const COLUMN_GAP = 176;
+const COLUMN_GAP = 140;
+// The margin above and below the boxes; sideways the host's padding is
+// the margin, so the boxes stand on the form's lines above.
 const MARGIN = 16;
 // The dogleg's stubs: a long horizontal at the neighbour, room for the
 // longest label, and a short one at the subject.
-const NEIGHBOUR_STUB = 112;
+const NEIGHBOUR_STUB = 104;
 const SUBJECT_STUB = 16;
 
 /**
@@ -489,15 +494,6 @@ export function createGraphView({ store, onSelect, onUnrelate }) {
       },
       filter
     );
-    if (picker !== null) {
-      element.appendChild(
-        el('p', {
-          className: 'picking-note',
-          text: 'Picked relationships show as dashed edges. Click one to let it go. In the tree, Shift and click ranges from the last click, Space picks the selected row, and Ctrl or Cmd and A picks all.',
-        })
-      );
-    }
-
     lastFilter = filter;
     if (openedFor !== around.subject.id) {
       opened = new Map();
@@ -513,8 +509,8 @@ export function createGraphView({ store, onSelect, onUnrelate }) {
     const leftSpan = boxSpan(leftSide);
     const rightSpan = boxSpan(rightSide);
     const columnH = Math.max(leftSpan, rightSpan, subjectH);
-    const width = MARGIN * 2 + NODE_WIDTH * 3 + COLUMN_GAP * 2;
-    const centreX = MARGIN + NODE_WIDTH + COLUMN_GAP;
+    const width = NODE_WIDTH * 3 + COLUMN_GAP * 2;
+    const centreX = NODE_WIDTH + COLUMN_GAP;
     const rightX = centreX + NODE_WIDTH + COLUMN_GAP;
     const centreY = MARGIN + (columnH - subjectH) / 2;
     const leftTop = MARGIN + (columnH - leftSpan) / 2;
@@ -563,11 +559,11 @@ export function createGraphView({ store, onSelect, onUnrelate }) {
     const attachAt = (span, side, row) => centreY + attachmentY(row.mid, span, subjectH, subjectHeight(boxes(side)));
     // The shared bend bands, and every label at the same place: centred
     // over its neighbour stub, 6px above its lane.
-    const leftBendA = MARGIN + NODE_WIDTH + NEIGHBOUR_STUB;
+    const leftBendA = NODE_WIDTH + NEIGHBOUR_STUB;
     const leftBendB = centreX - SUBJECT_STUB;
     const rightBendA = centreX + NODE_WIDTH + SUBJECT_STUB;
     const rightBendB = rightX - NEIGHBOUR_STUB;
-    const leftLabelX = MARGIN + NODE_WIDTH + NEIGHBOUR_STUB / 2;
+    const leftLabelX = NODE_WIDTH + NEIGHBOUR_STUB / 2;
     const rightLabelX = rightX - NEIGHBOUR_STUB / 2;
 
     /** What a row's edge says and how. */
@@ -584,14 +580,14 @@ export function createGraphView({ store, onSelect, onUnrelate }) {
     for (const row of leftSide.rows) {
       const y = leftTop + row.y;
       if (row.kind === 'strip') {
-        canvas.appendChild(strip(row.group, MARGIN, y));
+        canvas.appendChild(strip(row.group, 0, y));
         continue;
       }
       const mid = leftTop + row.mid;
       canvas.appendChild(
-        edge({ x1: MARGIN + NODE_WIDTH, y1: mid, bendA: leftBendA, bendB: leftBendB, x2: centreX, y2: attachAt(leftSpan, leftSide, row), labelX: leftLabelX, labelY: mid, ...edgeSpec(row.entry) })
+        edge({ x1: NODE_WIDTH, y1: mid, bendA: leftBendA, bendB: leftBendB, x2: centreX, y2: attachAt(leftSpan, leftSide, row), labelX: leftLabelX, labelY: mid, ...edgeSpec(row.entry) })
       );
-      canvas.appendChild(box(row.entry.other, MARGIN, y, false, row.entry.relationship, row.entry.pending === true));
+      canvas.appendChild(box(row.entry.other, 0, y, false, row.entry.relationship, row.entry.pending === true));
     }
     for (const row of rightSide.rows) {
       const y = rightTop + row.y;

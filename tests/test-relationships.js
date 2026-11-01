@@ -389,8 +389,8 @@ import { ok, equal, deepEqual, summary } from './harness.js';
   entity.attributes.title = 'Short name';
   equal(caption(entity), 'Short name', 'a title within the box rides whole');
   entity.attributes.title = 'A title that runs well past what three lines hold';
-  equal(caption(entity), 'A title that runs well pas…', 'a long one cuts to what the box holds');
-  equal(caption(entity).length, 27, 'at twenty-seven characters');
+  equal(caption(entity), 'A title that runs well p…', 'a long one cuts to what the box holds');
+  equal(caption(entity).length, 25, 'at twenty-five characters');
 }
 
 // --- The orthogonal layout (no requirement) ------------------------------------------

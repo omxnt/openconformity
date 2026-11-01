@@ -293,14 +293,14 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
 // --- V-INS-021 The minimum viewport (F-APP-001, N-CMP-001) -------------------
 
 {
-  ok(sheet.includes('@media screen and (max-width: 998.98px), screen and (max-height: 579.98px)'), 'the notice covers both floors, 999 wide and 580 tall, on a screen and never on paper');
-  ok(page.includes('at least 999 pixels wide and 580 pixels tall'), 'and states both numbers');
+  ok(sheet.includes('min-width: 999px;') && sheet.includes('min-height: 324px;'), 'the page holds both floors, 999 wide and 324 tall');
+  ok(!page.includes('desktop-sized screen') && !sheet.includes('small-viewport'), 'and no notice stands in for the layout');
 }
 
 // --- V-INS-022 Pointer targets (N-ACC-001) -----------------------------------
 
 {
-  ok(sheet.includes('.splitter-vertical::after { inset: 0 -12px;') && sheet.includes('.splitter-horizontal::after { inset: -12px 0;'), 'the splitters take a 25px pointer target around the 1px line');
+  ok(sheet.includes('.splitter-vertical::after { inset: 0 -12px 0 0;') && sheet.includes('.splitter-horizontal::after { inset: 0 0 -12px 0;'), 'the splitters take a 13px pointer target, the 1px line and 12px into the pane that follows, leaving the pane before its scrollbar');
 }
 
 // --- V-INS-023 Text carries AA contrast in both themes (N-ACC-001) -----------

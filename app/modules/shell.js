@@ -344,11 +344,15 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
 
   // --- Splitters -------------------------------------------------------
 
-  /** The editor's floor: the 33px head, the 32px tab bar, the form's 16px padding above and 32px below, and one 57px row of fields. */
-  const EDITOR_FLOOR = 170;
+  /** The editor's floor: the 33px head and the 32px tab bar, the entity named and its tabs in reach, the form scrolling beneath. */
+  const EDITOR_FLOOR = 65;
   /** The navigator's floor and preset: the toolbar, its 4px padding, eight 32px buttons, three 1px dividers with 8px margins, the 2px gaps and the chevron, 341 pixels measured. */
   const NAVIGATOR_FLOOR = 341;
-  /** The column's floor: the relationship pane's head at its widest, while picking, the three tabs at 223px, the 16px gap, and the pick count, the open filter, Cancel and Done at 418px, 657 pixels. */
+  /** The relationship pane's floor: one row in the graph, the 33px head, the host's 16px padding and the graph's 16px margin above and below, a 64px card and its 24px strip. */
+  const RELATIONSHIPS_FLOOR = 185;
+  /** The relationship pane's ceiling: every row a side can hold, ten for a System Element's outgoing side, the head and the paddings at 97px, ten 64px cards, nine 24px gaps and the last strip. */
+  const RELATIONSHIPS_CEILING = 977;
+  /** The column's floor: the relationship pane's head at its widest, while picking, the three tabs at 223px, the 16px gap, and the pick count, the open filter, Cancel and Done at 418px, 657 pixels. The content beneath is the graph's 904 and scrolls inside its pane. */
   const COLUMN_FLOOR = 657;
   /** The splitters' own width. */
   const SPLITTER = 1;
@@ -373,8 +377,9 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
     splitter: columnSplitter,
     sizeAt: (event) => column.getBoundingClientRect().bottom - event.clientY,
     size: () => relationshipsPane.getBoundingClientRect().height,
-    limit: () => column.getBoundingClientRect().height - SPLITTER - EDITOR_FLOOR,
-    minimum: 337,             /* the default, three rows in the graph: the 33px head, the host's 16px padding and the graph's 16px margin above and below, three 64px cards and the two 24px gaps between them; the chevron folds the pane to its head for less */
+    limit: () => Math.min(column.getBoundingClientRect().height - SPLITTER - EDITOR_FLOOR, RELATIONSHIPS_CEILING),
+    minimum: RELATIONSHIPS_FLOOR,
+    locked: () => store.picker() !== null,
     collapsed: () => store.relationshipsCollapsed(),
     collapse: (state) => store.setRelationshipsCollapsed(state),
     preset: 337,

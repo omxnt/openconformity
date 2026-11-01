@@ -304,7 +304,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | Id | Technique | Where | What it checks |
 |---|---|---|---|
 | V-DEM-001 | Drive | [drives.py](../tests/drives.py) | Pane headers are landmarks. Open a project and find the shell bar, the navigator at full height, and the editor over the relationship pane |
-| V-DEM-002 | Drive | [drives.py](../tests/drives.py) | The minimum viewport. Narrow the window below 999 pixels and find the notice |
+| V-DEM-002 | Drive | [drives.py](../tests/drives.py) | The minimum viewport. Narrow the window below 999 by 324 pixels and find every pane at its floor, no notice, and the page scrolling to the rest |
 | V-DEM-003 | Drive | The software in a browser | The tests use an in-memory stand-in for browser storage. Reload the page and find the project, the selection and the expansion |
 | V-DEM-004 | Drive | [drives.py](../tests/drives.py) | Make a change, reload, and find it kept |
 | V-DEM-005 | Drive | [drives.py](../tests/drives.py) | Clear browser data asks, then forgets. Clear browser data forgets everything. Clear stored data, then find no record in the database and no session key in the storage inspector |
@@ -315,7 +315,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-DEM-010 | Drive | The software in a browser | The tab chosen per type: the session's. Create a drawing and find the dialog naming the origin and the diagram |
 | V-DEM-011 | Drive | The software in a browser | The tab chosen per type: the session's. Tick the box, open About, press Forget, and find the dialog on the next edit |
 | V-DEM-012 | Drive | The software in a browser | Walk every row of `specs/shortcuts.md` with the pointer unused |
-| V-DEM-013 | Drive | The software in a browser | The minimum viewport. Work at 999 by 580 pixels and find every pane usable |
+| V-DEM-013 | Drive | The software in a browser | The minimum viewport. Work at 999 by 324 pixels and find every pane usable |
 | V-DEM-014 | Drive | The software in a browser | The file surface stays on the baseline. The pre-paint theme script speaks the store's literals. A browser without IndexedDB. Run the example and a drawing in the current Chrome, Edge, Firefox and Safari |
 | V-DEM-015 | Drive | [drives.py](../tests/drives.py) | Open a project and select nothing. The relationship pane keeps its head, with the Graph, List and Messages tabs live, the filter and Add relationship disabled and the collapse button working, over the empty state that asks for an entity. Fold the pane and find its head a bar holding the chevron alone, then open it again. Select an entity, open the filter, and find its clear button once it holds text, clearing and closing it |
 | V-DEM-016 | Drive | [drives.py](../tests/drives.py) | Collapse a folder, then select one of its entities in the graph, and again from the risk assessment view. Each time the folder opens, the row is highlighted and the tree scrolls it into view |
@@ -415,7 +415,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 
 | Requirement | Title | Activities | Coverage |
 |---|---|---|---|
-| F-APP-001 | Small-viewport notice | V-INS-021, V-DEM-002 | Partly |
+| F-APP-001 | Small viewport | V-INS-021, V-DEM-002 | Partly |
 | F-APP-002 | Direct entry | V-TST-001, V-TST-040, V-INS-018 | Tested |
 | F-SES-001 | Working state | V-TST-038, V-TST-130, V-TST-179, V-TST-133, V-TST-135, V-TST-136, V-TST-137, V-TST-138, V-TST-139, V-TST-140, V-TST-185, V-TST-193, V-TST-141, V-TST-142, V-TST-146, V-TST-147, V-TST-148, V-TST-208, V-DEM-003, V-DEM-025 | Partly |
 | F-SES-002 | Model retention | V-TST-037, V-TST-128, V-TST-131, V-TST-209, V-TST-132, V-TST-135, V-TST-143, V-DEM-004 | Partly |

@@ -26,7 +26,7 @@ The drives and the reviews that verify a requirement where no test can. Each row
 | V-ANA-020 | Review | The files of the repository | `app/assets/marks/favicon.svg` in a light and a dark browser tab | G-IDN-002 |
 | V-ANA-021 | Review | The files of the repository | The tokens in `app/style.css` and the components against Carbon | G-SYS-001 |
 | V-DEM-001 | Drive | [drives.py](../tests/drives.py) | Pane headers are landmarks. Open a project and find the shell bar, the navigator at full height, and the editor over the relationship pane | G-SYS-005 |
-| V-DEM-002 | Drive | [drives.py](../tests/drives.py) | The minimum viewport. Narrow the window below 999 pixels and find the notice | F-APP-001 |
+| V-DEM-002 | Drive | [drives.py](../tests/drives.py) | The minimum viewport. Narrow the window below 999 by 324 pixels and find every pane at its floor, no notice, and the page scrolling to the rest | F-APP-001 |
 | V-DEM-003 | Drive | The software in a browser | The tests use an in-memory stand-in for browser storage. Reload the page and find the project, the selection and the expansion | F-SES-001 |
 | V-DEM-004 | Drive | [drives.py](../tests/drives.py) | Make a change, reload, and find it kept | F-SES-002 |
 | V-DEM-005 | Drive | [drives.py](../tests/drives.py) | Clear browser data asks, then forgets. Clear browser data forgets everything. Clear stored data, then find no record in the database and no session key in the storage inspector | F-SES-003 |
@@ -45,7 +45,7 @@ The drives and the reviews that verify a requirement where no test can. Each row
 | V-ANA-028 | Review | The host's dashboard and its responses | Pane headers are landmarks. Pointer targets. Text carries AA contrast in both themes. The other criteria of WCAG 2.2 AA need an audit in the browser with a screen reader | N-ACC-001 |
 | V-ANA-029 | Review | The files of the repository | One distinct glyph per entity type. Each entity type's icon in the sprite is a distinct shape | N-ACC-002 |
 | V-DEM-012 | Drive | The software in a browser | Walk every row of `specs/shortcuts.md` with the pointer unused | N-ACC-003 |
-| V-DEM-013 | Drive | The software in a browser | The minimum viewport. Work at 999 by 580 pixels and find every pane usable | N-CMP-001 |
+| V-DEM-013 | Drive | The software in a browser | The minimum viewport. Work at 999 by 324 pixels and find every pane usable | N-CMP-001 |
 | V-DEM-014 | Drive | The software in a browser | The file surface stays on the baseline. The pre-paint theme script speaks the store's literals. A browser without IndexedDB. Run the example and a drawing in the current Chrome, Edge, Firefox and Safari | N-CMP-002 |
 | V-DEM-015 | Drive | [drives.py](../tests/drives.py) | Open a project and select nothing. The relationship pane keeps its head, with the Graph, List and Messages tabs live, the filter and Add relationship disabled and the collapse button working, over the empty state that asks for an entity. Fold the pane and find its head a bar holding the chevron alone, then open it again. Select an entity, open the filter, and find its clear button once it holds text, clearing and closing it | F-WSP-003, N-ACC-001 |
 | V-DEM-016 | Drive | [drives.py](../tests/drives.py) | Collapse a folder, then select one of its entities in the graph, and again from the risk assessment view. Each time the folder opens, the row is highlighted and the tree scrolls it into view | F-WSP-001, F-WSP-003 |

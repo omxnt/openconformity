@@ -177,6 +177,13 @@ body {
   background: var(--layer);
   display: flex;
   flex-direction: column;
+  /* The supported viewport is 999 by 324, the sums of the floors: across,
+     the 341px navigator, the 1px splitter and the 657px column; down, the
+     48px shell bar, the 65px editor floor, the 1px splitter, the 185px
+     relationships floor and the 25px status bar. A smaller window scrolls
+     the page to reach what lies beyond it, the panes holding their floors. */
+  min-width: 999px;
+  min-height: 324px;
   overflow: hidden;
 }
 
@@ -360,7 +367,7 @@ body {
   display: flex;
   align-items: center;
   gap: 16px;                /* $spacing-05 */
-  height: 24px;
+  height: 25px;             /* the messages button's 24px and the border, as a pane head is a button and its border */
   padding: 0 16px;          /* $spacing-05 */
   font-size: 12px;          /* $label-01 */
   line-height: 16px;
@@ -420,11 +427,11 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-width: 657px;  /* the relationship pane's head at its widest, while picking: the three tabs, the gap, the pick count, the open filter, Cancel and Done, the parts in shell.js */
+  min-width: 657px;  /* the relationship pane's head at its widest, while picking, the parts in shell.js; the content beneath scrolls inside its pane */
 }
 
-.pane-editor { flex: 1 1 0; min-height: 170px; }  /* the splitter reserves the same 170px, head, tab bar, the form's padding and one row of fields; a zero basis lets the editor yield down to it */
-.pane-relationships { flex: 0 1 var(--relationships-height, 337px); min-height: 337px; }  /* the pane is never smaller than its default, three rows in the graph, the splitter in shell.js saying the parts */
+.pane-editor { flex: 1 1 0; min-height: 65px; }  /* the splitter reserves the same 65px, the head and the tab bar; a zero basis lets the editor yield down to it */
+.pane-relationships { flex: 0 1 var(--relationships-height, 337px); min-height: 185px; max-height: 977px; }  /* one graph row with its strip at the least, every row a side can hold at the most, the default three rows, the splitter in shell.js saying the parts */
 /* Collapsed, the pane is its head alone: the body goes and the editor takes the height. */
 .pane-relationships.collapsed { flex: none; min-height: 0; }
 .pane-relationships.collapsed .pane-body { display: none; }
@@ -459,6 +466,10 @@ body {
 .pane-body { flex: 1; overflow: auto; transition: opacity var(--motion-fast) var(--motion-standard); }
 /* A pane a mode has made inert stands at the disabled strength, the quarter a row the picking cannot take or a graph node not pending already stands at: the navigator and the relationship pane under an edit, the editor under a picking. The shell writes the open mode onto the workspace. */
 .workspace[data-mode="editing"] #navigator-body, .workspace[data-mode="editing"] #relationships-body, .workspace[data-mode="picking"] #editor-body { opacity: 0.25; }
+/* Picking owns the relationship pane as it owns the navigator: the pane takes its ceiling, or what the column has above the editor's floor, and the splitter is locked until Done or Cancel. */
+.workspace[data-mode="picking"] .pane-relationships { flex-basis: 977px; }
+.workspace[data-mode="picking"] #splitter-column, .workspace[data-mode="picking"] #splitter-column:hover, .workspace[data-mode="picking"] #splitter-column:focus-visible { cursor: default; background: var(--border-subtle); box-shadow: none; }
+.workspace[data-mode="picking"] #splitter-column::after { cursor: default; }
 
 /* Where nothing is yet: what this place holds, and the way to put the
    first thing in it. Carbon's empty state, at productive scale. */
@@ -819,12 +830,14 @@ select.field-input[size] {
    Carbon's line tabs at the navigator filter bar's 32px, so the two
    bars run level across the gutter; the cells scroll beneath. */
 .pane-editor .pane-body { display: flex; flex-direction: column; overflow: hidden; }
-.pane-editor .form { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 16px 16px 32px; }  /* $spacing-05, $spacing-07 */
+.pane-editor .form { flex: 1 1 auto; min-height: 0; overflow: auto; }  /* the padding sits on the cells inside, so the box can shrink to nothing and its bars stay on its edges to the end */
 .cells {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px 32px;           /* $spacing-06 between fields in a side panel, $spacing-07 */
-  max-width: 960px;
+  box-sizing: content-box;
+  padding: 16px 16px 32px;  /* $spacing-05, $spacing-07, the form's gutter carried by its content */
+  width: 904px;             /* the graph's width beneath, three 208px cards and two 140px gaps, at every window size, so the two panes' content ends on one line and the form scrolls inside its pane as the graph does */
 }
 .cells[hidden] { display: none; }
 .cell { min-width: 0; }
@@ -1286,8 +1299,7 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 
 .tree-row.picker-subject { background: var(--layer-accent); }
 
-/* The picks land in the table as provisional rows: pending-styled, the
-   check leading the far end, the unpick where the unlink would be. */
+/* The one note picking keeps, when nothing in the model can take a relationship with the subject. The picks land in the table as provisional rows: pending-styled, the check leading the far end, the unpick where the unlink would be. */
 .picking-note {
   font-size: 12px;          /* $helper-text-01 */
   letter-spacing: 0.32px;
@@ -1386,7 +1398,7 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .library-row .pick { position: relative; display: flex; align-items: center; cursor: pointer; }
 .library-row input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 .library-row .row-title { overflow: hidden; text-overflow: ellipsis; }
-.library-preview .cells { grid-template-columns: minmax(0, 1fr); }  /* one column, the preview being narrow */
+.library-preview .cells { grid-template-columns: minmax(0, 1fr); width: auto; }  /* one column at the preview's own width, the preview being narrow */
 .library-preview .tabs { overflow-x: auto; scrollbar-width: none; }  /* a tab row wider than the preview scrolls */
 .library-note { margin: 0; padding: 16px; color: var(--text-second); }  /* $spacing-05 */
 
@@ -1578,18 +1590,19 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .splitter {
   flex: none;
   position: relative;
+  z-index: 2;               /* above a table's sticky header beside it, which stands at 1, so the line is hit and its glow whole */
   background: var(--border-subtle);  /* the divider between two panes, the border a side panel carries against the content */
   transition: background-color var(--motion-fast) var(--motion-standard);
 }
 .splitter-vertical { width: 1px; cursor: col-resize; }  /* the divider is Carbon's 1px line, the grab area the 24px around it */
 .splitter-horizontal { height: 1px; cursor: row-resize; }
 
-/* The pointer target is 24px across (WCAG 2.5.8); the drawn bar stays 4px. */
+/* The pointer target is the line and 12px past it into the pane that follows; the pane before keeps its own edge, where its scrollbar lies. */
 .splitter::after { content: ''; position: absolute; }
-.splitter-vertical::after { inset: 0 -12px; cursor: col-resize; }
-.splitter-horizontal::after { inset: -12px 0; cursor: row-resize; }
-.splitter:hover, .splitter:focus-visible { background: var(--accent); box-shadow: 0 0 0 1px var(--accent); outline: none; z-index: 1; }
-.splitter.dragging { background: var(--accent); box-shadow: 0 0 0 1px var(--accent); z-index: 1; }
+.splitter-vertical::after { inset: 0 -12px 0 0; cursor: col-resize; }
+.splitter-horizontal::after { inset: 0 0 -12px 0; cursor: row-resize; }
+.splitter:hover, .splitter:focus-visible { background: var(--accent); box-shadow: 0 0 0 1px var(--accent); outline: none; z-index: 3; }
+.splitter.dragging { background: var(--accent); box-shadow: 0 0 0 1px var(--accent); z-index: 3; }
 
 /* ---------- Overlay ---------- */
 
@@ -1698,37 +1711,7 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .toast-close:hover { background: var(--hover); }
 .toast-close:active { background: var(--active); }
 
-/* ---------- Small viewport ---------- */
-
-.small-viewport {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  overflow: auto;
-  background: var(--background);
-}
-
-/* The supported viewport is 999 by 580, the sums of the floors: across,
-   the 341px navigator, the 1px splitter and the 657px column; down, the
-   48px shell bar, the 170px editor floor, the 1px splitter, the 337px
-   relationships floor and the 24px status bar. */
-@media screen and (max-width: 998.98px), screen and (max-height: 579.98px) {
-  .small-viewport {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 32px;          /* $spacing-08 */
-  }
-}
-
-.small-viewport-panel { max-width: 420px; display: grid; gap: 16px; justify-items: start; }
-.small-viewport-panel h1 {
-  font-size: 20px;          /* $heading-03 */
-  line-height: 1.4;
-  font-weight: 400;
-}
-.small-viewport-panel p { color: var(--text-second); }
+/* The wordmark on the not-found page, in the text colour over the page. */
 .wordmark-page { color: var(--text); height: 16px; }
 
 /* The not-found page, served by the host for an unknown path. */

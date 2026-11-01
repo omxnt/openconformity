@@ -472,18 +472,9 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
     const tables = relationshipTables(store.model(), subject.id, picker);
     const empty = tables.outgoing.length === 0 && tables.incoming.length === 0 && tables.stale.length === 0;
 
-    if (picking) {
-      const offered = pickerCandidates(store.model(), picker).size;
-      listHost.appendChild(
-        el('p', {
-          className: 'picking-note',
-          text:
-            offered === 0
-              ? `Nothing in the model can take a relationship with ${subject.id} yet.`
-              : `${offered} ${offered === 1 ? 'row offers itself' : 'rows offer themselves'} in the navigator; the rest are dimmed. Picking again lets go.`,
-        })
-      );
-    } else if (empty) {
+    if (picking && pickerCandidates(store.model(), picker).size === 0) {
+      listHost.appendChild(el('p', { className: 'picking-note', text: `Nothing in the model can take a relationship with ${subject.id} yet.` }));
+    } else if (!picking && empty) {
       listHost.appendChild(
         addEnabled()
           ? emptyState('No relationships', `${subject.id} is not related to anything yet.`, { label: 'Add relationship', icon: 'i-add-relationship', onPick: onAdd })

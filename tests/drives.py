@@ -232,13 +232,23 @@ def drive_001(page):
 
 
 def drive_002(page):
-    page.viewport(800, 600)
+    page.viewport(800, 300)
     page.eval(script("""
-      must(getComputedStyle(document.querySelector('.small-viewport')).display !== 'none', 'the notice shows below 999 pixels');
-      must(document.querySelector('.small-viewport h1').textContent.includes('desktop-sized screen'), 'and says a desktop-sized screen is required');
+      await loadExample();
+      const doc = document.documentElement;
+      must(doc.scrollWidth >= 999 && doc.scrollHeight >= 324, 'below the supported viewport the page keeps the floors and scrolls: ' + doc.scrollWidth + ' by ' + doc.scrollHeight);
+      must(!document.querySelector('.small-viewport'), 'and no notice stands in the way');
+      must(Math.round(document.querySelector('#pane-navigator').getBoundingClientRect().width) === 341 && Math.round(document.querySelector('#workspace-column').getBoundingClientRect().width) === 657, 'the navigator and the column hold their floors');
+      const form = document.querySelector('#pane-editor .form');
+      must(form.scrollWidth === 936 && form.scrollWidth > form.clientWidth, 'the form keeps the width of the graph with its gutter and scrolls inside its pane');
+      const heights = [document.querySelector('#pane-editor'), document.querySelector('#pane-relationships')].map((pane) => Math.round(pane.getBoundingClientRect().height));
+      must(heights[0] === 65 && heights[1] === 185, 'and so do the editor and the relationship pane: ' + heights.join(' and '));
+      window.scrollTo(999, 324); await wait(100);
+      must(window.scrollX > 0 && window.scrollY > 0, 'and the page scrolls both ways to reach the rest');
+      window.scrollTo(0, 0);
     """))
     page.viewport(1400, 900)
-    page.eval(script("must(getComputedStyle(document.querySelector('.small-viewport')).display === 'none', 'and hides again at the supported size');"))
+    page.eval(script("must(document.documentElement.scrollWidth === window.innerWidth && document.documentElement.scrollHeight === window.innerHeight, 'and at the supported size nothing scrolls');"))
 
 
 def drive_004(page):
@@ -570,10 +580,17 @@ def drive_025(page):
       [...document.querySelectorAll('#pane-relationships button')].find((b) => (b.getAttribute('aria-label') || '').startsWith('Add relationship')).click(); await wait(400);
       must(!folded() && document.querySelectorAll('.tree-row.pickable').length > 0, 'Add relationship opens the navigator with the candidates pickable');
       must(document.querySelector('#navigator-toolbar .pane-collapse').disabled && !document.querySelector('#pane-relationships .pane-collapse'), 'and neither pane offers its chevron while picking, the navigator chevron disabled and the head without one');
+      const column = document.querySelector('#workspace-column').getBoundingClientRect().height;
+      const ceiling = Math.min(977, column - 1 - 65);
+      const relHeight = () => Math.round(document.querySelector('#pane-relationships').getBoundingClientRect().height);
+      must(relHeight() === Math.round(ceiling), 'the relationship pane takes its ceiling while picking: ' + relHeight() + ' of ' + Math.round(ceiling));
+      const columnSplitter = document.querySelector('#splitter-column'); columnSplitter.focus(); key(columnSplitter, { key: 'ArrowDown' }); key(columnSplitter, { key: 'ArrowDown' }); await wait(200);
+      must(relHeight() === Math.round(ceiling), 'and the splitter is locked');
       document.querySelector('#pane-relationships .pane-head button:last-child').focus();
       must([...document.querySelectorAll('#pane-relationships .pane-head button')].map((b) => b.textContent.trim()).slice(-2).join() === 'Cancel,Done', 'Cancel and Done end the head');
       key(document.body, { key: 'Escape' }); await wait(300);
       must(!document.querySelector('#navigator-toolbar .pane-collapse').disabled && document.querySelector('#pane-relationships .pane-collapse'), 'both chevrons are back once the picking ends');
+      must(relHeight() === 337, 'and the pane is back at its height: ' + relHeight());
       await fold();
       await menu('Edit', 'Delete entity'); await wait(400);
       must(!folded() && dialogTitle() !== null, 'an action on the folded selection opens the navigator before it asks: ' + dialogTitle());
@@ -710,7 +727,7 @@ def drive_030(page):
 
 DRIVES = [
     ('V-DEM-001', 'Pane headers are landmarks', drive_001),
-    ('V-DEM-002', 'The minimum viewport notice', drive_002),
+    ('V-DEM-002', 'The minimum viewport', drive_002),
     ('V-DEM-004', 'A change survives a reload', drive_004),
     ('V-DEM-005', 'Clear stored data asks, then forgets', drive_005),
     ('V-DEM-006', 'A selected entity shows its attributes', drive_006),
