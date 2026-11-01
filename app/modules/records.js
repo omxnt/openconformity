@@ -235,12 +235,26 @@ export function findings(model) {
 }
 
 /**
- * The messages' summary as the status bar says it: how many there are,
- * "3 messages"; empty with nothing to say.
+ * The messages' summary as the status bar says it: the tab it opens
+ * with how many there are, "Messages (3)"; empty with nothing to say.
  * @param {Finding[]} found
  */
 export function messagesText(found) {
-  return found.length === 0 ? '' : plural(found.length, 'message');
+  return found.length === 0 ? '' : `Messages (${found.length})`;
+}
+
+/**
+ * The kinds among a set of findings, the worst first, for the glyphs the
+ * status bar wears: error where any entity is removed, warning where any
+ * changed, information where any is added.
+ * @param {Finding[]} found
+ * @returns {Array<'error'|'warning'|'info'>}
+ */
+export function kindsOf(found) {
+  const kinds = new Set(found.map(({ entry }) => kindOf(entry.state)));
+  /** @type {Array<'error'|'warning'|'info'>} */
+  const order = ['error', 'warning', 'info'];
+  return order.filter((kind) => kinds.has(kind));
 }
 
 /**

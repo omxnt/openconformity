@@ -690,7 +690,9 @@ def drive_028(page):
       entity.click(); await wait(300);
       const tabs = () => [...document.querySelectorAll('#pane-relationships .head-tabs .tab')].map((t) => t.textContent);
       must(tabs().join() === 'Graph,List,Messages', 'the relationship pane offers Graph, List and Messages: ' + tabs().join());
-      document.querySelector('#status-messages').click(); await wait(400);
+      const corner = document.querySelector('#status-messages');
+      must(corner.textContent.trim() === 'Messages (2)' && [...corner.querySelectorAll('.status-icon')].map((g) => g.classList[2]).join() === 'kind-error,kind-info', 'the status bar names the tab with the count and wears one glyph per kind, the worst first: ' + corner.textContent.trim());
+      corner.click(); await wait(400);
       const selected = () => document.querySelector('#pane-relationships .head-tabs .tab[aria-selected="true"]')?.textContent;
       const messagesShown = () => { const t = document.querySelector('#pane-relationships .table.messages'); return Boolean(t) && !t.closest('[hidden]'); };
       must(selected() === 'Messages' && messagesShown(), 'the status bar opens the Messages tab with its table: ' + selected());

@@ -772,7 +772,7 @@ async function restored(retention, storage = fakeStorage(), session = null) {
   equal(retention.records.get('project').project.entities.length, 3, 'and writes the whole state');
 }
 
-// --- V-TST-217 The metamodel open is session state needing no project (F-SES-001) ----
+// --- V-TST-217 The metamodel open needs no project and never outlives a reload (F-SES-001) ----
 
 {
   const session = fakeStorage();
@@ -788,12 +788,11 @@ async function restored(retention, storage = fakeStorage(), session = null) {
   equal(notified, 1, 'and every surface is told');
   store.openMetamodel();
   equal(notified, 1, 'opening it again is nothing');
-  equal(session.read('openconformity.metamodel'), '1', 'the browser session keeps it');
+  equal(session.read('openconformity.metamodel'), null, 'the browser session never keeps it');
   const second = await restored(retention, fakeStorage(), session);
-  equal(second.metamodel(), true, 'a reload returns to it');
+  equal(second.metamodel(), false, 'so a reload closes it');
   store.closeMetamodel();
   equal(store.metamodel(), false, 'closed');
-  equal(session.read('openconformity.metamodel'), null, 'and forgotten by the session');
   store.openMetamodel();
   store.clearBrowserData();
   equal(store.metamodel(), false, 'clearing the browser data closes it');

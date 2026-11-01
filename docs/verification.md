@@ -235,7 +235,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-TST-141 | Headless | [test-store.js](../tests/test-store.js) | Picker mode is never persisted |
 | V-TST-142 | Headless | [test-store.js](../tests/test-store.js) | The open view is session state with a way back |
 | V-TST-143 | Headless | [test-store.js](../tests/test-store.js) | A failing persist |
-| V-TST-217 | Headless | [test-store.js](../tests/test-store.js) | The metamodel open is session state needing no project |
+| V-TST-217 | Headless | [test-store.js](../tests/test-store.js) | The metamodel open needs no project and never outlives a reload |
 | V-TST-144 | Headless | [test-store.js](../tests/test-store.js) | A browser without IndexedDB |
 | V-TST-145 | Headless | [test-store.js](../tests/test-store.js) | The storage nearly full is told |
 | V-TST-146 | Headless | [test-store.js](../tests/test-store.js) | The project row's expansion is session state |

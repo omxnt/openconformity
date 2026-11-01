@@ -392,7 +392,7 @@ body {
   align-items: center;
   gap: 16px;                /* $spacing-05 */
   height: 25px;             /* the messages button's 24px and the border, as a pane head is a button and its border */
-  padding: 0 16px;          /* $spacing-05 */
+  padding: 0 0 0 16px;      /* $spacing-05, the messages flush with the right edge as a head's buttons are */
   font-size: 12px;          /* $label-01 */
   line-height: 16px;
   letter-spacing: 0.32px;
@@ -408,13 +408,16 @@ body {
   gap: 4px;                 /* $spacing-02 */
   height: 24px;
   margin-left: auto;
-  padding: 0 8px;           /* $spacing-03 */
+  padding: 0 16px;          /* $spacing-05 */
   border: 0;
   background: none;
   color: var(--text);
   font: inherit;
   cursor: pointer;
 }
+.status-messages .status-icon.kind-error { color: var(--danger); }  /* one glyph per kind among the messages, in the kind's support colour */
+.status-messages .status-icon.kind-warning { color: var(--support-warning); }
+.status-messages .status-icon.kind-info { color: var(--support-info); }
 .status-messages:hover { background: var(--hover); }
 .status-messages:active { background: var(--active); }
 .status-messages[hidden] { display: none; }
@@ -1410,12 +1413,13 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .library-side { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .library-side.library-tree { flex: 0 0 341px; }  /* the split in shell.js sets the tree's and the preview's sizes */
 .library-list { flex: 1; min-height: 0; overflow: auto; padding: 4px 0; }  /* $spacing-02, the navigator's tree padding, so the two trees' rows stand level */
-.library-preview { flex: 1; min-height: 0; overflow: auto; padding-bottom: 16px; }  /* $spacing-05 */
+.library-preview { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }  /* the form inside fills it and scrolls, as the editor's does, its bars on the pane's edges */
+.library-preview .form { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .library-preview-head { display: flex; align-items: center; height: 32px; padding: 0 16px; color: var(--text-second); background: var(--layer); border-bottom: 1px solid var(--border-subtle); }
 .library-preview-head .pane-head-name { min-width: 0; color: var(--text); }  /* $spacing-07, $spacing-05, $heading-compact-01 */
 /* The select-all box in a picker's head, with the count beside it: what is shown picked or cleared as one. */
 .head-count { color: var(--text-second); }
-.library-row { display: flex; align-items: center; gap: 8px; height: var(--row); padding-right: 16px; white-space: nowrap; cursor: default; }  /* $spacing-03, $spacing-05 */
+.library-row { display: flex; align-items: center; gap: 8px; width: max-content; min-width: 100%; height: var(--row); padding-right: 16px; white-space: nowrap; cursor: default; }  /* $spacing-03, $spacing-05; a long row widens the list and it scrolls, as the navigator's tree does */
 .library-row:hover { background: var(--hover); }
 .library-row.highlighted { background: var(--layer-accent); }
 .library-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
@@ -1423,8 +1427,6 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .library-row.catalogue .row-title { font-weight: 600; color: var(--text); }  /* $heading-compact-01, the group row */
 .library-row .pick { position: relative; display: flex; align-items: center; cursor: pointer; }
 .library-row input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
-.library-row .row-title { overflow: hidden; text-overflow: ellipsis; }
-.library-preview .cells { grid-template-columns: minmax(0, 1fr); width: auto; }  /* one column at the preview's own width, the preview being narrow */
 .library-preview .tabs { overflow-x: auto; scrollbar-width: none; }  /* a tab row wider than the preview scrolls */
 .library-note { margin: 0; padding: 16px; color: var(--text-second); }  /* $spacing-05 */
 

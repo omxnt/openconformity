@@ -5,7 +5,7 @@
  */
 
 import './shim.js';
-import { recordOf, recordedStates, recordWritten, findings, messagesText, sizeText, tabNameOf, eventText, staleText, nounOf, reviewedRecord, kindOf, digestOf, digestsOf, digestKeyOf, fillDigests } from '../app/modules/records.js';
+import { recordOf, recordedStates, recordWritten, findings, messagesText, sizeText, tabNameOf, eventText, staleText, nounOf, reviewedRecord, kindOf, kindsOf, digestOf, digestsOf, digestKeyOf, fillDigests } from '../app/modules/records.js';
 import { createModel, addEntity, relate, unrelate, removeEntity } from '../app/modules/model.js';
 import { groupsOf } from '../app/modules/attributes.js';
 import { ok, equal, deepEqual, summary } from './harness.js';
@@ -80,13 +80,15 @@ equal(tabNameOf('HAZ', 'title'), null, 'and the title on the first tab, which ha
   deepEqual([found[0].entry.id, found[0].entry.state], [guard, 'unlinked'], 'carrying the entry and its state');
   equal(found[0].text, `${guard} was removed since the last review.`, 'and the message the tab shows');
   equal(found[0].label, 'Moving parts', "with the entity's label");
-  equal(messagesText(found), '1 message', 'which the status bar counts');
+  equal(messagesText(found), 'Messages (1)', 'which the status bar counts, naming the tab it opens');
+  deepEqual(kindsOf(found), ['error'], 'and wears the kind among them');
 
   relate(model, 'prm-reduces-risk-of-scn', guard, scn);
   found = findings(model);
   deepEqual(found.map(({ id }) => id), [haz, scn], 'a measure related since the rating is a finding on the scenario, in the model\'s order');
   deepEqual([found[1].entry.id, found[1].entry.state], [guard, 'added'], 'the measure as added, the recorded one still linked being no event');
-  equal(messagesText(found), '2 messages', 'one per event');
+  equal(messagesText(found), 'Messages (2)', 'one per event');
+  deepEqual(kindsOf(found), ['error', 'info'], 'the kinds among them, the worst first');
 
   removeEntity(model, interlock);
   found = findings(model);
@@ -122,7 +124,7 @@ equal(tabNameOf('HAZ', 'title'), null, 'and the title on the first tab, which ha
   model.nodes.get(scn).attributes.measures = recordOf([interlock]);
 
   const other = addEntity(model, 'SCN', { attributes: { title: 'Second', residualRating: 'Low', measures: recordOf([guard]) } }).entity.id;
-  equal(messagesText(findings(model)), '4 messages', 'and pluralises past one');
+  equal(messagesText(findings(model)), 'Messages (4)', 'and counts on');
   equal(sizeText(createModel()), '0 entities and 0 relationships', 'an empty model counts as such');
   ok(other, 'the second scenario stands');
 }

@@ -7,8 +7,8 @@
 
 import { openMenu } from './menu.js';
 import { PHASE } from './version.js';
-import { findings, messagesText, sizeText } from './records.js';
-import { el, tooltipOn } from './dom.js';
+import { findings, messagesText, kindsOf, sizeText } from './records.js';
+import { el, icon, tooltipOn } from './dom.js';
 import { notice as paneNotice } from './pane.js';
 import { createSplit } from './split.js';
 
@@ -247,7 +247,7 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
   // everything leaves it, the launch glyph marks each external link,
   // and the email stands apart the way the demo held it.
   menubarMenu(helpButton, 'Help', () => [
-    ...actions.filter((action) => action.menubar && action.group === 'help').map((action) => actionItem(action, helpButton)),
+    ...actions.filter((action) => action.menubar && action.group === 'help').map((action) => ({ ...actionItem(action, helpButton), ...(action.checked ? { checked: action.checked() } : {}) })),
     { separator: true },
     { label: 'Project site', icon: 'i-launch', onPick: () => openLink('https://openconformity.org') },
     { label: 'Source on GitHub', icon: 'i-launch', onPick: () => openLink('https://github.com/omxnt/openconformity') },
@@ -341,6 +341,13 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
     const found = findings(model);
     statusMessages.hidden = found.length === 0;
     statusMessagesText.textContent = messagesText(found);
+    for (const stale of statusMessages.querySelectorAll('.status-icon')) stale.remove();
+    const glyphs = { error: 'i-error', warning: 'i-warning-circle', info: 'i-information' };
+    for (const kind of kindsOf(found).reverse()) {
+      const glyph = icon(glyphs[kind]);
+      glyph.classList.add('status-icon', `kind-${kind}`);
+      statusMessages.prepend(glyph);
+    }
   }
 
   // --- Splitters -------------------------------------------------------
