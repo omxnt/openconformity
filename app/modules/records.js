@@ -13,17 +13,43 @@ import { plural, listed } from './text.js';
 import { typeOf, groupsOf, isOutcome, isRationale } from './attributes.js';
 import { entityLabel, relatedIds } from './queries.js';
 
-/** What an entry out of step with the record says beneath its label, by state, given the name of the group that wrote the record. */
-export const staleText = (recorded) => ({ unlinked: `Removed since the ${recorded.toLowerCase()}.`, deleted: `Deleted since the ${recorded.toLowerCase()}.`, added: `Added since the ${recorded.toLowerCase()}.` });
+/** What an entry out of step with the record says beneath its label, by state: one pattern, what happened since the last review, a deleted entity reading as removed, since to the reader it is the same fact. */
+export const staleText = () => ({ unlinked: 'Removed since the last review.', deleted: 'Removed since the last review.', added: 'Added since the last review.' });
 
 /**
- * What the notification at the top of a tab says once a record on it no
- * longer matches: what changed as its title, and what to review.
- * @param {{ name: string, recorded: string }} definition
- * @returns {{ title: string, text: string }}
+ * What one event says, in the Messages tab and as the title of the
+ * notification under the tab: the entity and what happened to it,
+ * "PRM-008 was removed since the last review.", the tag's note in a
+ * sentence.
+ * @param {{ id: string, state: string }} entry  an entry of the record out of step
  */
-/** @param {{ name: string, recorded?: string }} definition  the record's definition */
-export const reviewText = (definition) => ({ title: `The ${definition.name.toLowerCase()} changed`, text: `Review the ${definition.recorded.toLowerCase()} and what rests on it.` });
+export const eventText = (entry) => `${entry.id} was ${entry.state === 'added' ? 'added' : 'removed'} since the last review.`;
+
+/**
+ * The kind an event's message and notification wear: error where the
+ * entity is removed, information where it is added.
+ * @param {string} state
+ * @returns {'info'|'error'}
+ */
+export const kindOf = (state) => (state === 'added' ? 'info' : 'error');
+
+/**
+ * The record once one of its events is marked reviewed: the entity
+ * added since is written in, the one removed since is struck out, and
+ * the rest stands as it was, so the record matches again when every
+ * event is reviewed.
+ * @param {string|undefined} record
+ * @param {import('./model.js').Model} model
+ * @param {string} subjectId
+ * @param {string} relationship
+ * @param {string} entryId  the entity whose event is reviewed
+ */
+export function reviewedRecord(record, model, subjectId, relationship, entryId) {
+  const named = new Set(String(record ?? '').split(';').map((held) => held.trim()).filter(Boolean));
+  if (relatedIds(model, subjectId, relationship).includes(entryId)) named.add(entryId);
+  else named.delete(entryId);
+  return recordOf([...named]);
+}
 
 /** A record of entities as it is stored: the identifiers in ascending order, parted by semicolons. */
 export const recordOf = (ids) => [...new Set(ids)].sort().join('; ');
@@ -72,9 +98,6 @@ export function recordWritten(code, definition, values) {
 /** The noun an entity type goes by in a sentence: the last word of its name, hazard, scenario. */
 export const nounOf = (code) => (ENTITY_TYPES[code]?.name ?? 'entity').split(' ').at(-1).toLowerCase();
 
-/** What a record's cell says beneath it once the record no longer matches, naming the entity the record belongs to. */
-export const changedText = (definition, code) => `The ${definition.name.toLowerCase()} have changed since the ${nounOf(code)}'s ${definition.recorded.toLowerCase()}.`;
-
 /**
  * The tab an attribute stands on, by the name of the tab group that
  * holds it, at any depth; null for one on the first tab.
@@ -93,14 +116,15 @@ export function tabNameOf(code, key) {
  * @property {string} type
  * @property {string} label
  * @property {import('./attributes.js').AttributeDefinition} definition  the record
- * @property {ReturnType<typeof recordedStates>} states
+ * @property {ReturnType<typeof recordedStates>[number]} entry  the entity out of step, with its state
  * @property {string} text
  */
 
 /**
- * Every record in the model that no longer matches what is related: a
- * written record naming an entity since unlinked or deleted, or missing
- * one since related. One finding per record, in the model's order.
+ * Every event in the model since a record was reviewed: an entity a
+ * written record names since unlinked or deleted, or one related since
+ * that it does not name. One finding per event, in the model's order,
+ * the record's entries in theirs.
  * @param {import('./model.js').Model} model
  * @returns {Finding[]}
  */
@@ -113,9 +137,10 @@ export function findings(model) {
     if (node.kind !== 'entity') continue;
     for (const { code, definition } of records) {
       if (node.type !== code || !recordWritten(code, definition, node.attributes)) continue;
-      const states = recordedStates(node.attributes[definition.key], model, node.id, definition.relationship);
-      if (!states.some((held) => held.state !== 'linked')) continue;
-      found.push({ id: node.id, type: node.type, label: entityLabel(node), definition, states, text: changedText(definition, code) });
+      for (const entry of recordedStates(node.attributes[definition.key], model, node.id, definition.relationship)) {
+        if (entry.state === 'linked') continue;
+        found.push({ id: node.id, type: node.type, label: entityLabel(node), definition, entry, text: eventText(entry) });
+      }
     }
   }
   return found;

@@ -17,7 +17,7 @@ import { ENTITY_TYPES } from './metamodel.js';
 import { TYPE_ICONS, FOLDER_ICON, PROJECT_ICON } from './icons.js';
 import { el, icon, tabKeys, tooltipTag, tooltipOn } from './dom.js';
 import { entityLabel, projectLabel, relatedIds } from './queries.js';
-import { staleText, recordOf, recordedStates, recordWritten, reviewText } from './records.js';
+import { staleText, recordOf, recordedStates, recordWritten, reviewedRecord, eventText, kindOf } from './records.js';
 import { emptyState, notice } from './pane.js';
 import { ratingCell } from './rating-cell.js';
 import { drawingCell } from './drawing-cell.js';
@@ -39,7 +39,7 @@ const NAME_AFTER = 2;
  * @param {HTMLElement} context.head
  * @param {HTMLElement} context.body
  * @param {ReturnType<import('./drawing-editor.js').createDrawingSurface>} [context.drawingSurface]  the pane over the workspace a diagram is edited on
- * @param {(id: string, definition: Object) => void} [context.onReview]  a changed record marked reviewed in view: written afresh from what is related now
+ * @param {(id: string, definition: Object, entryId: string) => void} [context.onReview]  an event on a record marked reviewed in view
  * @param {ReturnType<import('./dialog.js').createDialogs>} [context.dialogs]  the dialogs a rating, a drawing and a table open
  * @param {ReturnType<import('./overlay.js').createOverlay>} [context.overlay]  the overlay a multiselect stacks on
  * @param {(id: string, values: Object<string, string>) => boolean} context.onSave
@@ -326,11 +326,11 @@ export function createEditor({
       : (subject === null ? [] : relatedIds(model, subject, definition.relationship)).map((id) => ({ id, label: entityLabel(/** @type {import('./model.js').Entity} */ (nodeOf(model, id))), state: /** @type {const} */ ('linked') }));
     if (states.length === 0) return el('div', { className: 'cell-value empty', text: '–' });
     const glyph = (state) => {
-      const held = icon(state === 'added' ? 'i-information' : 'i-warning-circle');
+      const held = icon(state === 'added' ? 'i-information' : 'i-error');
       held.classList.add('status-icon');
       return held;
     };
-    const words = staleText(definition.recorded);
+    const words = staleText();
     const tags = states.map(({ id, label, state }, i) =>
       tooltipTag(
         state === 'linked' ? 'tag' : `tag ${state}`,
@@ -358,25 +358,23 @@ export function createEditor({
     for (const definition of definitionOfKey.values()) {
       if (definition.kind !== 'entities' || !definition.recorded) continue;
       if (!recordWritten(current?.type ?? '', definition, values)) continue;
-      const states = recordedStates(values[definition.key] ?? '', store.model(), subject, definition.relationship);
-      if (!states.some(({ state }) => state !== 'linked')) continue;
       const grid = panelOfGroup.get(definition.recorded);
       if (!grid) continue;
-      const words = reviewText(definition);
-      // The notice's kind is the worst state in the record, as the tags wear it: error for an entity since deleted, warning for one no longer related, information for one related since.
-      const kind = states.some(({ state }) => state === 'deleted') ? 'error' : states.some(({ state }) => state === 'unlinked') ? 'warning' : 'info';
-      const review = tooltipOn(el('button', { className: 'icon-button neutral', attributes: { type: 'button' } }, [icon('i-checkmark')]), 'Mark reviewed', { align: 'end', label: `Mark ${definition.name} reviewed` });
-      review.addEventListener('click', () => {
-        if (mode === 'edit') {
-          const record = records.find((held) => held.definition.key === definition.key);
-          if (!record) return;
-          record.input.value = recordOf(relatedIds(store.model(), editingId, definition.relationship));
-          record.input.dispatchEvent(new Event('input', { bubbles: true }));
-        } else if (current) {
-          onReview(current.id, definition);
-        }
-      });
-      grid.append(notice(kind, words.title, words.text, { actions: [review], role: 'status' }));
+      for (const entry of recordedStates(values[definition.key] ?? '', store.model(), subject, definition.relationship)) {
+        if (entry.state === 'linked') continue;
+        const review = tooltipOn(el('button', { className: 'icon-button neutral', attributes: { type: 'button' } }, [icon('i-checkmark')]), 'Mark reviewed', { align: 'end', label: `Mark ${entry.id} reviewed` });
+        review.addEventListener('click', () => {
+          if (mode === 'edit') {
+            const record = records.find((held) => held.definition.key === definition.key);
+            if (!record) return;
+            record.input.value = reviewedRecord(record.input.value, store.model(), editingId, definition.relationship, entry.id);
+            record.input.dispatchEvent(new Event('input', { bubbles: true }));
+          } else if (current) {
+            onReview(current.id, definition, entry.id);
+          }
+        });
+        grid.append(notice(kindOf(entry.state), eventText(entry), '', { actions: [review], role: 'status' }));
+      }
     }
   }
 

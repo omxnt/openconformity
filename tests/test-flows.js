@@ -743,8 +743,8 @@ function flowsOver(store) {
   store.commit((model) => updateEntity(model, 'HAZ-001', { eliminated: 'Yes', measures: 'PRM-001' }));
   store.commit((model) => relate(model, 'prm-eliminates-haz', 'PRM-002', 'HAZ-001'));
   const definition = { key: 'measures', relationship: 'prm-eliminates-haz' };
-  ok(flows.markReviewed('HAZ-001', definition), 'a changed record is marked reviewed');
-  equal(nodeOf(store.model(), 'HAZ-001').attributes.measures, 'PRM-001; PRM-002', 'which writes it afresh from what is related now');
+  ok(flows.markReviewed('HAZ-001', definition, 'PRM-002'), 'an event on a record is marked reviewed');
+  equal(nodeOf(store.model(), 'HAZ-001').attributes.measures, 'PRM-001; PRM-002', 'which writes the measure added since into the record');
   await flows.undo();
   equal(nodeOf(store.model(), 'HAZ-001').attributes.measures, 'PRM-001', 'and undo brings the old record back');
   equal(toasts.length, 0, 'with nothing to toast');

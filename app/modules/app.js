@@ -48,7 +48,7 @@ const editor = createEditor({
   onReturn: () => flows.returnToView(),
   onEscape: () => flows.escapeEdit(),
   onAction: (id) => actions.find((action) => action.id === id)?.run({}),
-  onReview: (id, definition) => flows.markReviewed(id, definition),
+  onReview: (id, definition, entryId) => flows.markReviewed(id, definition, entryId),
 });
 const flows = createFlows({
   store,
@@ -101,7 +101,7 @@ createRelationshipsView({
   onDone: (subject, picks) => flows.completeRelate(subject, picks),
   onUnrelate: (relationship) => flows.removeRelationship(relationship),
   onSelect: (id) => flows.selectNode(id),
-  onReview: (id, definition) => flows.markReviewed(id, definition),
+  onReview: (id, definition, entryId) => flows.markReviewed(id, definition, entryId),
   addEnabled: () => relateAction.enabled(),
 });
 const library = createLibraryPane({

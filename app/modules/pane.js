@@ -110,7 +110,7 @@ export function entityParts(entity) {
 export function notice(kind, title, text, { actions = [], onDismiss = null, role = null } = {}) {
   const held = el('div', { className: kind === 'warning' || kind === 'error' ? `notice notice-${kind}` : 'notice', attributes: role ? { role } : {} }, [
     icon(kind === 'error' ? 'i-error' : kind === 'warning' ? 'i-warning-circle' : 'i-information'),
-    el('div', { className: 'notice-body' }, [el('span', { className: 'notice-title', text: title }), el('span', { className: 'notice-text', text })]),
+    el('div', { className: 'notice-body' }, [el('span', { className: 'notice-title', text: title }), ...(text ? [el('span', { className: 'notice-text', text })] : [])]),
     ...(actions.length > 0 ? [el('div', { className: 'notice-actions' }, actions)] : []),
   ]);
   if (onDismiss) {

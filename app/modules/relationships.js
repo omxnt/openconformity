@@ -176,7 +176,7 @@ export function messageRows(found, sort, filter) {
   const needle = filter.trim().toLowerCase();
   const rows = found.filter((finding) => {
     if (needle === '') return true;
-    const text = [finding.id, finding.label, finding.definition.name, finding.definition.recorded, ...finding.states.map(({ id }) => id)].join(' ').toLowerCase();
+    const text = [finding.id, finding.label, finding.definition.name, finding.definition.recorded, finding.entry.id].join(' ').toLowerCase();
     return text.includes(needle);
   });
   if (sort === null) return rows;
@@ -195,7 +195,7 @@ export function messageRows(found, sort, filter) {
  * @param {(subject: string, picks: Array<{ id: string, form: { typeId: string, direction: string }|null }>) => void} context.onDone
  * @param {(relationship: import('./model.js').Relationship) => void} context.onUnrelate
  * @param {(id: string) => void} context.onSelect
- * @param {(id: string, definition: Object) => void} [context.onReview]  a changed record marked reviewed from its message
+ * @param {(id: string, definition: Object, entryId: string) => void} [context.onReview]  an event on a record marked reviewed from its message
  * @param {() => boolean} context.addEnabled  the relate action's own enablement: no surface re-derives it
  */
 export function createRelationshipsView({ store, head, body, graph, onAdd, onDone, onUnrelate, onSelect, onReview = () => {}, addEnabled }) {
@@ -517,14 +517,10 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
    */
   function messageRow(finding) {
     const entity = nodeOf(store.model(), finding.id);
-    const words = staleText(finding.definition.recorded);
-    const tags = finding.states
-      .filter(({ state }) => state !== 'linked')
-      .map(({ id, label, state }, i) => {
-        const glyph = icon(state === 'added' ? 'i-information' : 'i-warning-circle');
-        glyph.classList.add('status-icon');
-        return tooltipTag(`tag ${state}`, [glyph, el('span', { text: id })], { caption: id, main: label === id ? '' : label, note: words[state] }, i, `message-${finding.id}`);
-      });
+    const { id, label, state } = finding.entry;
+    const glyph = icon(state === 'added' ? 'i-information' : 'i-error');
+    glyph.classList.add('status-icon');
+    const tag = tooltipTag(`tag ${state}`, [glyph, el('span', { text: id })], { caption: id, main: label === id ? '' : label, note: staleText()[state] }, 0, `message-${finding.id}-${id}`);
     const choose = () => {
       const tab = tabNameOf(finding.type, finding.definition.key);
       if (tab) store.setTab(finding.type, tab);
@@ -539,15 +535,15 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
     });
     const review = tooltipOn(el('button', { className: 'icon-button neutral', attributes: { type: 'button' } }, [icon('i-checkmark')]), 'Mark reviewed', {
       align: 'end',
-      label: `Mark ${finding.definition.name} of ${finding.id} reviewed`,
+      label: `Mark ${id} reviewed`,
     });
     review.addEventListener('click', (event) => {
       event.stopPropagation();
-      onReview(finding.id, finding.definition);
+      onReview(finding.id, finding.definition, id);
     });
     rowElement.append(
       el('td', {}, [el('span', { className: 'cell-entity' }, entity ? entityParts(/** @type {import('./model.js').Entity} */ (entity)) : [el('span', { className: 'mono designation', text: finding.id })])]),
-      el('td', { className: 'tags' }, [el('span', { className: 'cell-tags' }, tags)]),
+      el('td', { className: 'tags' }, [el('span', { className: 'cell-tags' }, [tag])]),
       el('td', { text: finding.text }),
       el('td', { className: 'shrink' }, [review])
     );

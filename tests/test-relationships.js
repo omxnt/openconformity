@@ -484,16 +484,16 @@ import { ok, equal, deepEqual, summary } from './harness.js';
 // --- V-TST-122 The messages table (F-VIE-002) --------------------------------
 
 {
-  const finding = (id, label, name, recorded, ids) => ({ id, type: 'SCN', label, definition: { key: 'measures', name, recorded }, states: ids.map((held) => ({ id: held, label: held, state: 'unlinked' })), text: `The ${name.toLowerCase()} have changed since the ${recorded.toLowerCase()}.` });
+  const finding = (id, label, name, recorded, held) => ({ id, type: 'SCN', label, definition: { key: 'measures', name, recorded }, entry: { id: held, label: held, state: 'unlinked' }, text: `${held} was removed since the last review.` });
   const found = [
-    finding('SCN-002', 'Contact', 'Protective measures', 'Residual risk estimation', ['PRM-003']),
-    finding('HAZ-001', 'Moving parts', 'Protective measures', 'Elimination', ['PRM-001']),
-    finding('SCN-001', 'Shock', 'Protective measures', 'Residual risk estimation', ['PRM-002']),
+    finding('SCN-002', 'Contact', 'Protective measures', 'Residual risk estimation', 'PRM-003'),
+    finding('HAZ-001', 'Moving parts', 'Protective measures', 'Elimination', 'PRM-001'),
+    finding('SCN-001', 'Shock', 'Protective measures', 'Residual risk estimation', 'PRM-002'),
   ];
   deepEqual(messageRows(found, null, '').map(({ id }) => id), ['SCN-002', 'HAZ-001', 'SCN-001'], "unsorted, the rows keep the model's order");
   deepEqual(messageRows(found, { column: 'entity', direction: 'asc' }, '').map(({ id }) => id), ['HAZ-001', 'SCN-001', 'SCN-002'], 'sorted by entity, by identifier');
   deepEqual(messageRows(found, { column: 'entity', direction: 'desc' }, '').map(({ id }) => id), ['SCN-002', 'SCN-001', 'HAZ-001'], 'and the other way');
-  deepEqual(messageRows(found, { column: 'message', direction: 'asc' }, '').map(({ id }) => id), ['HAZ-001', 'SCN-002', 'SCN-001'], 'by the message, ties in model order');
+  deepEqual(messageRows(found, { column: 'message', direction: 'asc' }, '').map(({ id }) => id), ['HAZ-001', 'SCN-001', 'SCN-002'], 'by the message, which opens with the identifier out of step');
   deepEqual(messageRows(found, null, 'prm-002').map(({ id }) => id), ['SCN-001'], 'the filter matches an identifier out of step');
   deepEqual(messageRows(found, null, 'moving').map(({ id }) => id), ['HAZ-001'], "and the entity's label");
   deepEqual(messageRows(found, null, 'elimination').map(({ id }) => id), ['HAZ-001'], 'and the group');

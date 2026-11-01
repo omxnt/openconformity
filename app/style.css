@@ -72,8 +72,6 @@
   --tag-blue: #0043CE;     /* $tag-color-blue, blue-70 */
   --tag-red-bg: #FFD7D9;   /* $tag-background-red, red-20 */
   --tag-red: #A2191F;      /* $tag-color-red, red-70 */
-  --tag-yellow-bg: #FDDC69;  /* yellow-20, the step Carbon's tags take in the light */
-  --tag-yellow: #684E00;   /* yellow-70 */
   --support-success: #24A148;  /* $support-success, green-50 */
 
   --button-disabled: #C6C6C6;  /* $button-disabled, gray-30 */
@@ -137,8 +135,6 @@
   --tag-blue: #D0E2FF;     /* g100 $tag-color-blue, blue-20 */
   --tag-red-bg: #A2191F;   /* g100 $tag-background-red, red-70 */
   --tag-red: #FFD7D9;      /* g100 $tag-color-red, red-20 */
-  --tag-yellow-bg: #684E00;  /* yellow-70, the step Carbon's tags take in the dark */
-  --tag-yellow: #FDDC69;   /* yellow-20 */
   --support-success: #42BE65;  /* g100 $support-success, green-40 */
 
   --button-disabled: #525252;  /* g100 $button-disabled, gray-70 */
@@ -347,7 +343,7 @@ body {
   border-left: 3px solid var(--support-info);
 }
 .notice-warning { background: var(--notice-warning); border-left-color: var(--support-warning); }
-.notice-error { background: var(--notice-error); border-left-color: var(--danger); }  /* Carbon's error kind, for a record naming an entity since deleted */
+.notice-error { background: var(--notice-error); border-left-color: var(--danger); }  /* Carbon's error kind, for a record naming an entity since removed */
 .notice > .icon { margin-top: 1px; fill: var(--support-info); }  /* the kind's glyph in the kind's colour, as the bar is; the mark in the actions keeps the text's */
 .notice-warning > .icon { fill: var(--support-warning); }
 .notice-error > .icon { fill: var(--danger); }
@@ -945,10 +941,9 @@ select.field-input[size] {
    whose tooltip holds the parameter and the reasoning, as the help
    glyph's holds the help. */
 .tag.outcome { font-weight: 600; }  /* the method's result, set apart from the parameters it is read from */
-/* A recorded entity's state worn by its tag, Carbon's coloured tags: blue for one related since, red for one gone, the warning yellow for one no longer related, the glyph in the text's colour. */
+/* A recorded entity's state worn by its tag, Carbon's coloured tags: blue for one related since, the warning yellow for one removed, gone from the project or no longer related alike, the glyph in the text's colour. */
 .tag.added { background: var(--tag-blue-bg); color: var(--tag-blue); }
-.tag.deleted { background: var(--tag-red-bg); color: var(--tag-red); }
-.tag.unlinked { background: var(--tag-yellow-bg); color: var(--tag-yellow); }
+.tag.deleted, .tag.unlinked { background: var(--tag-red-bg); color: var(--tag-red); }  /* removed, a deleted entity reading the same to the reader */
 .tag.added .status-icon, .tag.deleted .status-icon, .tag.unlinked .status-icon { color: inherit; margin-right: 4px; }  /* $spacing-02 between the outline glyph and the identifier */
 /* A record's notification at the top of its tab: the session notice's anatomy, across the grid. */
 .cells > .notice { grid-column: 1 / -1; border-bottom: none; }
@@ -1198,7 +1193,7 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 /* A table in a pane as Carbon has it, room for its data without truncation: a column as wide as its content needs, a cell of an identifier or a label on one line, a cell of prose wrapping in what is left with a floor, and the pane scrolling sideways when it is narrower than the table. */
 .table { border-collapse: collapse; width: 100%; table-layout: auto; }
 .table td.tags { overflow: visible; }  /* the tags' tooltips reach past the cell */
-.cell-tags { display: flex; flex-wrap: wrap; gap: 4px; }  /* $spacing-02 */
+.cell-tags { display: flex; gap: 4px; }  /* $spacing-02, the tags on one line, the column as wide as they need */
 .head-title { font-weight: 600; white-space: nowrap; }  /* $heading-compact-01; the head's own padding lands it where a tab's text stands */
 .table th {
   position: sticky;
