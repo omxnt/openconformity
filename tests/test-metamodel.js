@@ -1,7 +1,7 @@
 /**
  * Verifies the metamodel transcription against its documents: the class
  * diagram in `specs/metamodel.md` and the identifier enumeration in
- * `specs/project.schema.json`. Run from this directory.
+ * `specs/schema.json`. Run from this directory.
  */
 
 import {
@@ -39,7 +39,7 @@ for (const line of lines) {
 
 // --- V-TST-076 Parse the schema (F-PER-001) ----------------------------------
 
-const schema = JSON.parse(readFile('../specs/project.schema.json'));
+const schema = JSON.parse(readFile('../specs/schema.json'));
 const schemaRelationshipIds = schema.$defs.relationship.properties.type.enum;
 const schemaTypeCodes = schema.$defs.entity.properties.type.enum;
 const schemaCounterKeys = schema.properties.counters.required;

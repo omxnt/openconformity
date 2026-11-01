@@ -1339,6 +1339,16 @@ Help holds About, Shortcuts and Metamodel. Shortcuts opens a dialog of About's w
 
 ---
 
+### D-154 The schema named for what it is
+
+`2026-11-01` `repository`
+
+The project file's schema is `specs/schema.json`, served beside the software as `schema.json` and linked from About. The file's format field and the schema's version are untouched.
+
+> *The schema was named project.schema.json when a library was to have a schema of its own. The library is read as a project file, valid against the same schema (F-PER-002), so the prefix named one of the two things the file covers and the name is now the thing itself. The served address changes with it, and the link in the beta.2 About dies, since one name for one thing is worth more than a second copy kept for a release.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

@@ -129,7 +129,7 @@ ok(validate([], 1).ok === false, 'an array is refused');
 
 // --- V-TST-156 The enumerations, behaviourally (F-MOD-001, F-MOD-002) --------
 
-const schema = JSON.parse(readFile('../specs/project.schema.json'));
+const schema = JSON.parse(readFile('../specs/schema.json'));
 const relationshipIds = schema.$defs.relationship.properties.type.enum;
 const typeCodes = schema.$defs.entity.properties.type.enum;
 const compositionIds = [

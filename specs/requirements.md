@@ -839,7 +839,7 @@ The software shall provide the model workbook as a view of the model.
 
 `ubiquitous`
 
-The software shall persist a project as a single local file conforming to `specs/project.schema.json`.
+The software shall persist a project as a single local file conforming to `specs/schema.json`.
 
 > *A project holds the user's model of one product's conformity, the entities and their relationships, following the metamodel. Saved as a single local file the user owns and controls, a project is portable, inspectable, and reloadable without any server or account. The schema is the authoritative definition of a valid project file.*
 
@@ -849,7 +849,7 @@ The software shall persist a project as a single local file conforming to `specs
 
 `ubiquitous`
 
-The software shall read a library as a project file, valid against `specs/project.schema.json`.
+The software shall read a library as a project file, valid against `specs/schema.json`.
 
 > *A library is a project file used as a source, so one schema, one loader and one migration serve both. The catalogues the software ships are libraries written as projects, and a library of the user's own, when that function comes, is built in the tool as a project is. What an import carries across is F-MOD-010.*
 

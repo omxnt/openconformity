@@ -225,8 +225,8 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
 // --- V-INS-026 The project schema rides with the software (F-PER-001) --------
 
 {
-  ok(readFile('../app/project.schema.json') === readFile('../specs/project.schema.json'), 'the schema served beside the software is the specification, byte for byte');
-  ok(readFile('../app/modules/about.js').includes("link('project.schema.json', 'Project schema')"), 'and About links it');
+  ok(readFile('../app/schema.json') === readFile('../specs/schema.json'), 'the schema served beside the software is the specification, byte for byte');
+  ok(readFile('../app/modules/about.js').includes("link('schema.json', 'Project schema')"), 'and About links it');
 }
 
 // --- V-INS-016 No standard's content is transcribed (C-PRJ-005) --------------

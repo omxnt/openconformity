@@ -363,7 +363,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-ANA-019 | Review | The site and the page | `app/assets/marks/wordmark.svg` against the properties the requirement lists |
 | V-ANA-020 | Review | The files of the repository | `app/assets/marks/favicon.svg` in a light and a dark browser tab |
 | V-ANA-021 | Review | The files of the repository | The tokens in `app/style.css` and the components against Carbon |
-| V-ANA-022 | Review | The files of the repository | Every change to the structure of the file raises the schema version in `specs/project.schema.json` and `app/modules/files.js` |
+| V-ANA-022 | Review | The files of the repository | Every change to the structure of the file raises the schema version in `specs/schema.json` and `app/modules/files.js` |
 | V-ANA-023 | Review | The accounts | No page, dialog or module asks for an account or a sign-in |
 | V-ANA-024 | Review | The files of the repository | Every module runs in the page, and the pins of N-PRV-002 rule out sending |
 | V-ANA-025 | Review | The files of the repository | No module counts, records or reports use |

@@ -6,7 +6,7 @@
  * authoritative definition: each class is one entity type under its pillar,
  * and each arrow is one relationship type, in the order the diagram draws
  * them. The relationship identifiers are derived source-label-target and
- * match the enumeration in `specs/project.schema.json`.
+ * match the enumeration in `specs/schema.json`.
  */
 
 /**

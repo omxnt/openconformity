@@ -32,7 +32,7 @@ The drives and the reviews that verify a requirement where no test can. Each row
 | V-DEM-005 | Drive | [drives.py](../tests/drives.py) | Clear browser data asks, then forgets. Clear browser data forgets everything. Clear stored data, then find no record in the database and no session key in the storage inspector | F-SES-003 |
 | V-DEM-006 | Drive | [drives.py](../tests/drives.py) | Select an entity in the tree and find its attributes in the editor pane | F-WSP-002 |
 | V-DEM-007 | Drive | The software in a browser | at , , , , , . at , , , , . Open each view, save it in every format it offers, and open the saved files | F-VIE-001 |
-| V-ANA-022 | Review | The files of the repository | Every change to the structure of the file raises the schema version in `specs/project.schema.json` and `app/modules/files.js` | F-PER-008 |
+| V-ANA-022 | Review | The files of the repository | Every change to the structure of the file raises the schema version in `specs/schema.json` and `app/modules/files.js` | F-PER-008 |
 | V-DEM-008 | Drive | The software in a browser | Create a drawing in the real editor, apply it, save the entity and edit it again. Press the editor's save shortcut once and find the drawing taken | F-DRW-003 |
 | V-ANA-023 | Review | The accounts | No page, dialog or module asks for an account or a sign-in | N-OPS-001 |
 | V-DEM-009 | Drive | The software in a browser | The page states its content security policy first. Nothing leaves the page but by a link the user follows. With the network panel open, load and work, and find requests to the host only until the editor is opened | N-OPS-002 |
