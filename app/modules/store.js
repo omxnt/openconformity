@@ -961,7 +961,7 @@ export function createStore({ storage, session = null, retention = memoryRetenti
      * @param {number} [section]
      */
     openView(id, section = 0) {
-      if (!projectOpen || typeof id !== 'string') return;
+      if (!projectOpen || typeof id !== 'string' || metamodelOpen) return;
       openView = { id, section: Number.isInteger(section) && section >= 0 ? section : 0 };
       keepOpenView();
       notify();
@@ -978,7 +978,7 @@ export function createStore({ storage, session = null, retention = memoryRetenti
     metamodel: () => metamodelOpen,
 
     openMetamodel() {
-      if (metamodelOpen) return;
+      if (metamodelOpen || (projectOpen && openView !== null)) return;
       metamodelOpen = true;
       sessionWrite(METAMODEL_KEY, '1');
       notify();
@@ -1035,16 +1035,17 @@ export function createStore({ storage, session = null, retention = memoryRetenti
     /**
      * The mode open, one at a time, in the order one stands over another:
      * the diagram editor over the workspace, a picking in the tree, the
-     * library over the editor, a view over the workspace, or an edit in
-     * the editor. Null when none. The messages are not a mode, they are a
-     * view of the relationship pane that owns nothing.
-     * @returns {'drawing'|'picking'|'library'|'view'|'editing'|null}
+     * library over the editor, a view or the metamodel over the workspace,
+     * or an edit in the editor. Null when none. The messages are not a
+     * mode, they are a view of the relationship pane that owns nothing.
+     * @returns {'drawing'|'picking'|'library'|'view'|'metamodel'|'editing'|null}
      */
     mode: () => {
       if (drawingOpen) return 'drawing';
       if (picker !== null) return 'picking';
       if (libraryOpen) return 'library';
       if (projectOpen && openView !== null) return 'view';
+      if (metamodelOpen) return 'metamodel';
       if (editing) return 'editing';
       return null;
     },

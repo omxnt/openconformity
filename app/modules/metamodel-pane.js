@@ -3,7 +3,8 @@
  * specs/metamodel.md, in the theme's image, fitted to the pane when it
  * opens and then zoomed by the wheel, the keys or the head's buttons and
  * panned by dragging or the arrows. It needs no project. The head holds
- * the zoom buttons and Close, as a view's does.
+ * the zoom buttons and Close, as a view's does, and Escape closes it from
+ * anywhere on the page, which app.js wires after the overlay's own key.
  */
 
 import { el } from './dom.js';
@@ -101,8 +102,7 @@ export function createMetamodelPane({ store, workspace, pane, head, body, onClos
       x += moves[event.key][0];
       y += moves[event.key][1];
       place();
-    } else if (event.key === 'Escape') onClose();
-    else return;
+    } else return;
     event.preventDefault();
   });
 
@@ -123,6 +123,7 @@ export function createMetamodelPane({ store, workspace, pane, head, body, onClos
   stage.addEventListener('pointerdown', () => { fitted = false; });
   stage.addEventListener('wheel', () => { fitted = false; });
 
+  let settled = false;
   function render() {
     const open = store.metamodel();
     const was = !pane.hidden;
@@ -130,8 +131,9 @@ export function createMetamodelPane({ store, workspace, pane, head, body, onClos
     pane.hidden = !open;
     if (open && !was) {
       fit();
-      stage.focus();
+      if (settled) stage.focus();
     }
+    settled = true;
   }
   store.subscribe(render);
   render();

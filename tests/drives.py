@@ -184,7 +184,7 @@ HELPERS = """
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const byText = (sel, text) => [...document.querySelectorAll(sel)].find((e) => e.textContent.trim().startsWith(text));
   const row = (id) => document.querySelector('.tree-row[data-id="' + id + '"]');
-  const key = (el, init) => el.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, ...init }));
+  const key = (el, init) => el.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
   const dialogTitle = () => document.querySelector('.dialog-title')?.textContent ?? null;
   const menu = async (item, entry) => { byText('.menubar-item', item)?.click(); await wait(250); const e = byText('.menu-entry', entry); if (!e) throw new Error('no menu entry ' + entry); e.click(); await wait(400); };
   const loadExample = async () => { await menu('File', 'Load example'); if (dialogTitle()) { byText('.dialog-button', 'Load')?.click(); await wait(400); } };
@@ -346,14 +346,14 @@ def drive_017(page):
       input.value = input.value + ' typed'; input.dispatchEvent(new Event('input', { bubbles: true }));
       byText('.menubar-item', 'File').click(); await wait(250);
       must(byText('.menu-entry', 'Save project')?.disabled === true, 'under an edit Save project stands down');
-      document.body.click(); await wait(200);
+      document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); document.body.click(); await wait(200);
       key(document.querySelector('.tree-row.selected') ?? document.body, { key: 'Escape' }); await wait(300);
       must(dialogTitle() === 'Discard the changes?', 'Escape from the tree asks to discard the dirty draft');
       byText('.dialog-button', 'Discard').click(); await wait(300);
       must(!document.querySelector('.form-button.button-primary'), 'and leaves the edit');
       byText('.menubar-item', 'File').click(); await wait(250);
       must(byText('.menu-entry', 'Save project')?.disabled === false, 'Save project is offered again');
-      document.body.click(); await wait(200);
+      document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); document.body.click(); await wait(200);
     """))
 
 
@@ -367,7 +367,7 @@ def drive_019(page):
       must(row(id).classList.contains('cut'), 'the cut row is dimmed');
       byText('.menubar-item', 'Edit').click(); await wait(250);
       must(byText('.menu-entry', 'Paste') && byText('.menu-entry', 'Cut'), 'Cut and Paste stand in the Edit menu');
-      document.body.click(); await wait(200);
+      document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); document.body.click(); await wait(200);
       row(target).click(); await wait(200);
       key(row(target), { key: 'v', metaKey: true, ctrlKey: true }); await wait(400);
       key(row(target), { key: 'ArrowRight' }); await wait(300);
@@ -479,7 +479,7 @@ def drive_023(page):
       await loadExample();
       const entity = await firstEntity();
       entity.click(); await wait(300);
-      const menuState = async () => { byText('.menubar-item', 'Edit').click(); await wait(250); const state = Object.fromEntries([...document.querySelectorAll('.menu-entry')].map((e) => [(e.querySelector('.menu-entry-label') || e).textContent.trim().split(' ')[0], e.disabled])); document.body.click(); await wait(200); return state; };
+      const menuState = async () => { byText('.menubar-item', 'Edit').click(); await wait(250); const state = Object.fromEntries([...document.querySelectorAll('.menu-entry')].map((e) => [(e.querySelector('.menu-entry-label') || e).textContent.trim().split(' ')[0], e.disabled])); document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); document.body.click(); await wait(200); return state; };
       const free = await menuState();
       must(free.Edit === false && free.Add === false && free.New === false && free.Delete === false, 'with nothing open the changers are offered: ' + JSON.stringify(free));
       [...document.querySelectorAll('#pane-relationships button')].find((b) => (b.getAttribute('aria-label') || '').startsWith('Add relationship')).click(); await wait(400);
@@ -500,7 +500,7 @@ def drive_023(page):
       await menu('View', 'Risk assessment report'); await wait(400);
       const viewing = await menuState();
       must(viewing.Edit === true && viewing.New === true && viewing.Delete === true, 'while a view is open the changers stand down: ' + JSON.stringify(viewing));
-      const viewEntry = async () => { for (let i = 0; i < 2; i += 1) { byText('.menubar-item', 'View').click(); await wait(250); const e = byText('.menu-entry', 'Risk assessment report'); if (e) { const state = e.disabled; document.body.click(); await wait(200); return state; } } return 'absent'; };
+      const viewEntry = async () => { for (let i = 0; i < 2; i += 1) { byText('.menubar-item', 'View').click(); await wait(250); const e = byText('.menu-entry', 'Risk assessment report'); if (e) { const state = e.disabled; document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); document.body.click(); await wait(200); return state; } } return 'absent'; };
       must((await viewEntry()) === false, 'while switching views stays offered');
       const closeView = byText('#pane-view .button-secondary', 'Close');
       must(closeView && byText('#pane-view .head-title', 'Risk assessment report') && byText('#pane-view .button-primary', 'Export'), 'the view head names the view and offers Close and Export');
@@ -511,7 +511,7 @@ def drive_023(page):
       must(editing.Add === true && editing.Import === true && editing.New === true && editing.Delete === true, 'while editing the changers stand down, Add relationship and Import among them: ' + JSON.stringify(editing));
       byText('.menubar-item', 'View').click(); await wait(250);
       must(byText('.menu-entry', 'Risk assessment report')?.disabled === true, 'and the views stand down too');
-      document.body.click(); await wait(200);
+      document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); document.body.click(); await wait(200);
       const editedId = document.querySelector('.tree-row.selected').dataset.id;
       const otherRow = [...document.querySelectorAll('.tree-row')].find((r) => r.dataset.id && r.dataset.id !== editedId);
       otherRow.click(); await wait(300);
@@ -764,12 +764,20 @@ def drive_031(page):
 
 def drive_032(page):
     page.eval(script("""
-      await menu('Help', 'Metamodel'); await wait(600);
+      await menu('Help', 'Metamodel'); await wait(300);
+      for (let i = 0; i < 50 && !document.querySelector('.metamodel-image.light').complete; i += 1) await wait(100);
+      await wait(200);
       const pane = document.querySelector('#pane-metamodel');
       const transform = () => document.querySelector('.metamodel-canvas').style.transform;
       const scale = () => Number(transform().match(/scale\\(([^)]+)\\)/)[1]);
       must(!pane.hidden && document.querySelector('.workspace').classList.contains('metamodel') && document.querySelector('#pane-navigator').offsetParent === null, 'Help opens the metamodel over the workspace, with no project open');
       must(document.querySelector('#metamodel-head .head-title').textContent === 'Metamodel' && document.activeElement.classList.contains('metamodel-stage'), 'its head names it and the stage takes the focus');
+      byText('.menubar-item', 'Edit').click(); await wait(250);
+      must([...document.querySelectorAll('.menu-entry')].every((e) => e.disabled), 'the Edit menu stands down while the metamodel is open, since it is a mode');
+      key(document.activeElement, { key: 'Escape' }); await wait(200);
+      byText('.menubar-item', 'Help').click(); await wait(250);
+      must(!byText('.menu-entry', 'About').disabled && !byText('.menu-entry', 'Shortcuts').disabled, 'while the help dialogs stay');
+      key(document.activeElement, { key: 'Escape' }); await wait(200);
       const fitted = scale();
       must(fitted > 0 && fitted < 1, 'the diagram opens fitted to the pane: ' + fitted);
       document.querySelector('#metamodel-head button[aria-label="Zoom in"]').click(); await wait(100);

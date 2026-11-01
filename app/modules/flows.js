@@ -1225,10 +1225,9 @@ export function createFlows({ store, overlay, dialogs, editor, fileInput, saveFi
    * The metamodel diagram, exported for each theme and carried with the
    * software, opened in the theme the page is in.
    */
-  /** The metamodel over the workspace, an edit in progress asked about first as a view asks. */
-  async function openMetamodel() {
-    if (!(await confirmDiscard())) return;
-    endEditSession();
+  /** The metamodel over the workspace, a mode as a view is, opened under no other mode. */
+  function openMetamodel() {
+    if (store.mode() !== null) return;
     store.openMetamodel();
   }
 

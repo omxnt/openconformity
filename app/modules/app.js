@@ -204,6 +204,14 @@ document.addEventListener('keydown', (event) => {
   flows.escapeEdit();
 });
 
+// Escape closes the metamodel, once no menu, dialog or diagram has taken
+// the key first.
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || event.defaultPrevented || !store.metamodel() || store.drawingOpen() || overlay.dialogOpen()) return;
+  event.preventDefault();
+  flows.closeMetamodel();
+});
+
 // Escape leaves a picking without relating, once no menu, dialog, edit,
 // diagram or view has taken the key first.
 document.addEventListener('keydown', (event) => {

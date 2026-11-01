@@ -299,7 +299,7 @@ function enabledIds(actions) {
   store.beginPicking('ELM-001');
   const picking = enabled();
   ok(guarded.every((id) => picking[id] === false), 'while a relationship picker is open every one of them stands down, since picking is a mode');
-  ok(!picking.undo && !picking.save && picking.about && picking.metamodel, 'while the file surface and the history stand down with them and the help surface stays');
+  ok(!picking.undo && !picking.save && picking.about && picking.shortcuts && !picking.metamodel, 'while the file surface, the history and the metamodel stand down with them and the help dialogs stay');
   store.endPicking();
   deepEqual(enabled(), before, 'and they return as they were when the picking ends');
 }
@@ -315,7 +315,7 @@ function enabledIds(actions) {
   store.commit((model) => addEntity(model, 'HAZ'));
   store.select('ELM-001');
   const changers = ['edit', 'select-below', 'new-entity', 'new-related', 'new-folder', 'relate', 'import', 'import-file', 'move-up', 'move-down', 'cut', 'copy', 'paste', 'delete'];
-  const stay = ['about', 'shortcuts', 'metamodel'];
+  const stay = ['about', 'shortcuts'];
   const waits = ['undo', 'redo', 'save', 'open', 'new-project', 'load-example'];
   equal(store.mode(), null, 'with nothing open there is no mode');
   const open = enabled();
@@ -334,8 +334,18 @@ function enabledIds(actions) {
   equal(store.mode(), 'view', 'an open view is a mode');
   const viewing = enabled();
   ok(changers.every((id) => viewing[id] === false), 'that stands the changers down');
-  ok(viewing['view-risk'] && viewing['view-safety'] && viewing['view-model'], 'while switching views stays, since that is the view mode\'s own action');
+  ok(viewing['view-risk'] && viewing['view-safety'] && viewing['view-model'] && !viewing.metamodel, 'while switching views stays, since that is the view mode\'s own action, and the metamodel stands down');
+  store.openMetamodel();
+  equal(store.mode(), 'view', 'the metamodel does not open under a view');
   store.closeView();
+  store.openMetamodel();
+  equal(store.mode(), 'metamodel', 'the metamodel over the workspace is a mode');
+  const reading = enabled();
+  ok(changers.every((id) => reading[id] === false) && waits.every((id) => reading[id] === false) && !reading['view-risk'], 'that stands the changers, the file surface, the history and the views down');
+  ok(reading.metamodel && reading.about && reading.shortcuts, 'while the metamodel itself and the help dialogs stay');
+  store.openView('risk');
+  equal(store.view(), null, 'and no view opens under it');
+  store.closeMetamodel();
   store.setEditing(true);
   equal(store.mode(), 'editing', 'an edit is a mode the editor tells the store about');
   const editing = enabled();

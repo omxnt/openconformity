@@ -187,7 +187,8 @@ export function createActions({ store, flows }) {
       toolbar: false,
       context: false,
       menubar: true,
-      enabled: () => true,
+      enabled: () => free() || store.mode() === 'metamodel',
+      checked: () => store.metamodel(),
       run: () => flows.openMetamodel(),
     },
     {
