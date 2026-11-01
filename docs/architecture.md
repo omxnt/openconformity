@@ -41,7 +41,7 @@ The modules fall into seven layers. An import points down to a lower layer or st
 | 1 | Definitions | No | metamodel, attributes, risk, icons, version, platform, text, library data, example | 7,087 |
 | 2 | Model and rules | No | model, validator, files, history, queries, relate, records, project, fields, drawing, view-risk, view-safety, view-registry, xlsx, markdown, zip, library index | 3,480 |
 | 3 | State | No | store, retention | 1,089 |
-| 4 | Page parts | Yes | dom, overlay, dialog, menu, splitter, columns, multiselect, pane, rating, rating-cell, table-control, drawing-cell, drawing-editor, landing, about | 2,295 |
+| 4 | Page parts | Yes | dom, overlay, dialog, menu, split, columns, multiselect, pane, rating, rating-cell, table-control, drawing-cell, drawing-editor, landing, about | 2,295 |
 | 5 | Panes | Yes | shell, navigator, editor, relationships, graph, library, views | 4,298 |
 | 6 | Coordination | Yes | flows, actions | 1,325 |
 | 7 | Wiring | Yes | app | 183 |
@@ -86,7 +86,7 @@ Most of the first layer is data. The library and the example are about 6,000 lin
 | `overlay.js` | 4 | The one stack above the page for dialogs, menus and panels |
 | `dialog.js` | 4 | Dialogs that resolve a promise, and the toast |
 | `menu.js` | 4 | Popup menus drawn from lists of items |
-| `splitter.js` | 4 | A splitter between two panes |
+| `split.js` | 4 | A row of panes with sashes between them, laid out as VS Code's split view |
 | `multiselect.js` | 4 | The listbox under a set field |
 | `pane.js` | 4 | The pieces every pane shares, the head's icon and search, the empty state and the notice |
 | `rating.js` | 4 | The rating dialog with the method's figures |
@@ -96,7 +96,7 @@ Most of the first layer is data. The library and the example are about 6,000 lin
 | `drawing-editor.js` | 4 | The draw.io session, the consent and the surface over the workspace |
 | `landing.js` | 4 | The editor pane while no project is open |
 | `about.js` | 4 | The About dialog's content |
-| `shell.js` | 5 | The shell bar, its menus, the notices, the status bar and the splitters |
+| `shell.js` | 5 | The shell bar, its menus, the notices, the status bar and the rows of panes |
 | `navigator.js` | 5 | The tree, its toolbar, drag and drop, and its keys |
 | `editor.js` | 5 | The attributes of the selection, view-only until Edit and applied on Save |
 | `relationships.js` | 5 | The relationship pane, its graph, its list, the picker rows and its Messages tab |

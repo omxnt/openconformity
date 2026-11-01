@@ -19,7 +19,7 @@ import { TYPE_ICONS, FOLDER_ICON, PROJECT_ICON } from './icons.js';
 import { el, icon, tabKeys, tooltipTag } from './dom.js';
 import { entityLabel, projectLabel, relatedIds } from './queries.js';
 import { staleText, recordOf, recordedStates, recordWritten, reviewText } from './records.js';
-import { headIcon, emptyState, notice } from './pane.js';
+import { emptyState, notice } from './pane.js';
 import { ratingCell } from './rating-cell.js';
 import { drawingCell } from './drawing-cell.js';
 import { tableOf, tableCell, tableControl } from './table-control.js';
@@ -567,6 +567,20 @@ export function createEditor({
       .map(({ group }) => ({ name: group.name, value: group.when.value || `no ${leaderName(group.when.key)}` }));
   }
 
+  /**
+   * The head's one action as Carbon's ghost button with a label and its
+   * icon after it, found by its word and quiet beside the other heads'
+   * icons, the accessible name saying what it acts on.
+   * @param {string} label
+   * @param {string} text
+   * @param {() => void} onPick
+   */
+  function headEdit(label, text, onPick) {
+    const button = el('button', { className: 'ghost-button head-edit', attributes: { type: 'button', 'aria-label': label } }, [el('span', { text }), icon('i-edit')]);
+    button.addEventListener('click', onPick);
+    return button;
+  }
+
   function headButton(label, onPick, iconId = null) {
     const button = el(
       'button',
@@ -718,7 +732,7 @@ export function createEditor({
     head.hidden = false;
     head.appendChild(el('div', { className: 'pane-head-name' }, [el('span', { className: 'subhead-kind', text: kind }), el('span', { className: 'subhead-title', text: `${ids.length} selected` })]));
     if (one) {
-      const editMany = headIcon(`Edit ${ids.length} selected`, 'i-edit', onAction ? () => onAction('edit') : beginEdit);
+      const editMany = headEdit(`Edit ${ids.length} selected`, `Edit ${ids.length} selected`, onAction ? () => onAction('edit') : beginEdit);
       editMany.disabled = store.mode() !== null;
       head.appendChild(el('div', { className: 'pane-head-actions' }, [editMany]));
       body.appendChild(emptyState(`${ids.length} ${ENTITY_TYPES[[...types][0]].name.toLowerCase()}s selected`, 'Edit opens one form for all of them. What you fill is set on each, and what you leave empty stays as each one has it.'));
@@ -731,7 +745,7 @@ export function createEditor({
   function renderProjectView() {
     head.hidden = false;
     head.appendChild(projectHeadName());
-    const editProject = headIcon('Edit project', 'i-edit', beginEdit);
+    const editProject = headEdit('Edit project', 'Edit', beginEdit);
     editProject.disabled = store.mode() !== null;
     head.appendChild(el('div', { className: 'pane-head-actions' }, [editProject]));
     mount(null, 'PROJECT', projectValues(), false);
@@ -748,7 +762,7 @@ export function createEditor({
   function renderView(node) {
     current = node;
     const back = store.viewReturn();
-    const actions = [headIcon('Edit entity', 'i-edit', beginEdit)];
+    const actions = [headEdit('Edit entity', 'Edit', beginEdit)];
     actions[0].disabled = store.mode() !== null;
     if (back !== null && back.rowId === node.id) actions.unshift(headButton(`Back to ${back.name}`, onReturn));
     renderHead(node, actions);
@@ -847,7 +861,7 @@ export function createEditor({
       return;
     }
     if (node.kind === 'folder') {
-      renderHead(node, [headIcon('Rename folder…', 'i-edit', onRename)]);
+      renderHead(node, [headEdit('Rename folder…', 'Rename', onRename)]);
       body.appendChild(
         emptyState('Folder', 'A folder groups entities in the navigator and has no attributes.')
       );

@@ -36,7 +36,6 @@ import { ENTITY_TYPES } from './metamodel.js';
 import { plural } from './text.js';
 import { loadProject } from './files.js';
 import { el, icon } from './dom.js';
-import { splitter } from './splitter.js';
 
 /**
  * Whether a node answers a filter: an entity as the navigator matches
@@ -237,11 +236,6 @@ export function importInto(project, library, picks, targetId = null) {
 
 /** The modifier that picks one entity as the platform names it, Option on Apple's keyboards and Alt elsewhere. */
 
-/** The tree's floor, the navigator's own, and the preview's, the widest tab row of the shipped library, which the supported viewport still gives with the tree and the navigator at their floors; the splitter's width; the tree's preset. A tab row wider than the preview scrolls. */
-const TREE_FLOOR = 300;
-const PREVIEW_FLOOR = 392;
-const SPLITTER = 1;
-const TREE_PRESET = 400;
 
 /**
  * The picker as a mode of the editor pane, with the navigator alive
@@ -265,8 +259,9 @@ const TREE_PRESET = 400;
  * @param {(model: import('./model.js').Model, into: HTMLElement) => void} context.showProject  the editor's view of a project, into a container
  * @param {(chosen: { library: import('./model.js').Model, picks: Set<string> }) => void} context.onImport
  * @param {() => void} context.onClose
+ * @param {(parts: { tree: HTMLElement, sash: HTMLElement, preview: HTMLElement } | null) => void} [context.onSplit]  the tree, its sash and the preview while the library is open, for the shell to lay out with the navigator, and null when it closes
  */
-export function createLibraryPane({ store, head, body, library, showEntity, showProject, onImport, onClose }) {
+export function createLibraryPane({ store, head, body, library, showEntity, showProject, onImport, onClose, onSplit = () => {} }) {
   /** @type {{ ok: boolean, model?: import('./model.js').Model, statement?: string }|null} the shipped library once read, on first use */
   let loaded = null;
   const libraryOf = () => {
@@ -281,7 +276,6 @@ export function createLibraryPane({ store, head, body, library, showEntity, show
 
   let filter = '';
   /** @type {number|null} the tree's width once the splitter has been dragged */
-  let treeWidth = null;
   /** @type {Set<string>} the picked rows, across the catalogues */
   let picks = new Set();
   /** @type {Set<string>} the rows opened, the catalogues among them at first */
@@ -513,6 +507,7 @@ export function createLibraryPane({ store, head, body, library, showEntity, show
   function render() {
     body.closest('.column')?.classList.toggle('library-open', store.libraryOpen() && store.hasProject());
     if (!store.libraryOpen()) {
+      if (shown) onSplit(null);
       shown = false;
       return;
     }
@@ -523,27 +518,14 @@ export function createLibraryPane({ store, head, body, library, showEntity, show
     list = el('div', { className: 'library-list', attributes: { role: 'tree', 'aria-label': 'The library' } });
     preview = el('div', { className: 'library-preview' });
     const tree = el('div', { className: 'library-side library-tree' }, [filterRow(), list]);
-    if (treeWidth !== null) tree.style.flexBasis = `${treeWidth}px`;
     const sheet = el('div', { className: 'library-side' }, [preview]);
     const divider = el('div', {
       className: 'splitter splitter-vertical',
       attributes: { role: 'separator', 'aria-orientation': 'vertical', 'aria-label': 'Resize the library', tabindex: '0' },
     });
     const split = el('div', { className: 'library-split' }, [tree, divider, sheet]);
-    splitter({
-      splitter: divider,
-      sizeAt: (event) => event.clientX - split.getBoundingClientRect().left,
-      size: () => tree.getBoundingClientRect().width,
-      limit: () => split.getBoundingClientRect().width - SPLITTER - PREVIEW_FLOOR,
-      minimum: TREE_FLOOR,
-      preset: TREE_PRESET,
-      apply: (width) => {
-        treeWidth = Math.round(width);
-        tree.style.flexBasis = `${treeWidth}px`;
-      },
-      keys: ['ArrowLeft', 'ArrowRight'],
-    });
     body.appendChild(el('div', { className: 'library' }, [split]));
+    onSplit({ tree, sash: divider, preview: sheet });
     renderList();
     renderPreview();
     list.scrollTop = scrollTop;

@@ -532,6 +532,7 @@ def drive_024(page):
       await menu('Edit', 'Import from library'); await wait(500);
       const act = document.querySelector('.library-row[data-id="LEG-004"]');
       must(act, 'the Machinery Regulation stands in the open legislation catalogue');
+      must(document.querySelector('#navigator-toolbar .pane-collapse').disabled, 'and the navigator does not fold while the library is open, the selection being where the import is filed');
       act.click(); await wait(300);
       const tabs = [...document.querySelectorAll('.library-preview .tabs .tab')].map((t) => t.textContent);
       must(tabs.join() === 'Legislation,Applicability,Diagram,Notes', 'the preview carries the tabs the editor gives the type: ' + tabs.join());
@@ -544,6 +545,16 @@ def drive_024(page):
       must(!document.querySelector('.library-preview .notice'), 'and no notice is placed');
       document.querySelector('.library-row[data-id="F-19"]').click(); await wait(200);
       must(document.querySelector('.library-preview .library-preview-head').textContent === 'Nothing to preview', 'a catalogue row leaves the preview with its label');
+      const librarySplitter = document.querySelector('.library-split .splitter'); librarySplitter.focus(); for (let i = 0; i < 80; i++) key(librarySplitter, { key: 'ArrowRight' }); await wait(200);
+      const tree = Math.round(document.querySelector('.library-tree').getBoundingClientRect().width);
+      must(tree > 341, 'the library tree drags wider than its floor: ' + tree);
+      const splitter = document.querySelector('#splitter-main'); splitter.focus(); for (let i = 0; i < 80; i++) key(splitter, { key: 'ArrowRight' }); await wait(200);
+      const width = (sel) => Math.round(document.querySelector(sel).getBoundingClientRect().width);
+      must(width('.library-tree') === 341 && width('.library-split .library-side:last-child') === 594, 'a navigator drag folds the library tree down to its floor and stops at the preview, which never gives: ' + width('.library-tree') + ' and ' + width('.library-split .library-side:last-child'));
+      for (let i = 0; i < 80; i++) key(splitter, { key: 'ArrowLeft' }); await wait(200);
+      must(width('.library-tree') === tree, 'and the tree unfolds to the width it had as the drag comes back: ' + width('.library-tree'));
+      [...document.querySelectorAll('#pane-editor .pane-head button')].find((b) => b.textContent.trim() === 'Cancel').click(); await wait(400);
+      must(!document.querySelector('.column.library-open') && !document.querySelector('#navigator-toolbar .pane-collapse').disabled, 'the library closed by Cancel, the navigator folds again');
     """))
 
 

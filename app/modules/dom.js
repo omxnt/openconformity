@@ -157,9 +157,11 @@ export function tooltipOn(button, text, { align = 'start', label = text } = {}) 
     });
     const place = () => {
       tip.classList.toggle('tooltip-end', align === 'end');
+      tip.classList.remove('tooltip-up');
       const clip = clippingBox(button);
       const box = tip.getBoundingClientRect();
       if (align === 'end' ? box.left < clip.left : box.right > clip.right) tip.classList.toggle('tooltip-end', align !== 'end');
+      if (box.bottom > clip.bottom) tip.classList.add('tooltip-up');
     };
     button.addEventListener('mouseenter', place);
     button.addEventListener('focus', place);
@@ -171,16 +173,22 @@ export function tooltipOn(button, text, { align = 'start', label = text } = {}) 
 }
 
 /**
- * The box that would clip something hanging off an element: the nearest
- * ancestor that hides or scrolls its overflow, or the viewport.
+ * The box that would clip something hanging off an element: across, the
+ * nearest ancestor that hides or scrolls its overflow that way, and down
+ * likewise, or the viewport.
  * @param {Element} element
- * @returns {{ left: number, right: number }}
+ * @returns {{ left: number, right: number, bottom: number }}
  */
 function clippingBox(element) {
   const view = element.ownerDocument.defaultView;
-  for (let held = element.parentElement; held; held = held.parentElement) {
-    const overflow = view.getComputedStyle(held).overflowX;
-    if (overflow !== 'visible') return held.getBoundingClientRect();
+  /** @type {{ left: number, right: number } | null} */
+  let across = null;
+  /** @type {number | null} */
+  let bottom = null;
+  for (let held = element.parentElement; held && (across === null || bottom === null); held = held.parentElement) {
+    const style = view.getComputedStyle(held);
+    if (across === null && style.overflowX !== 'visible') across = held.getBoundingClientRect();
+    if (bottom === null && style.overflowY !== 'visible') bottom = held.getBoundingClientRect().bottom;
   }
-  return { left: 0, right: view.innerWidth };
+  return { left: across ? across.left : 0, right: across ? across.right : view.innerWidth, bottom: bottom ?? view.innerHeight };
 }

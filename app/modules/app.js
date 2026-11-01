@@ -58,7 +58,7 @@ const flows = createFlows({
   fileInput: /** @type {HTMLInputElement} */ (document.getElementById('file-input')),
 });
 const actions = createActions({ store, flows });
-createShell({
+const shell = createShell({
   store,
   overlay,
   actions,
@@ -112,6 +112,7 @@ const library = createLibraryPane({
   showProject: (model, into) => editor.showProject(model, into),
   onImport: (chosen) => flows.importPicks(chosen),
   onClose: () => flows.closeLibrary(),
+  onSplit: (parts) => shell.arrangeLibrary(parts),
 });
 createViewsPane({
   store,

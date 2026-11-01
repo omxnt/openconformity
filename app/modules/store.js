@@ -1094,13 +1094,15 @@ export function createStore({ storage, session = null, retention = memoryRetenti
     navigatorCollapsed: () => navigatorCollapsed,
 
     /**
-     * Collapse the navigator to its toolbar, or expand it again. Session
+     * Collapse the navigator to its rail, or expand it again, never while
+     * picking, when the candidates are in it, nor while the library is
+     * open, when the selection is where the import is filed. Session
      * state like the relationship pane's, kept for a reload within the
      * session, gone with it, never in a file.
      * @param {boolean} collapsed
      */
     setNavigatorCollapsed(collapsed) {
-      if (collapsed === navigatorCollapsed || picker !== null) return;
+      if (collapsed === navigatorCollapsed || picker !== null || libraryOpen) return;
       navigatorCollapsed = collapsed;
       sessionWrite(NAVIGATOR_COLLAPSE_KEY, String(collapsed));
       notify();

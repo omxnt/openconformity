@@ -10,7 +10,7 @@ import { PHASE } from './version.js';
 import { findings, messagesText, sizeText } from './records.js';
 import { el, tooltipOn } from './dom.js';
 import { notice as paneNotice } from './pane.js';
-import { splitter } from './splitter.js';
+import { createSplit } from './split.js';
 
 /**
  * The theme in effect: the stored choice when one is set, else the system
@@ -107,6 +107,7 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
   const navigatorPane = document.getElementById('pane-navigator');
   const column = document.getElementById('workspace-column');
   const relationshipsPane = document.getElementById('pane-relationships');
+  const editorPane = document.getElementById('pane-editor');
   const columnSplitter = document.getElementById('splitter-column');
 
   // --- Theme -----------------------------------------------------------
@@ -354,50 +355,73 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
   const RELATIONSHIPS_CEILING = 977;
   /** The column's floor: the relationship pane's head at its widest, while picking, the three tabs at 223px, the 16px gap, and the pick count, the open filter, Cancel and Done at 418px, 657 pixels. The content beneath is the graph's 904 and scrolls inside its pane. */
   const COLUMN_FLOOR = 657;
-  /** The splitters' own width. */
-  const SPLITTER = 1;
+  /** The library tree's floor, the navigator's own, and the preview's, the widest tab row any entity can show, the Safety Function's, as library.js has them. */
+  const TREE_FLOOR = 341;
+  const PREVIEW_FLOOR = 594;
+  /** The navigator folded is its rail, one button wide; the relationship pane folded is its head. */
+  const NAVIGATOR_RAIL = 32;
+  const RELATIONSHIPS_HEAD = 33;
+  const RELATIONSHIPS_PRESET = 337;
 
-  splitter({
-    splitter: document.getElementById('splitter-main'),
-    sizeAt: (event) => event.clientX - workspace.getBoundingClientRect().left,
-    size: () => navigatorPane.getBoundingClientRect().width,
-    limit: () => workspace.getBoundingClientRect().width - SPLITTER - COLUMN_FLOOR,
-    minimum: NAVIGATOR_FLOOR,
-    collapsed: () => store.navigatorCollapsed(),
-    collapse: (state) => store.setNavigatorCollapsed(state),
+  // The panes of the workspace are laid out as VS Code's split view lays
+  // its views out, every pane with an explicit size and a drag cascading
+  // from the pane beside the sash. Across, the navigator and the column,
+  // or with the library open the navigator, the library tree and the
+  // preview. Down the column, the editor and the relationship pane.
+  const kept = store.layout();
+  /** The sizes the user sets are kept for the session; the panes that take the rest have no size of their own to keep. */
+  const keep = (sizes) => store.setLayout({ navigator: sizes.navigator, relationships: sizes.relationships, libraryTree: sizes.libraryTree });
+  const mainSash = { element: document.getElementById('splitter-main') };
+  const navigatorSpec = {
+    name: 'navigator',
+    element: navigatorPane,
+    size: Number.isFinite(kept.navigator) ? kept.navigator : NAVIGATOR_FLOOR,
+    floor: () => NAVIGATOR_FLOOR,
+    held: () => (store.navigatorCollapsed() ? NAVIGATOR_RAIL : null),
     preset: NAVIGATOR_FLOOR,
-    apply: (width) => {
-      workspace.style.setProperty('--navigator-width', `${Math.round(width)}px`);
-      store.setLayout({ navigator: Math.round(width) });
-    },
-    keys: ['ArrowLeft', 'ArrowRight'],
-  });
+    fold: { collapsed: () => store.navigatorCollapsed(), collapse: (state) => store.setNavigatorCollapsed(state) },
+  };
+  const columnSpec = { name: 'column', element: column, size: COLUMN_FLOOR, floor: () => COLUMN_FLOOR, takesChange: true };
+  const across = createSplit({ container: workspace, axis: 'x', onChange: keep });
+  across.setPanes([navigatorSpec, columnSpec], [mainSash]);
 
-  splitter({
-    splitter: columnSplitter,
-    sizeAt: (event) => column.getBoundingClientRect().bottom - event.clientY,
-    size: () => relationshipsPane.getBoundingClientRect().height,
-    limit: () => Math.min(column.getBoundingClientRect().height - SPLITTER - EDITOR_FLOOR, RELATIONSHIPS_CEILING),
-    minimum: RELATIONSHIPS_FLOOR,
-    locked: () => store.picker() !== null,
-    collapsed: () => store.relationshipsCollapsed(),
-    collapse: (state) => store.setRelationshipsCollapsed(state),
-    preset: 337,
-    apply: (height) => {
-      column.style.setProperty('--relationships-height', `${Math.round(height)}px`);
-      store.setLayout({ relationships: Math.round(height) });
-    },
-    keys: ['ArrowDown', 'ArrowUp'],
-  });
+  const down = createSplit({ container: column, axis: 'y', onChange: keep });
+  down.setPanes(
+    [
+      { name: 'editor', element: editorPane, size: EDITOR_FLOOR, floor: () => EDITOR_FLOOR, takesChange: true },
+      {
+        name: 'relationships',
+        element: relationshipsPane,
+        size: Number.isFinite(kept.relationships) ? kept.relationships : RELATIONSHIPS_PRESET,
+        floor: () => RELATIONSHIPS_FLOOR,
+        ceiling: () => RELATIONSHIPS_CEILING,
+        held: (space) => (store.picker() !== null ? Math.min(RELATIONSHIPS_CEILING, space - EDITOR_FLOOR) : store.relationshipsCollapsed() ? RELATIONSHIPS_HEAD : null),
+        preset: RELATIONSHIPS_PRESET,
+        fold: { collapsed: () => store.relationshipsCollapsed(), collapse: (state) => store.setRelationshipsCollapsed(state) },
+      },
+    ],
+    [{ element: columnSplitter, locked: () => store.picker() !== null }]
+  );
 
-  {
-    const layout = store.layout();
-    if (Number.isFinite(layout.navigator)) {
-      workspace.style.setProperty('--navigator-width', `${layout.navigator}px`);
+  /**
+   * The library's tree, sash and preview join the row across while the
+   * library is open, and leave it when it closes.
+   * @param {{ tree: HTMLElement, sash: HTMLElement, preview: HTMLElement } | null} parts
+   */
+  function arrangeLibrary(parts) {
+    if (parts === null) {
+      across.setPanes([navigatorSpec, columnSpec], [mainSash]);
+      return;
     }
-    if (Number.isFinite(layout.relationships)) {
-      column.style.setProperty('--relationships-height', `${layout.relationships}px`);
-    }
+    const treeSize = Number.isFinite(store.layout().libraryTree) ? store.layout().libraryTree : TREE_FLOOR;
+    across.setPanes(
+      [
+        navigatorSpec,
+        { name: 'libraryTree', element: parts.tree, size: treeSize, floor: () => TREE_FLOOR, preset: TREE_FLOOR },
+        { name: 'preview', element: parts.preview, size: PREVIEW_FLOOR, floor: () => PREVIEW_FLOOR, takesChange: true },
+      ],
+      [mainSash, { element: parts.sash }]
+    );
   }
 
   // --- Wiring ----------------------------------------------------------
@@ -413,6 +437,8 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
     unsavedButton.disabled = !(actions.find((action) => action.id === 'save')?.enabled() ?? false);
     relationshipsPane.classList.toggle('collapsed', store.relationshipsCollapsed());
     navigatorPane.classList.toggle('collapsed', store.navigatorCollapsed());
+    across.layout();
+    if (!store.libraryOpen()) down.layout();
     document.title = titleFor(store.hasProject(), store.model().name);
 
     if (wasFailingToPersist && !store.persistFailed()) {
@@ -431,5 +457,5 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
   store.subscribe(render);
   render();
 
-  return { render };
+  return { render, arrangeLibrary };
 }

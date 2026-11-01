@@ -361,7 +361,9 @@ export function createNavigator({
 
   // The chevron at the toolbar's end folds the navigator to a rail one
   // button wide, the chevron alone in it, and opens it again. While
-  // picking it is disabled, since the navigator is where the picking is done.
+  // picking it is disabled, since the navigator is where the picking is
+  // done, and while the library is open, since the selection is where
+  // the import is filed.
   const collapseToggle = el('button', { className: 'ghost-button ghost-icon pane-collapse', attributes: { type: 'button' } }, [icon('i-chevron-right')]);
   collapseToggle.addEventListener('click', () => store.setNavigatorCollapsed(!store.navigatorCollapsed()));
   toolbar.appendChild(collapseToggle);
@@ -372,7 +374,7 @@ export function createNavigator({
       if (action.describe) tooltipOn(button, action.describe());
     }
     const collapsed = store.navigatorCollapsed();
-    collapseToggle.disabled = store.picker() !== null;
+    collapseToggle.disabled = store.picker() !== null || store.libraryOpen();
     collapseToggle.setAttribute('aria-expanded', String(!collapsed));
     tooltipOn(collapseToggle, collapsed ? 'Expand the pane' : 'Collapse the pane', { align: 'end' });
     container.closest('.pane')?.classList.toggle('collapsed', collapsed);
