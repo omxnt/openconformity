@@ -264,28 +264,28 @@ export function stripText(group) {
  */
 export function caption(entity) {
   const text = entityLabel(entity) || entity.id;
-  return text.length > 25 ? `${text.slice(0, 24)}…` : text;
+  return text.length > 27 ? `${text.slice(0, 26)}…` : text;
 }
 
 // The box holds three lines of Carbon type at a 16px gutter, the widest
 // type name ending before the remove button; the gap between boxes
 // holds a group's strip, one compact line. Three boxes and two column
-// gaps are the graph's width, 904, which the editor's form takes too,
-// and with the host's padding the column's floor.
-const NODE_WIDTH = 208;
+// gaps are the graph's width, 1056, which the editor's form takes too.
+const NODE_WIDTH = 224;
 const NODE_HEIGHT = 64;
 const ROW_GAP = 24;
 // A group's strip fills the gap under its last shown box.
 const STRIP_HEIGHT = ROW_GAP;
-// The gap is the static worst case: the longest relationship label sits
-// over the guaranteed horizontal with the channel zone reserved.
-const COLUMN_GAP = 140;
+// The gap is the static worst case: the longest relationship label, 104px
+// at the graph's type size, sits over the neighbour stub with 12px to
+// spare each side, and the channel zone is reserved beyond it.
+const COLUMN_GAP = 192;
 // The margin above and below the boxes; sideways the host's padding is
 // the margin, so the boxes stand on the form's lines above.
 const MARGIN = 16;
 // The dogleg's stubs: a long horizontal at the neighbour, room for the
 // longest label, and a short one at the subject.
-const NEIGHBOUR_STUB = 104;
+const NEIGHBOUR_STUB = 128;
 const SUBJECT_STUB = 16;
 
 /**

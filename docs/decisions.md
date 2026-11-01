@@ -1349,6 +1349,16 @@ The project file's schema is `specs/schema.json`, served beside the software as 
 
 ---
 
+### D-155 The graph and the form widened for the longest label
+
+`2026-11-01` `graphical`
+
+The graph is three cards of 224 and two gaps of 192, 1056 wide, the neighbour stub 128, and the editor's form and the library preview take the same width. A caption runs to 27 characters. At 1280 by 720 with the navigator open the graph scrolls sideways by about 120 pixels. Amends D-146.
+
+> *The fit to 1280 took the gap to 140 and the stub to 104, and the longest relationship label, "harmonised under", is 104 pixels at the graph's type size, so it touched the bend on one side and the neighbour's box on the other. The user chose room for the label over the whole graph showing at 1280, since a label over a dogleg is read every day and the extra width is a scroll or a folded navigator. The form follows the graph as D-146 has it, so the two panes' content still ends on one line.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

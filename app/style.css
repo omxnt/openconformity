@@ -864,7 +864,7 @@ select.field-input[size] {
   gap: 24px 32px;           /* $spacing-06 between fields in a side panel, $spacing-07 */
   box-sizing: content-box;
   padding: 16px 16px 32px;  /* $spacing-05, $spacing-07, the form's gutter carried by its content */
-  width: 904px;             /* the graph's width beneath, three 208px cards and two 140px gaps, at every window size, so the two panes' content ends on one line and the form scrolls inside its pane as the graph does */
+  width: 1056px;            /* the graph's width beneath, three 224px cards and two 192px gaps, at every window size, so the two panes' content ends on one line and the form scrolls inside its pane as the graph does */
 }
 .cells[hidden] { display: none; }
 .cell { min-width: 0; display: flex; flex-direction: column; }  /* the value takes the row's height, so two half cells end on one hairline */

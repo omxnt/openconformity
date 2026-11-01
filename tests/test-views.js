@@ -49,7 +49,7 @@ const at = (columns, name, group = null) => columns.map(asColumn).findIndex((col
   equal(view.title, 'Risk assessment report', 'titled, which names the saved file');
   deepEqual(
     view.sections.map((section) => [section.name, section.tables[0].rows.length]),
-    [['All scenarios (4)', 4], ['Installation (0)', 0], ['Operation (1)', 1], ['Maintenance (3)', 3], ['Decommissioning (0)', 0]],
+    [['All scenarios (4)', 4], ['Installation (0)', 0], ['Operation (1)', 1], ['Maintenance (3)', 3], ['Dismantling (0)', 0]],
     'every scenario on the first tab, then each phase holding the scenarios its tasks give rise to, named by its title alone, each tab counting its rows in its name'
   );
   ok(view.sections.every((section) => !('lead' in section)), 'and no text above a table, the tab naming what it holds');
@@ -74,7 +74,7 @@ const at = (columns, name, group = null) => columns.map(asColumn).findIndex((col
   equal(row.id, 'SCN-001', 'a row is about its scenario');
   const cell = (name, group = null) => row.cells[at(columns, name, group)];
   deepEqual([cell('Scenario identifier', 'Accident scenario'), cell('Scenario designation', 'Accident scenario'), cell('Scenario title', 'Accident scenario')], [{ identifier: 'SCN-001' }, 'S-1', 'Contact with Moving Parts'], 'and opens on the scenario itself, its identifier, designation and title apart');
-  deepEqual([cell('Hazard identifier', 'Single hazards'), cell('Hazard designation', 'Single hazards'), cell('Hazard title', 'Single hazards')], [{ identifiers: ['HAZ-001'] }, { lines: ['H-1'] }, { lines: ['Moving Parts'] }], 'then the hazards contributing to it, the identifiers, the designations and the titles in cells of their own, a line each');
+  deepEqual([cell('Hazard identifier', 'Single hazards'), cell('Hazard designation', 'Single hazards'), cell('Hazard title', 'Single hazards')], [{ identifiers: ['HAZ-001'] }, { lines: ['1.1'] }, { lines: ['Moving objects / parts'] }], 'then the hazards contributing to it, the identifiers, the designations and the titles in cells of their own, a line each');
   ok(columns.filter((column) => / (identifier|designation)$/.test(column.text)).every((column) => column.narrow === true), 'the identifier and designation columns are narrow');
   equal(new Set(columns.map((column) => column.text)).size, columns.length, 'and no two columns share a name');
   deepEqual(cell('Actor identifier', 'System actors'), { identifiers: ['ACT-001'] }, 'the actors exposed in it');
@@ -140,7 +140,7 @@ equal(columnText({ text: 'S', title: 'Severity', group: 'Initial risk estimation
 equal(columnText({ text: 'V1', sub: 'Emergency Stop Test', group: 'Test' }), 'V1 Emergency Stop Test', 'a sub-line follows');
 
 equal(cellText('plain', labelOf), 'plain', 'text is itself');
-equal(cellText({ entities: ['SCN-001', 'HAZ-001'] }, labelOf), 'SCN-001 [S-1] Contact with Moving Parts; HAZ-001 [H-1] Moving Parts', 'entities read as identifier and label');
+equal(cellText({ entities: ['SCN-001', 'HAZ-001'] }, labelOf), 'SCN-001 [S-1] Contact with Moving Parts; HAZ-001 [1.1] Moving objects / parts', 'entities read as identifier and label');
 equal(cellText({ identifiers: ['SCN-001', 'HAZ-001'] }, labelOf), 'SCN-001; HAZ-001', 'identifiers read as themselves');
 equal(cellText({ code: 'S2', title: 'Severity: S2' }, labelOf), 'S2', 'a parameter is its code');
 equal(cellText({ outcome: { outcome: '6 (highest)', tone: 'high', parameters: [] } }, labelOf), '6 (highest)', 'a rating is its outcome');
@@ -171,7 +171,7 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
 // --- V-TST-162 Saved as an Excel workbook (F-VIE-001) ------------------------
 
 {
-  equal(exportText({ entities: ['SCN-001', 'HAZ-001'] }, labelOf), 'SCN-001 [S-1] Contact with Moving Parts\nHAZ-001 [H-1] Moving Parts', 'entities on lines of their own');
+  equal(exportText({ entities: ['SCN-001', 'HAZ-001'] }, labelOf), 'SCN-001 [S-1] Contact with Moving Parts\nHAZ-001 [1.1] Moving objects / parts', 'entities on lines of their own');
   equal(exportText({ identifiers: ['SCN-001', 'HAZ-001'] }, labelOf), 'SCN-001\nHAZ-001', 'identifiers on lines of their own');
   equal(exportText({ code: 'Serious', title: 'Severity: Serious', note: 'An injury that does not heal.' }, labelOf), 'Serious: An injury that does not heal.', 'a rating value followed by its rationale');
   equal(exportText({ outcome: { outcome: 'Low', tone: 'low', parameters: [] }, note: 'Acceptable.' }, labelOf), 'Low: Acceptable.', 'a rating followed by the evaluation');
@@ -179,10 +179,10 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
   equal(exportText({ outcome: null, note: '' }, labelOf), '', 'an unrated one empty');
   equal(exportText({ lines: ['Crushing.', ''] }, labelOf), 'Crushing.', 'text as written');
   const sheets = viewSheets(buildRiskView(model), labelOf);
-  deepEqual(sheets.map((sheet) => [sheet.name, sheet.rows.length]), [['All scenarios (4)', 4], ['Installation (0)', 0], ['Operation (1)', 1], ['Maintenance (3)', 3], ['Decommissioning (0)', 0]], 'a sheet per tab, named as the tab');
+  deepEqual(sheets.map((sheet) => [sheet.name, sheet.rows.length]), [['All scenarios (4)', 4], ['Installation (0)', 0], ['Operation (1)', 1], ['Maintenance (3)', 3], ['Dismantling (0)', 0]], 'a sheet per tab, named as the tab');
   deepEqual([sheets[0].bands.every((band) => band === ''), sheets[0].groups.slice(4, 8), sheets[0].headers.slice(0, 8)], [true, ['Accident scenario', 'Single hazards', 'Single hazards', 'Single hazards'], ['Scenario identifier', 'Scenario designation', 'Scenario title', 'Hazardous event', 'Potential consequence', 'Hazard identifier', 'Hazard designation', 'Hazard title']], 'no band, the groups and the full column names as the two head rows, every name unique for a table');
   equal(new Set(sheets[0].headers).size, sheets[0].headers.length, 'no two columns of the sheet share a name');
-  deepEqual([sheets[0].rows[0][0].text, sheets[0].rows[0][5].text, sheets[0].rows[0][6].text, sheets[0].rows[0][7].text], ['SCN-001', 'HAZ-001', 'H-1', 'Moving Parts'], 'and each cell as the exports write it, the identifier, the designation and the title apart');
+  deepEqual([sheets[0].rows[0][0].text, sheets[0].rows[0][5].text, sheets[0].rows[0][6].text, sheets[0].rows[0][7].text], ['SCN-001', 'HAZ-001', '1.1', 'Moving objects / parts'], 'and each cell as the exports write it, the identifier, the designation and the title apart');
   const view = buildRiskView(model);
   const whole = savedPart(view, 0);
   deepEqual([whole.filename, whole.built.sections.length], ['Risk assessment report.xlsx', 5], 'saved from the first tab, which holds every row, the whole view goes, every tab a sheet');
@@ -207,8 +207,8 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
   }
   deepEqual(view.sections[0].tables[0].rows.map((row) => row.id), ['SAF-001', 'SAF-002', 'SAF-003', 'SAF-004'], 'a function followed by the functions it decomposes into, depth first');
   deepEqual(columns(0).map((column) => column.group).filter((group, i, all) => all.indexOf(group) === i), ['Safety function', 'Single hazards', 'Accident scenarios', 'Protective measures'], 'the risk assessment names the hazards, scenarios and measures the function reduces');
-  deepEqual(cells(0, 1), ['SAF-002', 'SF-2', 'Door Interlock', 'HAZ-001', 'H-1', 'Moving Parts', 'SCN-001', 'S-1', 'Contact with Moving Parts', 'PRM-002', 'PM-2', 'Interlocked Guard'], 'the measure the function realises, the scenario it reduces and its hazard, as identifier, designation and title each');
-  deepEqual(cells(0, 0).slice(3, 6), ['HAZ-001\nHAZ-003', 'H-1\nH-3', 'Moving Parts\nUnexpected Start-up'], 'several entities a line each, in step across the three columns');
+  deepEqual(cells(0, 1), ['SAF-002', 'SF-2', 'Door Interlock', 'HAZ-001', '1.1', 'Moving objects / parts', 'SCN-001', 'S-1', 'Contact with Moving Parts', 'PRM-002', 'PM-2', 'Interlocked Guard'], 'the measure the function realises, the scenario it reduces and its hazard, as identifier, designation and title each');
+  deepEqual(cells(0, 0).slice(3, 6), ['HAZ-001\nHAZ-003', '1.1\nH-3', 'Moving objects / parts\nUnexpected Start-up'], 'several entities a line each, in step across the three columns');
   const concept = columns(1);
   deepEqual([concept[3], concept.filter((column) => column.group === 'Behaviour').length, concept.filter((column) => column.group === 'Characteristics').length, concept.filter((column) => column.group === 'Fault handling').length, concept.at(-1)], [{ text: 'Description', group: 'Function' }, 8, 10, 8, { text: 'Notes', group: 'Notes' }], "the safety concept holds every attribute of the function under its tab's name, the designation and title in the opening columns, the drawing left out");
   const level = concept.findIndex((column) => column.text === 'Required integrity level');
@@ -240,7 +240,7 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
   deepEqual([listed('LEG'), listed('NTB'), listed('HAZ'), listed('CAS')], ['European legislation', 'Notified bodies', 'Single hazards', 'Conformity assessments'], 'a tab is named by its type in the plural, legislation being its own');
   const project = view.sections[0].tables[0];
   deepEqual([project.columns, project.rows[0].cells, project.rows[1].cells, project.rows.length], [['Field', 'Value'], ['Name', 'Example project'], ['Designation', { lines: ['EX-1'] }], 7], "the project as field and value, its name first, then every attribute of the project's tabs");
-  deepEqual(project.rows[4].cells, ['Revisions', { lines: ['1.0, 2026-09-26, Claude Code\nCoding assistant, Every attribute filled and every relationship type used. The Regulation\'s clauses taken from the catalogue with their headings. Elimination reserved for the one inherently safe design measure, the extra-low voltage controls. The scenarios rated by the risk matrix.', '1.1, 2026-10-31, Claude Code\nCoding assistant, The revisions kept as a table.'] }], 'the revisions a line per row, the cells parted by commas, the author keeping its two lines');
+  deepEqual(project.rows[4].cells, ['Revisions', { lines: ['0.1, 2026-02-10, L. Berg, First draft from the design review, the elements and the hazards identified.', '0.2, 2026-03-18, L. Berg, Scenarios rated by the risk matrix, protective measures and safety functions allocated.', '1.0, 2026-05-04, M. Okafor, Released for the technical file. Requirements and verifications added, every verification run.', '1.1, 2026-09-26, M. Okafor, The protected supply moved from elimination to protection after the review of HAZ-007.', '1.2, 2026-11-01, L. Berg, The legislation, the phases and the hazards aligned with the library, and a placeholder diagram on every entity.'] }], 'the revisions a line per row, the cells parted by commas');
   const tab = (code) => view.sections.find((section) => section.name === listed(code)).tables[0];
   const columns = (code) => tab(code).columns.map(asColumn);
   const hazards = tab('HAZ');
@@ -248,10 +248,10 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
   deepEqual([columns('REQ').filter((column) => column.text === 'Derives from').length, columns('REQ').filter((column) => column.text === 'Decomposes into').map(columnText)], [1, ['Incoming decomposes into', 'Outgoing decomposes into']], 'a label with several far types is one column, and a label on both sides is named by its side too as the sheet names it');
   deepEqual(exportText(tab('REQ').rows.find((row) => row.id === 'REQ-004').cells[columns('REQ').findIndex((column) => column.text === 'Derives from')], wholeLabel).split('\n').map((id) => id.slice(0, 3)), ['ESR', 'HSR', 'OSR'], 'and holds the far ends of every type a line each');
   const first = hazards.rows.find((row) => row.id === 'HAZ-001').cells.map((held) => exportText(held, wholeLabel));
-  deepEqual([first.slice(0, 4), first[9], first[10], first[12]], [['HAZ-001', 'ELM-005', 'H-1', 'Moving Parts'], 'ESR-008\nESR-010', 'ELM-005', 'SCN-001'], 'an entity part of another is filed under it, and the far ends stand as identifiers a line each');
+  deepEqual([first.slice(0, 4), first[9], first[10], first[12]], [['HAZ-001', 'ELM-005', '1.1', 'Moving objects / parts'], 'ESR-008\nESR-010', 'ELM-005', 'SCN-001'], 'an entity part of another is filed under it, and the far ends stand as identifiers a line each');
   deepEqual(hazards.rows.map((row) => row.id).slice(0, 2), ['HAZ-003', 'HAZ-007'], 'the rows in tree order, a hazard under the element that exhibits it, not in identifier order');
   const scenario = tab('SCN').rows[0].cells;
-  deepEqual([exportText(scenario[1], wholeLabel), columns('SCN')[6].text, exportText(scenario[6], wholeLabel)], ['Risks and mitigations / Accident scenarios', 'Initial risk estimation', 'High'], 'an entity in a folder is filed under the path of names, and a rating reads as the outcome of the method in force');
+  deepEqual([exportText(scenario[1], wholeLabel), columns('SCN')[6].text, exportText(scenario[6], wholeLabel)], ['Risks and measures / Accident scenarios', 'Initial risk estimation', 'High'], 'an entity in a folder is filed under the path of names, and a rating reads as the outcome of the method in force');
   equal(columns('SCN').filter((column) => column.text === 'Initial risk estimation').length, 1, 'a rating is one column, the variant of the method in force reading it');
   equal(exportText(tab('VER').rows[0].cells[columns('VER').findIndex((column) => column.text === 'Runs')], wholeLabel), '2026-09-20, Commissioning engineer, Passed, Both stops within the response time. No restart on release.', "a verification's runs are a line per run, the cells parted by commas");
   ok(Object.keys(ENTITY_TYPES).every((code) => typeColumns(code).every((column) => column.key !== 'drawing')), 'no tab carries a drawing');
@@ -285,7 +285,7 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
 
 equal(savedLine('Mixer line', new Date(2026, 9, 14)), `Mixer line, saved 14 October 2026 by openconformity ${VERSION}`, 'the line under the title names the project, the date and the software with its version');
 equal(savedLine('   ', new Date(2026, 0, 1)), `Untitled, saved 1 January 2026 by openconformity ${VERSION}`, 'an unnamed project is Untitled');
-equal(savedLine('Mixer line', new Date(2026, 9, 14), latestRevision(model)), `Mixer line, revision 1.1 of 31 October 2026, saved 14 October 2026 by openconformity ${VERSION}`, "and the project's latest revision, its mark and date, stands between the name and the saving");
+equal(savedLine('Mixer line', new Date(2026, 9, 14), latestRevision(model)), `Mixer line, revision 1.2 of 1 November 2026, saved 14 October 2026 by openconformity ${VERSION}`, "and the project's latest revision, its mark and date, stands between the name and the saving");
 {
   const held = { ...model, attributes: { ...model.attributes } };
   held.attributes.revisions = 'B\t\tA\t';

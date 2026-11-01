@@ -240,7 +240,7 @@ def drive_002(page):
       must(!document.querySelector('.small-viewport'), 'and no notice stands in the way');
       must(Math.round(document.querySelector('#pane-navigator').getBoundingClientRect().width) === 341 && Math.round(document.querySelector('#workspace-column').getBoundingClientRect().width) === 657, 'the navigator and the column hold their floors');
       const form = document.querySelector('#pane-editor .form');
-      must(form.scrollWidth === 936 && form.scrollWidth > form.clientWidth, 'the form keeps the width of the graph with its gutter and scrolls inside its pane');
+      must(form.scrollWidth === 1088 && form.scrollWidth > form.clientWidth, 'the form keeps the width of the graph with its gutter and scrolls inside its pane');
       const heights = [document.querySelector('#pane-editor'), document.querySelector('#pane-relationships')].map((pane) => Math.round(pane.getBoundingClientRect().height));
       must(heights[0] === 65 && heights[1] === 185, 'and so do the editor and the relationship pane: ' + heights.join(' and '));
       window.scrollTo(999, 324); await wait(100);
@@ -691,7 +691,7 @@ def drive_028(page):
       const tabs = () => [...document.querySelectorAll('#pane-relationships .head-tabs .tab')].map((t) => t.textContent);
       must(tabs().join() === 'Graph,List,Messages', 'the relationship pane offers Graph, List and Messages: ' + tabs().join());
       const corner = document.querySelector('#status-messages');
-      must(corner.textContent.trim() === 'Messages (2)' && [...corner.querySelectorAll('.status-icon')].map((g) => g.classList[2]).join() === 'kind-error,kind-info', 'the status bar names the tab with the count and wears one glyph per kind, the worst first: ' + corner.textContent.trim());
+      must(corner.textContent.trim() === 'Messages (3)' && [...corner.querySelectorAll('.status-icon')].map((g) => g.classList[2]).join() === 'kind-error,kind-warning,kind-info', 'the status bar names the tab with the count and wears one glyph per kind, the worst first: ' + corner.textContent.trim());
       corner.click(); await wait(400);
       const selected = () => document.querySelector('#pane-relationships .head-tabs .tab[aria-selected="true"]')?.textContent;
       const messagesShown = () => { const t = document.querySelector('#pane-relationships .table.messages'); return Boolean(t) && !t.closest('[hidden]'); };
@@ -704,14 +704,14 @@ def drive_028(page):
       byText('#pane-relationships .head-tabs .tab', 'Messages').click(); await wait(300);
       must(selected() === 'Messages' && messagesShown(), 'and opens from the tab with nothing selected');
       const rows = () => [...document.querySelectorAll('#pane-relationships tbody tr')].map((r) => [r.querySelector('td:nth-child(2) .tag').classList[1], r.querySelector('td:nth-child(3)').textContent.trim()]);
-      must(rows().length === 2 && rows().every(([state, text]) => text.startsWith(state === 'added' ? 'PRM-005 was added' : 'PRM-008 was removed')), 'one row per event, each saying which measure and what happened: ' + JSON.stringify(rows()));
+      must(rows().length === 3 && rows().every(([state, text]) => text.startsWith({ added: 'PRM-005 was added', changed: 'PRM-002 was changed', unlinked: 'PRM-008 was removed' }[state])), 'one row per event, removed, changed and added, each saying which measure and what happened: ' + JSON.stringify(rows()));
       [...document.querySelectorAll('#pane-relationships tbody tr')].find((r) => r.textContent.includes('PRM-008')).querySelector('td:nth-child(2) .tag').click(); await wait(400);
       must(document.querySelector('#editor-head').textContent.includes('PRM-008') && selected() === 'Messages', 'the concerns tag selects the measure itself, the Messages tab staying: ' + document.querySelector('#editor-head').textContent.trim());
       [...document.querySelectorAll('#pane-relationships tbody tr')].find((r) => r.textContent.includes('HAZ-007')).click(); await wait(400);
       document.querySelector('.pane-editor .tag.unlinked').click(); await wait(400);
       must(document.querySelector('#editor-head').textContent.includes('PRM-008'), 'and so does the tag on the entity: ' + document.querySelector('#editor-head').textContent.trim());
       [...document.querySelectorAll('#pane-relationships tbody tr')].find((r) => r.textContent.includes('PRM-005')).querySelector('td:nth-child(4) button').click(); await wait(400);
-      must(rows().length === 1 && rows()[0][1].startsWith('PRM-008'), 'marking one event reviewed leaves the other: ' + JSON.stringify(rows()));
+      must(rows().length === 2 && rows().every(([, text]) => !text.startsWith('PRM-005')), 'marking one event reviewed leaves the others: ' + JSON.stringify(rows()));
       for (let i = 0; i < 20 && !row('PRM-006'); i += 1) {
         const f = [...document.querySelectorAll('.tree-row')].find((r) => (r.dataset.id || '').startsWith('F-') && r.getAttribute('aria-expanded') === 'false');
         if (!f) break;
@@ -726,7 +726,7 @@ def drive_028(page):
       const notice = document.querySelector('.pane-editor .notice');
       must(notice && notice.classList.contains('notice-warning') && notice.textContent.includes('PRM-006 was changed'), 'and the scenario carries a warning notification saying so');
       notice.querySelector('button').click(); await wait(400);
-      must(!document.querySelector('.pane-editor .notice') && rows().length === 1, 'marking it reviewed takes the digest it has now, and the notification goes');
+      must(!document.querySelector('.pane-editor .notice') && rows().length === 2, 'marking it reviewed takes the digest it has now, and the notification goes');
     """))
 
 
