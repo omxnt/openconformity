@@ -1279,6 +1279,16 @@ A record out of step with what is related is read as events, one per protective 
 
 ---
 
+### D-148 A measure's change told by a digest beside the record
+
+`2026-11-01` `product`
+
+A record of protective measures carries, under its key with Digest appended, a digest of each named measure's attributes as they stood at the review, eight hex characters of a 32-bit FNV-1a hash over the keys and values in key order. A measure still related whose digest no longer matches is the event changed, the warning kind in yellow with the warning circle, "PRM-008 was changed since the last review." Marking it reviewed takes the digest the measure has now. The digests are written whenever the record is, on a save of the rating or Eliminated and on each review. A project opens with a baseline, every written record lacking a digest for a measure it names gets that measure's digest as it stands, on opening a file, loading the example and restoring a session, before the model enters the store and outside the undo history, and a digest already written is left alone. The status bar counts the messages, "3 messages", and a measure's tag, in the entity in view and in the Concerns column, is Carbon's operational tag, selecting the measure on click, a deleted measure's tag excepted. Amends D-147.
+
+> *The record held identifiers only, so a measure rewritten after the review left the judgement standing on changed ground with nothing said, which the user found on the example at once. A digest is the smallest fact that tells a change without copying the measure, and it is written by the software at the review as the identifiers are, so it stands with them under N-SEC-005. A new key beside the record is attribute content under F-PER-010, so the schema version stays where it is, the record's own format is untouched and older software keeps the key unread. The first design left a record without digests silent, as a version 1 file's honest state, and the user's test showed that the reader of an old project expects the same as the reader of a new one, so the baseline reads the measures as they stand on opening as the reviewed state, the only reading there is, and nothing is lost by it. The baseline is applied where the hidden-content clearing is and not at the file gate, since a load followed by a save must write the same file. The status bar counted entities by type when a message was an entity, and counts messages now that a message is an event. The tags became operational because the message names a measure the reader wants to open, and Carbon has the tag that does that.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.
