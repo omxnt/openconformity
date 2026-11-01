@@ -102,14 +102,14 @@ export function entityParts(entity) {
  * Carbon's inline notification: the kind's glyph, a title and a text,
  * ghost buttons after them where there are any, and a dismiss at the end
  * where it can be dismissed.
- * @param {'info'|'warning'} kind
+ * @param {'info'|'warning'|'error'} kind
  * @param {string} title
  * @param {string} text
  * @param {{ actions?: HTMLElement[], onDismiss?: (() => void)|null, role?: string|null }} [options]
  */
 export function notice(kind, title, text, { actions = [], onDismiss = null, role = null } = {}) {
-  const held = el('div', { className: kind === 'warning' ? 'notice notice-warning' : 'notice', attributes: role ? { role } : {} }, [
-    icon(kind === 'warning' ? 'i-warning' : 'i-information'),
+  const held = el('div', { className: kind === 'warning' || kind === 'error' ? `notice notice-${kind}` : 'notice', attributes: role ? { role } : {} }, [
+    icon(kind === 'error' ? 'i-error' : kind === 'warning' ? 'i-warning-circle' : 'i-information'),
     el('div', { className: 'notice-body' }, [el('span', { className: 'notice-title', text: title }), el('span', { className: 'notice-text', text })]),
     ...(actions.length > 0 ? [el('div', { className: 'notice-actions' }, actions)] : []),
   ]);

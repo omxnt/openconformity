@@ -26,6 +26,7 @@ License: Apache License 2.0, see LICENSE.txt.
 | `i-close` | `close` | 32 | `close.svg` |
 | `i-information` | `information` | 16 | `information.svg` |
 | `i-warning` | `warning--alt` | 16 | `warning--alt.svg` |
+| `i-warning-circle` | `warning` | 16 | `warning.svg` |
 | `i-chevron-right` | `chevron--right` | 16 | `chevron--right.svg` |
 | `i-chevron-down` | `chevron--down` | 16 | `chevron--down.svg` |
 | `i-chevron-up` | `chevron--up` | 16 | `chevron--up.svg` |
@@ -75,6 +76,7 @@ License: Apache License 2.0, see LICENSE.txt.
 | `i-email` | `email` | 32 | `email.svg` |
 | `i-checkmark` | `checkmark` | 32 | `checkmark.svg` |
 | `i-error-filled` | `error--filled` | 16 | `error--filled.svg` |
+| `i-error` | `error` | 32 | `error.svg` |
 | `i-warning-filled` | `warning--filled` | 16 | `warning--filled.svg` |
 | `i-checkmark-filled` | `checkmark--filled` | 16 | `checkmark--filled.svg` |
 

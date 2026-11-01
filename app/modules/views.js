@@ -290,8 +290,7 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
    * the attribute and the whole.
    */
   function outcomeTag(view) {
-    return el('span', { className: `tag outcome tone-${view.tone}`, attributes: { title: view.name ? `${view.name}: ${view.outcome}` : view.outcome } }, [
-      ...(view.tone === 'none' ? [] : [el('span', { className: 'risk-dot' })]),
+    return el('span', { className: 'tag outcome', attributes: { title: view.name ? `${view.name}: ${view.outcome}` : view.outcome } }, [
       el('span', { text: view.outcome.replace(/\s*\([^)]*\)$/, '') }),
     ]);
   }

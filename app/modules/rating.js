@@ -12,7 +12,6 @@ import { el, icon, svg, svgText } from './dom.js';
 import { isOutcome, isRationale } from './attributes.js';
 import {
   estimate,
-  levelTone,
   METHODS,
   codeOf,
   scoreOf,
@@ -24,7 +23,6 @@ import {
   GRAPH_TREE,
   graphPath,
   graphLive,
-  graphBand,
   SCORING_CLASSES,
 } from './risk.js';
 
@@ -185,7 +183,7 @@ function matrixFigure(parameters, state) {
       head,
       ...MATRIX_SEVERITY.map((column, i) => {
         const level = MATRIX[held][i];
-        const cell = el('div', { className: `risk-cell tone-${levelTone(level)}` }, [el('span', { className: 'risk-dot' }), el('span', { text: level })]);
+        const cell = el('div', { className: 'risk-cell' }, [el('span', { text: level })]);
         cells.push({ cell, column, row: held });
         return el('td', {}, [cell]);
       }),
@@ -210,7 +208,7 @@ function matrixFigure(parameters, state) {
  * across the classes a merged leaf takes; the path the classes chosen
  * trace in the interactive colour, to the cell it reaches. The figure
  * is drawn at its own size, the lines on pixel centres.
- * @param {{ name: string, tree: Object, headings: string[], leafOutcome: (leaf: Object) => string, leafTone: (leaf: Object) => string }} spec
+ * @param {{ name: string, tree: Object, headings: string[], leafOutcome: (leaf: Object) => string }} spec
  */
 function graphFigure(spec, parameters, state) {
   const COLUMN = 128;
@@ -281,11 +279,10 @@ function graphFigure(spec, parameters, state) {
         const mid = left + width / 2;
         const top = y(row) - CELL.height / 2;
         parts.push(
-          svg('g', { class: `risk-leaf tone-${spec.leafTone(leaf)}${node === reachedRow && leaf.codes.includes(reachedColumn) ? ' active' : ''}` }, [
+          svg('g', { class: `risk-leaf${node === reachedRow && leaf.codes.includes(reachedColumn) ? ' active' : ''}` }, [
             svg('rect', { class: 'risk-leaf-cell', x: String(left), y: String(top), width: String(width), height: String(CELL.height) }),
             svg('rect', { class: 'risk-leaf-bar', x: String(left), y: String(top), width: '3', height: String(CELL.height) }),
-            svg('circle', { class: 'risk-leaf-dot', cx: String(mid - 9), cy: String(y(row)), r: '4' }),
-            svgText('text', { x: String(mid + 5), y: String(y(row) + 4) }, spec.leafOutcome(leaf)),
+            svgText('text', { x: String(mid), y: String(y(row) + 4), 'text-anchor': 'middle' }, spec.leafOutcome(leaf)),
           ])
         );
       }
@@ -312,7 +309,6 @@ const RISK_GRAPH_SPEC = {
   tree: GRAPH_TREE,
   headings: ['Severity', 'Exposure', 'Occurrence', 'Avoidance'],
   leafOutcome: (leaf) => String(leaf.index),
-  leafTone: (leaf) => levelTone(graphBand(leaf.index)),
 };
 
 /** A graph as the figure, redrawn as the classes change. */
@@ -360,9 +356,8 @@ export async function rateDialog(dialogs, { title, method, definitions, values }
     figure?.repaint();
     const held = estimate(method, parameters.map((definition) => state[definition.key]));
     result.className = `risk-result${held === null ? ' unrated' : ''}`;
-    outcome.className = `risk-outcome${held === null ? '' : ` tone-${levelTone(held)}`}`;
+    outcome.className = 'risk-outcome';
     outcome.textContent = '';
-    if (held !== null && levelTone(held) !== 'none') outcome.appendChild(el('span', { className: 'risk-dot' }));
     outcome.appendChild(el('span', { text: held ?? 'Not rated' }));
   }
   repaint();

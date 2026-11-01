@@ -11,12 +11,11 @@
 
 import { attributesFor, typeOf, groupsOf, SHARED_HELP, isOutcome, isRationale, leaderOf, groupShown } from './attributes.js';
 import { firstTabName, setValues, joinSet, tableRows, linkable, draftChanged , choiceOptions } from './fields.js';
-import { statusIcon } from './rating.js';
 import { openMultiSelect } from './multiselect.js';
 import { nodeOf } from './model.js';
 import { ENTITY_TYPES } from './metamodel.js';
 import { TYPE_ICONS, FOLDER_ICON, PROJECT_ICON } from './icons.js';
-import { el, icon, tabKeys, tooltipTag } from './dom.js';
+import { el, icon, tabKeys, tooltipTag, tooltipOn } from './dom.js';
 import { entityLabel, projectLabel, relatedIds } from './queries.js';
 import { staleText, recordOf, recordedStates, recordWritten, reviewText } from './records.js';
 import { emptyState, notice } from './pane.js';
@@ -185,7 +184,7 @@ export function createEditor({
   function fieldCell(definition, values, editing, alone = false) {
     const value = values[definition.key];
     const held = editing ? control(definition, value ?? '', values) : valueNode(definition, value, values);
-    return el('div', { className: takesRow(definition, alone) ? 'cell tall' : 'cell' }, [nameNode(definition, editing), held]);
+    return el('div', { className: takesRow(definition, alone) ? 'cell tall' : 'cell', attributes: { 'data-cell': definition.key } }, [nameNode(definition, editing), held]);
   }
 
   /**
@@ -327,12 +326,9 @@ export function createEditor({
       : (subject === null ? [] : relatedIds(model, subject, definition.relationship)).map((id) => ({ id, label: entityLabel(/** @type {import('./model.js').Entity} */ (nodeOf(model, id))), state: /** @type {const} */ ('linked') }));
     if (states.length === 0) return el('div', { className: 'cell-value empty', text: '–' });
     const glyph = (state) => {
-      if (state === 'added') {
-        const held = icon('i-information');
-        held.classList.add('status-icon', 'tone-info');
-        return held;
-      }
-      return statusIcon(state === 'deleted' ? 'high' : 'medium');
+      const held = icon(state === 'added' ? 'i-information' : 'i-warning-circle');
+      held.classList.add('status-icon');
+      return held;
     };
     const words = staleText(definition.recorded);
     const tags = states.map(({ id, label, state }, i) =>
@@ -348,15 +344,16 @@ export function createEditor({
   }
 
   /**
-   * Carbon's inline notification at the top of the tab a changed record
-   * puts in question: for every record that no longer matches, the
-   * warning kind with what changed and what to review, above the cells
-   * of the tab the group the record was written for stands on, and
-   * nothing for a record that still matches.
+   * Carbon's inline notification where a changed record puts a tab in
+   * question: for every record that no longer matches, the warning kind
+   * with what changed and what to review, standing under the cells of
+   * the tab its group stands on, the tags in the record's cell wearing
+   * each entity's state, with the mark that reviews it as the messages
+   * table carries it, and nothing for a record that still matches.
    * @param {Object<string, string>} values  the entity's, or the draft's
    */
   function placeNotices(values) {
-    for (const stale of body.querySelectorAll('.cells > .notice')) stale.remove();
+    for (const stale of body.querySelectorAll('.cells .notice')) stale.remove();
     const subject = current?.id ?? null;
     for (const definition of definitionOfKey.values()) {
       if (definition.kind !== 'entities' || !definition.recorded) continue;
@@ -366,7 +363,9 @@ export function createEditor({
       const grid = panelOfGroup.get(definition.recorded);
       if (!grid) continue;
       const words = reviewText(definition);
-      const review = el('button', { className: 'ghost-button', attributes: { type: 'button' } }, [el('span', { text: 'Mark reviewed' })]);
+      // The notice's kind is the worst state in the record, as the tags wear it: error for an entity since deleted, warning for one no longer related, information for one related since.
+      const kind = states.some(({ state }) => state === 'deleted') ? 'error' : states.some(({ state }) => state === 'unlinked') ? 'warning' : 'info';
+      const review = tooltipOn(el('button', { className: 'icon-button neutral', attributes: { type: 'button' } }, [icon('i-checkmark')]), 'Mark reviewed', { align: 'end', label: `Mark ${definition.name} reviewed` });
       review.addEventListener('click', () => {
         if (mode === 'edit') {
           const record = records.find((held) => held.definition.key === definition.key);
@@ -377,7 +376,7 @@ export function createEditor({
           onReview(current.id, definition);
         }
       });
-      grid.prepend(notice('warning', words.title, words.text, { actions: [review], role: 'status' }));
+      grid.append(notice(kind, words.title, words.text, { actions: [review], role: 'status' }));
     }
   }
 
@@ -570,13 +569,14 @@ export function createEditor({
   /**
    * The head's one action as Carbon's ghost button with a label and its
    * icon after it, found by its word and quiet beside the other heads'
-   * icons, the accessible name saying what it acts on.
+   * icons, the accessible name saying what it acts on, and no tooltip,
+   * a labelled button needing none.
    * @param {string} label
    * @param {string} text
    * @param {() => void} onPick
    */
   function headEdit(label, text, onPick) {
-    const button = el('button', { className: 'ghost-button head-edit', attributes: { type: 'button', 'aria-label': label } }, [el('span', { text }), icon('i-edit')]);
+    const button = el('button', { className: 'ghost-button ghost-label', attributes: { type: 'button', 'aria-label': label } }, [el('span', { text }), icon('i-edit')]);
     button.addEventListener('click', onPick);
     return button;
   }
@@ -745,7 +745,7 @@ export function createEditor({
   function renderProjectView() {
     head.hidden = false;
     head.appendChild(projectHeadName());
-    const editProject = headEdit('Edit project', 'Edit', beginEdit);
+    const editProject = headEdit('Edit project', 'Edit project', beginEdit);
     editProject.disabled = store.mode() !== null;
     head.appendChild(el('div', { className: 'pane-head-actions' }, [editProject]));
     mount(null, 'PROJECT', projectValues(), false);
@@ -762,7 +762,7 @@ export function createEditor({
   function renderView(node) {
     current = node;
     const back = store.viewReturn();
-    const actions = [headEdit('Edit entity', 'Edit', beginEdit)];
+    const actions = [headEdit('Edit entity', 'Edit entity', beginEdit)];
     actions[0].disabled = store.mode() !== null;
     if (back !== null && back.rowId === node.id) actions.unshift(headButton(`Back to ${back.name}`, onReturn));
     renderHead(node, actions);
@@ -861,7 +861,7 @@ export function createEditor({
       return;
     }
     if (node.kind === 'folder') {
-      renderHead(node, [headEdit('Rename folder…', 'Rename', onRename)]);
+      renderHead(node, [headEdit('Rename folder…', 'Rename folder', onRename)]);
       body.appendChild(
         emptyState('Folder', 'A folder groups entities in the navigator and has no attributes.')
       );

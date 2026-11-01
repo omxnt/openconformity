@@ -25,11 +25,11 @@ function ratingTags(view, tipKey = null) {
   const tag = (className, content, lines, key) => tooltipTag(className, content, lines, key, tipKey);
   const tags = [];
   if (view.outcome !== null) {
-    tags.push(tag(`tag outcome tone-${view.tone}`, [...(view.tone === 'none' ? [] : [el('span', { className: 'risk-dot' })]), el('span', { text: view.outcome })], { caption: view.name, main: view.outcome }, 'outcome'));
+    tags.push(tag('tag outcome', [el('span', { text: view.outcome })], { caption: view.name, main: view.outcome }, 'outcome'));
   }
   view.parameters.forEach((parameter, i) => {
     if (parameter.value === '') return;
-    tags.push(tag(parameter.rationale ? 'tag reasoned' : 'tag', [el('span', { text: parameter.code })], { caption: parameter.name, main: parameter.value, note: parameter.rationale }, i));
+    tags.push(tag('tag', [el('span', { text: parameter.code })], { caption: parameter.name, main: parameter.value, note: parameter.rationale }, i));
   });
   return tags;
 }

@@ -22,7 +22,6 @@ import { RELATIONSHIP_TYPES } from './metamodel.js';
 import { pickerCandidates, pickedRows } from './relate.js';
 import { formLabel, entityLabel, entityMatches } from './queries.js';
 import { el, icon, tabKeys, tooltipTag, tooltipOn } from './dom.js';
-import { statusIcon } from './rating.js';
 import { findings, staleText, tabNameOf } from './records.js';
 import { headIcon, headSearch, emptyState, entityParts } from './pane.js';
 
@@ -196,9 +195,10 @@ export function messageRows(found, sort, filter) {
  * @param {(subject: string, picks: Array<{ id: string, form: { typeId: string, direction: string }|null }>) => void} context.onDone
  * @param {(relationship: import('./model.js').Relationship) => void} context.onUnrelate
  * @param {(id: string) => void} context.onSelect
+ * @param {(id: string, definition: Object) => void} [context.onReview]  a changed record marked reviewed from its message
  * @param {() => boolean} context.addEnabled  the relate action's own enablement: no surface re-derives it
  */
-export function createRelationshipsView({ store, head, body, graph, onAdd, onDone, onUnrelate, onSelect, addEnabled }) {
+export function createRelationshipsView({ store, head, body, graph, onAdd, onDone, onUnrelate, onSelect, onReview = () => {}, addEnabled }) {
   /**
    * The pane's own transients, gone with the visit: a sort per table, the
    * filter behind the head's magnifier, and each table's fold.
@@ -248,7 +248,7 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
   /** The chevron that collapses the pane to its head, or expands it again. */
   function collapseToggle() {
     const collapsed = store.relationshipsCollapsed();
-    const toggle = headIcon(collapsed ? 'Expand the pane' : 'Collapse the pane', 'i-chevron-down', () => store.setRelationshipsCollapsed(!collapsed));
+    const toggle = headIcon(collapsed ? 'Expand the relationships' : 'Collapse the relationships', 'i-chevron-down', () => store.setRelationshipsCollapsed(!collapsed));
     toggle.classList.add('pane-collapse');
     toggle.setAttribute('aria-expanded', String(!collapsed));
     return toggle;
@@ -521,8 +521,8 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
     const tags = finding.states
       .filter(({ state }) => state !== 'linked')
       .map(({ id, label, state }, i) => {
-        const glyph = state === 'added' ? icon('i-information') : statusIcon(state === 'deleted' ? 'high' : 'medium');
-        if (state === 'added') glyph.classList.add('status-icon', 'tone-info');
+        const glyph = icon(state === 'added' ? 'i-information' : 'i-warning-circle');
+        glyph.classList.add('status-icon');
         return tooltipTag(`tag ${state}`, [glyph, el('span', { text: id })], { caption: id, main: label === id ? '' : label, note: words[state] }, i, `message-${finding.id}`);
       });
     const choose = () => {
@@ -537,10 +537,19 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
       event.preventDefault();
       choose();
     });
+    const review = tooltipOn(el('button', { className: 'icon-button neutral', attributes: { type: 'button' } }, [icon('i-checkmark')]), 'Mark reviewed', {
+      align: 'end',
+      label: `Mark ${finding.definition.name} of ${finding.id} reviewed`,
+    });
+    review.addEventListener('click', (event) => {
+      event.stopPropagation();
+      onReview(finding.id, finding.definition);
+    });
     rowElement.append(
       el('td', {}, [el('span', { className: 'cell-entity' }, entity ? entityParts(/** @type {import('./model.js').Entity} */ (entity)) : [el('span', { className: 'mono designation', text: finding.id })])]),
       el('td', { className: 'tags' }, [el('span', { className: 'cell-tags' }, tags)]),
-      el('td', { text: finding.text })
+      el('td', { text: finding.text }),
+      el('td', { className: 'shrink' }, [review])
     );
     return rowElement;
   }
@@ -558,7 +567,7 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
       return;
     }
     const table = el('table', { className: 'table messages' }, [
-      el('thead', {}, [el('tr', {}, [messagesHeader('Entity', 'entity'), el('th', { text: 'Concerns' }), Object.assign(messagesHeader('Message', 'message'), { className: 'fill' })])]),
+      el('thead', {}, [el('tr', {}, [messagesHeader('Entity', 'entity'), el('th', { text: 'Concerns' }), Object.assign(messagesHeader('Message', 'message'), { className: 'fill' }), el('th', { className: 'shrink' })])]),
       el('tbody', {}, rows.map(messageRow)),
     ]);
     messagesHost.appendChild(table);

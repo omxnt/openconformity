@@ -893,6 +893,10 @@ async function restored(retention, storage = fakeStorage(), session = null) {
   store.replaceProject(createModel());
   store.setRelationshipView('list');
   equal(session.read('openconformity.view'), 'list', 'the choice rides the browser session');
+  store.setMessagesOpen(true);
+  equal(session.read('openconformity.view'), 'messages', 'the messages tab rides it as the other two do');
+  equal(createStore({ storage: fakeStorage(), session, retention: memoryRetention() }).relationshipView(), 'messages', 'and a reload within the session opens on it');
+  store.setMessagesOpen(false);
   ok(!(await blobIn(store, retention)).session.relationshipView, 'and never the project blob');
 
   const reloaded = createStore({ storage, session, retention });

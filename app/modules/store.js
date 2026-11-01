@@ -155,7 +155,7 @@ export function createStore({ storage, session = null, retention = memoryRetenti
   let viewBeforeMessages = 'graph';
   {
     const storedView = sessionRead(VIEW_KEY);
-    if (storedView === 'list' || storedView === 'graph') relationshipView = storedView;
+    if (storedView === 'list' || storedView === 'graph' || storedView === 'messages') relationshipView = storedView;
   }
   /** Whether the relationship pane stands collapsed to its head: session state, a reload keeping it */
   let relationshipsCollapsed = sessionRead(COLLAPSE_KEY) === 'true';
@@ -368,6 +368,17 @@ export function createStore({ storage, session = null, retention = memoryRetenti
       return false;
     }
   }
+
+  /** Whether the last picking found the relationship pane folded and opened it, so the pane leaves the picking at its default rather than at a height it never had. */
+  let pickingOpenedRelationships = false;
+
+  /** Open the navigator where it stands folded, for a mode that needs it, without notifying. */
+  function openNavigator() {
+    if (!navigatorCollapsed) return;
+    navigatorCollapsed = false;
+    sessionWrite(NAVIGATOR_COLLAPSE_KEY, 'false');
+  }
+
 
   /** Set the pane's collapsed state and keep it for the session, without notifying. */
   function collapseRelationships(collapsed) {
@@ -716,7 +727,9 @@ export function createStore({ storage, session = null, retention = memoryRetenti
       const subject = nodeOf(model, subjectId);
       if (!subject || subject.kind !== 'entity') return;
       picker = { subject: subjectId, picks: [] };
+      pickingOpenedRelationships = relationshipsCollapsed;
       collapseRelationships(false);
+      openNavigator();
       notify();
     },
 
@@ -878,10 +891,7 @@ export function createStore({ storage, session = null, retention = memoryRetenti
       if (!projectOpen || selectedSet.size === 0) return;
       const before = [projectCollapsed, expanded.size, navigatorCollapsed];
       for (const id of selectedSet) reveal(id);
-      if (navigatorCollapsed) {
-        navigatorCollapsed = false;
-        sessionWrite(NAVIGATOR_COLLAPSE_KEY, 'false');
-      }
+      openNavigator();
       if (before[0] === projectCollapsed && before[1] === expanded.size && before[2] === navigatorCollapsed) return;
       persist();
       notify();
@@ -991,11 +1001,8 @@ export function createStore({ storage, session = null, retention = memoryRetenti
     setRelationshipView(view) {
       if (view !== 'list' && view !== 'graph' && view !== 'messages') return;
       if (view === relationshipView && !relationshipsCollapsed) return;
-      if (view === 'messages') {
-        if (relationshipView !== 'messages') viewBeforeMessages = relationshipView;
-      } else {
-        sessionWrite(VIEW_KEY, view);
-      }
+      if (view === 'messages' && relationshipView !== 'messages') viewBeforeMessages = relationshipView;
+      sessionWrite(VIEW_KEY, view);
       relationshipView = view;
       collapseRelationships(false);
       notify();
@@ -1056,6 +1063,7 @@ export function createStore({ storage, session = null, retention = memoryRetenti
       if (open === libraryOpen && next === librarySource) return;
       libraryOpen = open;
       librarySource = next;
+      if (open) openNavigator();
       notify();
     },
 
@@ -1076,6 +1084,8 @@ export function createStore({ storage, session = null, retention = memoryRetenti
 
     /** Whether the relationship pane stands collapsed to its head. */
     relationshipsCollapsed: () => relationshipsCollapsed,
+    /** Whether the last picking opened a folded relationship pane. */
+    pickingOpenedRelationships: () => pickingOpenedRelationships,
 
     /**
      * Collapse the relationship pane to its head, or expand it again,

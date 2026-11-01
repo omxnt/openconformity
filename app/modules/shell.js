@@ -385,21 +385,19 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
   const across = createSplit({ container: workspace, axis: 'x', onChange: keep });
   across.setPanes([navigatorSpec, columnSpec], [mainSash]);
 
+  const relationshipsSpec = {
+    name: 'relationships',
+    element: relationshipsPane,
+    size: Number.isFinite(kept.relationships) ? kept.relationships : RELATIONSHIPS_PRESET,
+    floor: () => RELATIONSHIPS_FLOOR,
+    ceiling: () => RELATIONSHIPS_CEILING,
+    held: (space) => (store.picker() !== null ? Math.min(RELATIONSHIPS_CEILING, space - EDITOR_FLOOR) : store.relationshipsCollapsed() ? RELATIONSHIPS_HEAD : null),
+    preset: RELATIONSHIPS_PRESET,
+    fold: { collapsed: () => store.relationshipsCollapsed(), collapse: (state) => store.setRelationshipsCollapsed(state) },
+  };
   const down = createSplit({ container: column, axis: 'y', onChange: keep });
   down.setPanes(
-    [
-      { name: 'editor', element: editorPane, size: EDITOR_FLOOR, floor: () => EDITOR_FLOOR, takesChange: true },
-      {
-        name: 'relationships',
-        element: relationshipsPane,
-        size: Number.isFinite(kept.relationships) ? kept.relationships : RELATIONSHIPS_PRESET,
-        floor: () => RELATIONSHIPS_FLOOR,
-        ceiling: () => RELATIONSHIPS_CEILING,
-        held: (space) => (store.picker() !== null ? Math.min(RELATIONSHIPS_CEILING, space - EDITOR_FLOOR) : store.relationshipsCollapsed() ? RELATIONSHIPS_HEAD : null),
-        preset: RELATIONSHIPS_PRESET,
-        fold: { collapsed: () => store.relationshipsCollapsed(), collapse: (state) => store.setRelationshipsCollapsed(state) },
-      },
-    ],
+    [{ name: 'editor', element: editorPane, size: EDITOR_FLOOR, floor: () => EDITOR_FLOOR, takesChange: true }, relationshipsSpec],
     [{ element: columnSplitter, locked: () => store.picker() !== null }]
   );
 
@@ -428,9 +426,25 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
 
   let wasFailingToPersist = false;
 
+  // A mode that opens a folded navigator opens it at its floor, and a
+  // picking that opened a folded relationship pane leaves it at its
+  // default, open: the opening is the user's, by the mode, and stays. A
+  // pane that was open keeps the height it had.
+  let wasNavigatorFolded = store.navigatorCollapsed();
+  let wasPicking = store.picker() !== null;
+  function settleModes() {
+    const folded = store.navigatorCollapsed();
+    const picking = store.picker() !== null;
+    if (wasNavigatorFolded && !folded && (picking || store.libraryOpen())) navigatorSpec.size = NAVIGATOR_FLOOR;
+    if (wasPicking && !picking && store.pickingOpenedRelationships()) relationshipsSpec.size = RELATIONSHIPS_PRESET;
+    wasNavigatorFolded = folded;
+    wasPicking = picking;
+  }
+
   function render() {
     applyTheme();
     workspace.dataset.mode = store.mode() ?? '';
+    settleModes();
     renderNotices();
     renderStatus();
     unsavedButton.hidden = !store.dirty();

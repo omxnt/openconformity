@@ -300,11 +300,11 @@ def drive_015(page):
       const disabled = [...document.querySelectorAll('#pane-relationships .pane-head button')].map((b) => (b.getAttribute('aria-label') || b.textContent.trim()) + ':' + b.disabled);
       must(disabled.includes('Graph:false') && disabled.includes('List:false') && disabled.includes('Messages:false'), 'the tabs stay live with nothing selected: ' + disabled.join(' '));
       must(disabled.some((d) => d.startsWith('Filter the relationships:true')), 'the filter is disabled');
-      must(disabled.includes('Collapse the pane:false'), 'and the collapse button works');
+      must(disabled.includes('Collapse the relationships:false'), 'and the collapse button works');
       must(byText('.empty-state-title', 'Nothing selected'), 'over the empty state');
       document.querySelector('#pane-relationships .pane-collapse').click(); await wait(300);
       const bar = [...document.querySelectorAll('#pane-relationships .pane-head button')].map((b) => b.getAttribute('aria-label') || b.textContent.trim());
-      must(bar.length === 1 && bar[0] === 'Expand the pane' && Math.round(document.querySelector('#pane-relationships').getBoundingClientRect().height) === 33, 'folded, the head is a bar holding the chevron alone');
+      must(bar.length === 1 && bar[0] === 'Expand the relationships' && Math.round(document.querySelector('#pane-relationships').getBoundingClientRect().height) === 33, 'folded, the head is a bar holding the chevron alone');
       document.querySelector('#pane-relationships .pane-collapse').click(); await wait(300);
       must(document.querySelectorAll('#pane-relationships .pane-head .tab').length === 3, 'and the chevron opens it with its tabs back');
       const entity = await firstEntity();
@@ -529,7 +529,9 @@ def drive_024(page):
       await loadExample();
       const entity = await firstEntity();
       entity.click(); await wait(300);
+      document.querySelector('#navigator-toolbar .pane-collapse').click(); await wait(300);
       await menu('Edit', 'Import from library'); await wait(500);
+      must(Math.round(document.querySelector('#pane-navigator').getBoundingClientRect().width) > 32, 'opening the library opens a folded navigator, the selection being where the import is filed');
       const act = document.querySelector('.library-row[data-id="LEG-004"]');
       must(act, 'the Machinery Regulation stands in the open legislation catalogue');
       must(document.querySelector('#navigator-toolbar .pane-collapse').disabled, 'and the navigator does not fold while the library is open, the selection being where the import is filed');
@@ -602,6 +604,12 @@ def drive_025(page):
       key(document.body, { key: 'Escape' }); await wait(300);
       must(!document.querySelector('#navigator-toolbar .pane-collapse').disabled && document.querySelector('#pane-relationships .pane-collapse'), 'both chevrons are back once the picking ends');
       must(relHeight() === 337, 'and the pane is back at its height: ' + relHeight());
+      must(!folded() && Math.round(pane.getBoundingClientRect().width) === 341, 'and the navigator, folded before the picking, stays open at its floor');
+      document.querySelector('#pane-relationships .pane-collapse').click(); await wait(300);
+      await menu('Edit', 'Add relationship'); await wait(400);
+      must(relHeight() > 33, 'a picking from the menu opens a folded relationship pane');
+      key(document.body, { key: 'Escape' }); await wait(300);
+      must(relHeight() === 337 && !document.querySelector('#pane-relationships').classList.contains('collapsed'), 'and leaves it open at its default');
       await fold();
       await menu('Edit', 'Delete entity'); await wait(400);
       must(!folded() && dialogTitle() !== null, 'an action on the folded selection opens the navigator before it asks: ' + dialogTitle());

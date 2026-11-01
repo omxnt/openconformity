@@ -173,6 +173,41 @@ export function tooltipOn(button, text, { align = 'start', label = text } = {}) 
 }
 
 /**
+ * A tooltip for a control that cannot hold one, a control drawn in SVG:
+ * one floating box over the page, shown from the control's end while
+ * the pointer or the focus is on it, above it where there is no room
+ * beneath.
+ * @param {Element} control
+ * @param {string} text
+ */
+export function floatTip(control, text) {
+  const doc = control.ownerDocument;
+  const show = () => {
+    let tip = /** @type {HTMLElement | null} */ (doc.querySelector('.tooltip-floating'));
+    if (!tip) {
+      tip = el('span', { className: 'tooltip tooltip-end tooltip-floating', attributes: { 'aria-hidden': 'true' } });
+      doc.body.appendChild(tip);
+    }
+    tip.textContent = text;
+    tip.classList.remove('tooltip-up');
+    const box = control.getBoundingClientRect();
+    const view = doc.defaultView;
+    tip.style.top = `${box.bottom + 12}px`;
+    tip.style.left = `${Math.max(0, box.right + 4 - tip.getBoundingClientRect().width)}px`;
+    if (tip.getBoundingClientRect().bottom > view.innerHeight) {
+      tip.classList.add('tooltip-up');
+      tip.style.top = `${box.top - 12 - tip.getBoundingClientRect().height}px`;
+    }
+  };
+  const hide = () => doc.querySelector('.tooltip-floating')?.remove();
+  control.addEventListener('pointerenter', show);
+  control.addEventListener('focus', show);
+  control.addEventListener('pointerleave', hide);
+  control.addEventListener('blur', hide);
+  control.addEventListener('click', hide);
+}
+
+/**
  * The box that would clip something hanging off an element: across, the
  * nearest ancestor that hides or scrolls its overflow that way, and down
  * likewise, or the viewport.

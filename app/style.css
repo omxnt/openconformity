@@ -63,6 +63,17 @@
   --link-hover: #0043CE;  /* $link-primary-hover, blue-70 */
   --support-info: #0043CE;  /* $support-info, blue-70 */
   --support-warning: #F1C21B;  /* $support-warning, yellow-30 */
+  /* Carbon's low-contrast inline notification, tinted by kind in the light. */
+  --notice-info: #EDF5FF;     /* $notification-background-info, blue-10 */
+  --notice-warning: #FCF4D6;  /* $notification-background-warning, yellow-10 */
+  --notice-error: #FFF1F1;    /* $notification-background-error, red-10 */
+  /* Carbon's coloured tags, blue and red, and a yellow of the same cut for the warning state Carbon's tag set has no hue for. */
+  --tag-blue-bg: #D0E2FF;  /* $tag-background-blue, blue-20 */
+  --tag-blue: #0043CE;     /* $tag-color-blue, blue-70 */
+  --tag-red-bg: #FFD7D9;   /* $tag-background-red, red-20 */
+  --tag-red: #A2191F;      /* $tag-color-red, red-70 */
+  --tag-yellow-bg: #FDDC69;  /* yellow-20, the step Carbon's tags take in the light */
+  --tag-yellow: #684E00;   /* yellow-70 */
   --support-success: #24A148;  /* $support-success, green-50 */
 
   --button-disabled: #C6C6C6;  /* $button-disabled, gray-30 */
@@ -119,6 +130,15 @@
   --link-hover: #A6C8FF;  /* g100 $link-primary-hover, blue-30 */
   --support-info: #4589FF;  /* g100 $support-info, blue-50 */
   --support-warning: #F1C21B;  /* g100 $support-warning, yellow-30 */
+  --notice-info: #262626;     /* g100 $notification-background-info, gray-90, one ground for every kind in the dark */
+  --notice-warning: #262626;
+  --notice-error: #262626;
+  --tag-blue-bg: #0043CE;  /* g100 $tag-background-blue, blue-70 */
+  --tag-blue: #D0E2FF;     /* g100 $tag-color-blue, blue-20 */
+  --tag-red-bg: #A2191F;   /* g100 $tag-background-red, red-70 */
+  --tag-red: #FFD7D9;      /* g100 $tag-color-red, red-20 */
+  --tag-yellow-bg: #684E00;  /* yellow-70, the step Carbon's tags take in the dark */
+  --tag-yellow: #FDDC69;   /* yellow-20 */
   --support-success: #42BE65;  /* g100 $support-success, green-40 */
 
   --button-disabled: #525252;  /* g100 $button-disabled, gray-70 */
@@ -322,14 +342,18 @@ body {
   align-items: flex-start;
   gap: 16px;                /* $spacing-05 */
   padding: 12px 16px;       /* $spacing-04, $spacing-05 */
-  background: var(--layer);
+  background: var(--notice-info);
   border-bottom: 1px solid var(--border-subtle);
   border-left: 3px solid var(--support-info);
 }
-.notice-warning { border-left-color: var(--support-warning); }
-.notice .icon { margin-top: 1px; }
+.notice-warning { background: var(--notice-warning); border-left-color: var(--support-warning); }
+.notice-error { background: var(--notice-error); border-left-color: var(--danger); }  /* Carbon's error kind, for a record naming an entity since deleted */
+.notice > .icon { margin-top: 1px; fill: var(--support-info); }  /* the kind's glyph in the kind's colour, as the bar is; the mark in the actions keeps the text's */
+.notice-warning > .icon { fill: var(--support-warning); }
+.notice-error > .icon { fill: var(--danger); }
 .notice-body { flex: 1; }
 .notice-actions { display: flex; gap: 4px; margin: -7px 0; }  /* $spacing-02; the 32px buttons ride the text's line without deepening the notice */
+.notice-actions .icon-button { margin: 4px 0; }  /* a 24px icon button centred on the same line */
 .notice-title { font-weight: 600; margin-right: 8px; }  /* $heading-compact-01 */
 .notice-text { color: var(--text-second); }
 
@@ -459,8 +483,6 @@ body {
 .subhead-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pane-head-actions { display: flex; align-items: center; align-self: stretch; }
 .pane-head-actions .ghost-button { align-self: stretch; height: auto; }
-.pane-head-actions .head-edit { padding: 0 16px; color: var(--text); }  /* $spacing-05, Carbon's ghost button with a label, in the text colour rather than the link's, so it stands level with the icon buttons beside it */
-.head-edit .icon { width: 16px; height: 16px; fill: currentColor; }  /* the icon after the label, the button's 8px gap between */
 
 .pane-body { flex: 1; overflow: auto; transition: opacity var(--motion-fast) var(--motion-standard); }
 /* A pane a mode has made inert stands at the disabled strength, the quarter a row the picking cannot take or a graph node not pending already stands at: the navigator and the relationship pane under an edit, the editor under a picking. The shell writes the open mode onto the workspace. */
@@ -519,6 +541,10 @@ body {
 .ghost-button:hover:not(:disabled) { background: var(--hover); }
 .ghost-button:active:not(:disabled) { background: var(--active); }
 .ghost-button:disabled { color: var(--disabled); cursor: not-allowed; }
+/* A ghost button with a label, Carbon's, its icon after the label as Carbon has it: Edit in the editor's head, Add under a table, Create and Edit under a diagram. In a head it takes the text colour, to stand level with the icon buttons beside it; in a form it keeps Carbon's link colour. */
+.ghost-label { padding: 0 16px; }  /* $spacing-05 */
+.ghost-label .icon { width: 16px; height: 16px; fill: currentColor; }
+.pane-head-actions .ghost-label { color: var(--text); }
 /* Carbon danger ghost: neutral until pointed at, then unmistakable. */
 .ghost-danger:hover:not(:disabled) { background: var(--danger); color: var(--text-on-color); }
 .ghost-danger:active:not(:disabled) { background: var(--danger-active); color: var(--text-on-color); }
@@ -889,7 +915,6 @@ select.field-input[size] {
 .drawing-refused { padding: 7px 16px; min-height: 32px; color: var(--text-second); border-bottom: 1px solid var(--border-subtle); }
 .drawing-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }  /* $spacing-03 */
 .drawing-size { margin-right: auto; font-size: 12px; letter-spacing: 0.32px; color: var(--text-helper); }  /* $helper-text-01 */
-.drawing-meta .ghost-button .icon { width: 16px; height: 16px; fill: currentColor; }
 /* A table or a drawing with nothing in it says so, in helper text and
    with no field around it. */
 .cell-none { margin: 0; color: var(--text-helper); }
@@ -915,12 +940,16 @@ select.field-input[size] {
 .cell-table .data th.brief, .cell-table .data td.brief { width: 14em; overflow-wrap: anywhere; }
 .cell-table .data td.prose { white-space: pre-wrap; }
 .cell-table .data td.remove, .cell-table .data th.remove { width: 40px; padding: 4px 8px; vertical-align: top; }
-.cell-table .ghost-button .icon { width: 16px; height: 16px; fill: currentColor; }
 
 /* A tag carrying a rationale: underlined, and outside an edit a button
    whose tooltip holds the parameter and the reasoning, as the help
    glyph's holds the help. */
-.tag.reasoned { text-decoration: underline dotted; text-underline-offset: 3px; }
+.tag.outcome { font-weight: 600; }  /* the method's result, set apart from the parameters it is read from */
+/* A recorded entity's state worn by its tag, Carbon's coloured tags: blue for one related since, red for one gone, the warning yellow for one no longer related, the glyph in the text's colour. */
+.tag.added { background: var(--tag-blue-bg); color: var(--tag-blue); }
+.tag.deleted { background: var(--tag-red-bg); color: var(--tag-red); }
+.tag.unlinked { background: var(--tag-yellow-bg); color: var(--tag-yellow); }
+.tag.added .status-icon, .tag.deleted .status-icon, .tag.unlinked .status-icon { color: inherit; margin-right: 4px; }  /* $spacing-02 between the outline glyph and the identifier */
 /* A record's notification at the top of its tab: the session notice's anatomy, across the grid. */
 .cells > .notice { grid-column: 1 / -1; border-bottom: none; }
 /* A record of entities in an edit: read only, shown as its tags at the field's height. */
@@ -1042,6 +1071,9 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .tip-trigger > .tooltip::before { left: 10px; }
 .tip-trigger > .tooltip.tooltip-end { left: auto; right: 0; }
 .tip-trigger > .tooltip.tooltip-end::before { left: auto; right: 10px; }
+/* A tooltip that floats over the page for a trigger that cannot hold one, a control drawn in the graph's SVG: placed by script from the trigger's box. */
+.tooltip.tooltip-floating { position: fixed; display: block; animation: tooltip-in 70ms var(--motion-standard) 100ms both; }
+.tooltip.tooltip-floating::before { left: auto; right: 10px; }  /* the caret over the control's centre, 16px in from the box's end */
 /* No room beneath the trigger, the tooltip stands above it, the caret under it. */
 .tooltip.tooltip-up { top: auto; bottom: calc(100% + 12px); }
 .tooltip.tooltip-up::before { top: auto; bottom: -6px; border-bottom: 0; border-top: 6px solid var(--inverse); }
@@ -1061,11 +1093,7 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .dialog:has(.rating) { max-width: 800px; }
 .rating { display: grid; gap: 16px; color: var(--text); }  /* $spacing-05 */
 
-/* Carbon's status colours mark the levels: error, warning, success, and the neutral for negligible. */
-.risk-dot { flex: none; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
-.tone-high .risk-dot { background: var(--danger); }
-.tone-medium .risk-dot { background: var(--support-warning); }
-.tone-low .risk-dot { background: var(--support-success); }
+/* A level is its word, in the plain tag at the regular weight: no colour grades a rating, since the method does not warrant one, and colour is kept for a record that asks for attention. */
 
 /* A matrix as the figure: the classes as headers, the chosen ones marked, a cell per pair, the one the classes meet at marked. */
 .risk-matrix { width: 100%; border-collapse: collapse; font-size: 12px; letter-spacing: 0.16px; }  /* $body-compact-01 at $label-01 size */
@@ -1139,10 +1167,6 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .risk-graph .risk-leaf .risk-leaf-cell { fill: var(--layer); }
 .risk-graph .risk-leaf .risk-leaf-bar { fill: none; }
 .risk-graph .risk-leaf text { fill: var(--text); }
-.risk-graph .risk-leaf .risk-leaf-dot { fill: var(--border-strong); }
-.risk-graph .risk-leaf.tone-high .risk-leaf-dot { fill: var(--danger); }
-.risk-graph .risk-leaf.tone-medium .risk-leaf-dot { fill: var(--support-warning); }
-.risk-graph .risk-leaf.tone-low .risk-leaf-dot { fill: var(--support-success); }
 .risk-graph .risk-leaf.active .risk-leaf-cell { fill: var(--layer-accent); }
 .risk-graph .risk-leaf.active .risk-leaf-bar { fill: var(--accent); }
 .risk-graph .risk-leaf.active text { font-weight: 600; }
@@ -1204,7 +1228,7 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .table tbody tr { cursor: pointer; }
 .table tbody tr:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .table tbody tr:hover td { background: var(--hover); }
-.table .shrink { padding: 0 8px; }  /* $spacing-03 */
+.table .shrink { padding: 0 8px; overflow: visible; }  /* $spacing-03; the cell holds a button alone, so its tooltip may hang out */
 .rel-label { color: var(--text-second); }
 .th-sort:hover { color: var(--text); }
 .th-sort .icon.blank { visibility: hidden; }  /* the arrow's place kept while the column does not sort, so the head's width holds */
@@ -1231,8 +1255,8 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 }
 .icon-button:hover { background: var(--danger); color: var(--text-on-color); }
 .icon-button:active { background: var(--danger-active); color: var(--text-on-color); }
-.icon-button.neutral:hover { background: var(--hover); color: var(--text); }
-.icon-button.neutral:active { background: var(--active); color: var(--text); }
+.icon-button.neutral:hover { background: var(--active); color: var(--text); }  /* a step past the hovered row's own tone, so the button reads on it */
+.icon-button.neutral:active { background: var(--border-strong); color: var(--text); }
 
 /* ---------- The graph ---------- */
 
@@ -1286,7 +1310,6 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .node-more:focus-visible .node-more-hit { stroke: var(--focus); stroke-width: 2; }
 .node-chevron { fill: var(--link); }
 .node-more-text { font-size: 12px; letter-spacing: 0.32px; fill: var(--link); }
-.node-more-code { font-family: 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: 0; }
 
 /* While picking, the picks are the subject: dashed provisional edges and
    boxes stand forward, the standing neighbourhood recedes. */
@@ -1319,8 +1342,6 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 
 /* The subject repeats on every row: its icon keeps the pillar, its text
    recedes — you are here, the far end leads. */
-.cell-subject { font-style: italic; }
-.cell-subject .row-title { color: var(--text-second); }
 
 .rel-section { padding-bottom: 8px; }  /* $spacing-03 */
 .th-sort {
@@ -1759,8 +1780,6 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .data td .cell-note .tag { margin-right: 8px; vertical-align: 1px; }
 .data th.narrow, .data td.narrow { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
 .data td.narrow p { min-width: 0; }
-.tag.outcome { font-weight: 600; }
-.tag .risk-dot { margin-right: 6px; }
 .data .empty { color: var(--text-helper); }
 .data tr.row-return td { background: var(--layer-accent); }
 .data .tags { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -1801,3 +1820,4 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .data .entity:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .data .entity.gone { color: var(--text-helper); }
 }
+

@@ -31,8 +31,8 @@ export function drawingCell({ value, editing, definition = null, dialogs = null,
   const hidden = editing ? el('input', { attributes: { type: 'hidden', 'data-key': definition.key } }) : null;
   if (hidden) hidden.value = text;
   const body = el('div', { className: 'drawing-body' });
-  const ghost = (label, glyph, onPick, danger = false) => {
-    const node = el('button', { className: `ghost-button${danger ? ' ghost-danger' : ''}`, attributes: { type: 'button' } }, [icon(glyph), el('span', { text: label })]);
+  const ghost = (label, glyph, onPick, name, danger = false) => {
+    const node = el('button', { className: `ghost-button ghost-label${danger ? ' ghost-danger' : ''}`, attributes: { type: 'button', 'aria-label': name } }, [el('span', { text: label }), icon(glyph)]);
     node.addEventListener('click', onPick);
     return node;
   };
@@ -70,12 +70,12 @@ export function drawingCell({ value, editing, definition = null, dialogs = null,
     }
     if (editing && dialogs && surface) {
       actions.push(
-        ghost(text === '' ? 'Create in draw.io' : 'Edit in draw.io', text === '' ? 'i-new-entity' : 'i-edit', async () => {
+        ghost(text === '' ? 'Create' : 'Edit', text === '' ? 'i-new-entity' : 'i-edit', async () => {
           const held = await editDrawing({ dialogs, store, surface, drawing: text, subject: subject() });
           if (held !== null) hold(held);
-        })
+        }, text === '' ? 'Create diagram' : 'Edit diagram')
       );
-      if (text !== '') actions.push(ghost('Delete', 'i-delete', () => hold(''), true));
+      if (text !== '') actions.push(ghost('Delete', 'i-delete', () => hold(''), 'Delete diagram', true));
     }
     if (actions.length > 0) body.appendChild(el('div', { className: 'drawing-meta' }, actions));
   };

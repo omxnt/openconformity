@@ -5,7 +5,7 @@
  * control the draft reads.
  */
 
-import { el, icon } from './dom.js';
+import { el, icon, tooltipOn } from './dom.js';
 import { tableRows, joinTable } from './fields.js';
 
 /**
@@ -108,7 +108,7 @@ export function tableControl(definition, value) {
       definition,
       rows.map((row, r) => row.map((cell, c) => cellField(definition.columns[c], r, c))),
       (r) => {
-        const remove = el('button', { className: 'icon-button', attributes: { type: 'button', 'aria-label': `Remove row ${r + 1}` } }, [icon('i-delete')]);
+        const remove = tooltipOn(el('button', { className: 'icon-button', attributes: { type: 'button' } }, [icon('i-delete')]), 'Delete row', { align: 'end', label: `Delete row ${r + 1}` });
         remove.addEventListener('click', () => {
           rows.splice(r, 1);
           paint();
@@ -117,7 +117,7 @@ export function tableControl(definition, value) {
         return el('td', { className: 'remove' }, [remove]);
       }
     );
-    const add = el('button', { className: 'ghost-button', attributes: { type: 'button' } }, [icon('i-new-entity'), el('span', { text: 'Add row' })]);
+    const add = el('button', { className: 'ghost-button ghost-label', attributes: { type: 'button', 'aria-label': 'Add row' } }, [el('span', { text: 'Add' }), icon('i-new-entity')]);
     add.addEventListener('click', () => {
       rows.push(definition.columns.map(() => ''));
       paint(rows.length - 1);

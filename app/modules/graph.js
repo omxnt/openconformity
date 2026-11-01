@@ -24,7 +24,7 @@ import { ENTITY_TYPES, RELATIONSHIP_TYPES } from './metamodel.js';
 import { pickedRows } from './relate.js';
 import { entityLabel, entityMatches } from './queries.js';
 import { TYPE_ICONS } from './icons.js';
-import { el, svg, svgText } from './dom.js';
+import { el, svg, svgText, floatTip } from './dom.js';
 
 /**
  * The selected entity's neighbourhood: each direct relationship with the
@@ -249,17 +249,12 @@ export function boxSpan(side) {
   return boxes.length === 0 ? 0 : boxes.at(-1).y + boxes.at(-1).height;
 }
 
-/** What a group's strip says before the type's code: how many more the next page shows and how many stand folded, or that fewer can be shown once every member does. */
-function stripWords(group) {
+/** What a group's strip says: how many more the next page shows, of how many stand folded where more than a page does, or that fewer can be shown once every member does. The card above names the type, so the strip does not. */
+export function stripText(group) {
   const left = group.members.length - group.shown;
   if (left <= 0) return 'Show fewer';
   const next = Math.min(PAGE, left);
-  return next < left ? `Show ${next} more of ${left}` : `Show ${next} more`;
-}
-
-/** What a group's strip says in full, ending on the code of the type it shows more of. */
-export function stripText(group) {
-  return `${stripWords(group)} ${group.type}`;
+  return next < left ? `Show ${next} of ${left} more` : `Show ${next} more`;
 }
 
 /**
@@ -383,8 +378,7 @@ export function createGraphView({ store, onSelect, onUnrelate }) {
     control.appendChild(svg('rect', { class: 'node-more-hit', width: String(NODE_WIDTH), height: String(STRIP_HEIGHT) }));
     control.appendChild(svg('use', { href: `#${group.shown < group.members.length ? 'i-chevron-down' : 'i-chevron-up'}`, x: '8', y: '4', width: '16', height: '16', class: 'node-chevron' }));
     control.appendChild(svgText('title', {}, `${ENTITY_TYPES[group.type].name}, ${group.members.length} in all`));
-    const words = svgText('text', { x: '32', y: '16', class: 'node-more-text' }, `${stripWords(group)} `);
-    words.appendChild(svgText('tspan', { class: 'node-more-code' }, group.type));
+    const words = svgText('text', { x: '32', y: '16', class: 'node-more-text' }, stripText(group));
     control.appendChild(words);
     const toggle = () => {
       if (group.shown < group.members.length) opened.set(group.key, (opened.get(group.key) ?? 0) + 1);
@@ -420,7 +414,7 @@ export function createGraphView({ store, onSelect, onUnrelate }) {
     control.appendChild(
       svg('use', { href: '#i-remove-relationship', x: '4', y: '4', width: '16', height: '16', class: 'node-remove-icon' })
     );
-    control.appendChild(svgText('title', {}, 'Remove relationship'));
+    floatTip(control, 'Remove relationship');
     const remove = (event) => {
       event.stopPropagation();
       onUnrelate(relationship);

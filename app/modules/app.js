@@ -101,6 +101,7 @@ createRelationshipsView({
   onDone: (subject, picks) => flows.completeRelate(subject, picks),
   onUnrelate: (relationship) => flows.removeRelationship(relationship),
   onSelect: (id) => flows.selectNode(id),
+  onReview: (id, definition) => flows.markReviewed(id, definition),
   addEnabled: () => relateAction.enabled(),
 });
 const library = createLibraryPane({
