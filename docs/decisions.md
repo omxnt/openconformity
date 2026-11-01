@@ -1289,6 +1289,16 @@ A record of protective measures carries, under its key with Digest appended, a d
 
 ---
 
+### D-149 The version speaks for structure, a new attribute key is content
+
+`2026-11-01` `architecture`
+
+A new attribute key written beside existing ones, under a definition the software knows, is attribute content under F-PER-010 and raises no schema version. The version is raised for a change to the file's structure, and a key removed or renamed counts as one, since a file's meaning then depends on the version that reads it. Amends D-052.
+
+> *D-052 reads "any change to what the software writes", and taken literally that would have raised the version for the digests beside a record. Its rationale is strict validation refusing a field the schema does not name, which does not reach attributes, validated loosely within a version by F-PER-010 and kept unread by older software. The revisions table raised the version because it struck five keys for one, so an older file opened without the migration lost its revision, where a digest absent from an older file is read as none and a digest in a newer file is kept unread. The requirement F-PER-008 already says the version speaks for structure alone, and the log should not read as saying more.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.
