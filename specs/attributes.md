@@ -32,7 +32,7 @@ Each attribute uses one of the kinds below.
 | rating | A risk estimation by the method the project has chosen. Its parameters are the method's in chapter 7, each stored under the row's key as a prefix to the parameter's, and with no method it is a text stored under the prefix and Rating. |
 | level | A required integrity level in the terms of the standard chosen by the attribute the Values column names. Its options and key per standard stand in chapter 8, and with no standard it is a text under the last key. |
 | rationale | Why the class of the parameter the Values column names was chosen. |
-| entities | The identifiers of the entities related by the relationship type the Values column names first, as they stood when the group it names second last changed. Written by the software, separated by semicolons in ascending order. |
+| entities | The identifiers of the entities related by the relationship type the Values column names first, as they stood when the group it names second last changed. Written by the software, separated by semicolons in ascending order. Beside it, under the row's key with Digest appended, a digest of each named entity's attributes as they then stood, identifier and digest parted by a space, so a change to the entity since is told. |
 
 Computed and rationale are used by the parameters of chapter 7 alone.
 

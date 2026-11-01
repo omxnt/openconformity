@@ -765,9 +765,9 @@ When the user imports picks from the library, the software shall copy the picked
 
 `complex`
 
-When a scenario's residual risk estimation or a hazard's elimination is saved, the software shall record the protective measures related to the entity at that time, and while the record no longer matches the related measures, shall flag the entity and offer to record them afresh.
+When a scenario's residual risk estimation or a hazard's elimination is saved, the software shall record the protective measures related to the entity at that time and what each of them held, and while a recorded measure is since unlinked, deleted or changed, or a measure is related that the record does not name, shall flag the entity with one message per such measure and offer to review each.
 
-> *A rating is a judgement about the measures in place, and the software cannot know whether a changed set of measures changes the judgement. It keeps the ground the judgement was made on and points at it, in the entity, in the tab the judgement stands on, and in Messages, without deciding. Recording afresh is a decision of the user's, made by saving the judgement again with its value changed or by marking the record reviewed, and it is a change in the model that undo takes back.*
+> *A rating is a judgement about the measures in place, and the software cannot know whether a changed set of measures, or a measure whose text changed, changes the judgement. It keeps the ground the judgement was made on and points at it, in the entity, in the tab the judgement stands on, and in Messages, without deciding. A measure is told changed by a digest of its attributes taken with the record, and a project from before digests were taken is read on opening as reviewed with its measures as they stand, the only reading there is. Reviewing is a decision of the user's, made per measure by marking its message reviewed, which writes that one measure into or out of the record, or for all at once by saving the judgement again with its value changed, and it is a change in the model that undo takes back.*
 
 ---
 
@@ -797,9 +797,9 @@ The software shall generate exportable views of the model.
 
 `ubiquitous`
 
-The software shall list the entities whose recorded relationships no longer match the model, and open each from the list.
+The software shall list every measure a record names that is since unlinked, deleted or changed, and every measure related since that the record does not name, one message each with the entity it concerns, open the entity and the measure from the list, and count the messages in the status bar.
 
-> *A record is the ground a judgement was made on, the measures a residual risk was rated against or a hazard's elimination was decided against. When one of them is since unlinked, deleted or newly related, the judgement stands on changed ground and the entity wants revisiting. The list is derived from the model wherever it is shown and never stored, so it is always current, and it says what the software knows without judging, which entities and what changed.*
+> *A record is the ground a judgement was made on, the measures a residual risk was rated against or a hazard's elimination was decided against. When one of them is since unlinked, deleted or changed, or one is newly related, the judgement stands on changed ground and the entity wants revisiting, one measure at a time, since a reviewer who has looked at one should be able to say so without passing the others. The list is derived from the model wherever it is shown and never stored, so it is always current, and it says what the software knows without judging, which measure and what happened.*
 
 ---
 
