@@ -163,8 +163,9 @@ export function createSplit({ container, axis, sashWidth = 1, onChange = () => {
   function layout() {
     if (panes.length === 0) return;
     const current = bounds();
-    // The container is never smaller than the floors and the sashes, so a window under them scrolls the page rather than clipping a pane.
-    container.style[horizontal ? 'minWidth' : 'minHeight'] = `${current.reduce((total, b) => total + b.floor, 0) + sashWidth * sashes.length}px`;
+    // The container is never smaller than the floors and the sashes, so a window under them scrolls the workspace rather than clipping a pane. A held pane counts at its own floor where that is the less, so a hold sized from the room never keeps the room from shrinking.
+    const least = current.reduce((total, b, i) => total + Math.min(b.floor, panes[i].floor()), 0);
+    container.style[horizontal ? 'minWidth' : 'minHeight'] = `${least + sashWidth * sashes.length}px`;
     const delta = room() - current.reduce((total, b) => total + b.size, 0);
     apply(distribute(current, changeOrder(panes), delta).sizes);
   }

@@ -658,6 +658,15 @@ def drive_025(page):
       key(document.body, { key: 'Escape' }); await wait(300);
       const order = [...document.querySelectorAll('#navigator-toolbar [data-action]')].map((b) => b.dataset.action);
       must(order.indexOf('undo') === order.indexOf('delete') - 2 && !order.includes('move-up'), 'undo and redo stand before Delete and the toolbar holds no move buttons: ' + order.join());
+      [...document.querySelectorAll('#pane-relationships button')].find((b) => (b.getAttribute('aria-label') || '').startsWith('Add relationship')).click(); await wait(400);
+    """))
+    page.viewport(1400, 600)
+    page.eval(script("""
+      const column = document.querySelector('#workspace-column').getBoundingClientRect().height;
+      const relHeight = Math.round(document.querySelector('#pane-relationships').getBoundingClientRect().height);
+      const workspace = document.querySelector('#workspace');
+      must(relHeight === Math.round(Math.min(977, column - 1 - 65)) && workspace.scrollHeight === workspace.clientHeight, 'a window shrunk while picking takes the pane down with it, at the ceiling the room allows: ' + relHeight + ' in ' + Math.round(column));
+      key(document.body, { key: 'Escape' }); await wait(300);
     """))
 
 
