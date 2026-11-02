@@ -434,10 +434,12 @@ The software shall present the panes arranged as below.
 │                   │                                     │
 │                   │  Relationships of the               │
 │                   │  selected entity                    │
-└───────────────────┴─────────────────────────────────────┘
+├───────────────────┴─────────────────────────────────────┤
+│  Status bar                                             │
+└─────────────────────────────────────────────────────────┘
 ```
 
-> *The layout gives each concern of the work its own pane, one to navigate the model, one to edit the selected entity, and one to work with its relationships. Each pane acts on what the navigator has selected, so the tree stays visible at full height while the editor and relationships share the column beside it.*
+> *The layout gives each concern of the work its own pane, one to navigate the model, one to edit the selected entity, and one to work with its relationships. Each pane acts on what the navigator has selected, so the tree stays visible at full height while the editor and relationships share the column beside it. The status bar under the panes states what is true right now, the model's size and its messages.*
 
 ## 4. Functional
 
@@ -451,7 +453,7 @@ The software shall present the panes arranged as below.
 
 If the viewport is smaller than the supported viewport, then the software shall keep every pane at its floor and scroll the workspace to reach what lies beyond the viewport.
 
-> *Below the supported viewport the panes cannot all be in view at once. Each pane's floor is the least it holds whole, so holding the floors and scrolling keeps the interface usable in pieces, where a notice shut the door and a shrinking layout would clip what the floors protect.*
+> *Below the supported viewport the panes cannot all be in view at once. A pane's floor is the least its controls need once its tabs scroll and its names shorten, and its content never sets one, since content scrolls inside its pane. Holding the floors and scrolling the workspace keeps every control in reach, where a notice shut the door and a shrinking layout would clip the controls the floors protect.*
 
 ---
 
@@ -462,6 +464,16 @@ If the viewport is smaller than the supported viewport, then the software shall 
 The software shall present the workspace on entry, without a homepage, wizard, or project setup prompt.
 
 > *The software is the destination, not a page in front of it. A first visit opens the workspace with no project, and the editor pane offers the ways into one, a new project, a saved file, or the example. Information about the project is available from within the software rather than ahead of it.*
+
+---
+
+#### F-APP-003 Bars in view
+
+`ubiquitous`
+
+The software shall keep every function of the shell bar and the status bar within reach at viewport widths down to 320 CSS pixels.
+
+> *The shell bar and the status bar hold the menus, the theme, the state of the work and the messages, the way into everything else, so a narrow window or a page zoomed to 400% must still reach them. WCAG 2.2 [4] sets 320 CSS pixels as the width where content works without loss. The bars give way rather than scroll, a label going to its icon and the menus behind one button, and the workspace beneath scrolls both ways under its floors, which Reflow allows for interfaces that keep their toolbars in view while content is worked on.*
 
 ### 4.2 Session
 
@@ -1265,7 +1277,7 @@ The navigator's tree shall follow the ARIA tree view pattern for focus, selectio
 
 The software shall be operable on desktop-sized viewports.
 
-> *The software presents a multi-pane interface that requires the screen space of a desktop-sized viewport. The exact minimum is set during implementation, once the layout's real constraints are known. Behaviour on smaller viewports is specified in the functional requirements.*
+> *The software presents a multi-pane interface that requires the screen space of a desktop-sized viewport. The exact minimum is set during implementation, once the layout's real constraints are known. BThe minimum is the sum of the panes' floors, each set from what the pane's controls need.*
 
 ---
 
