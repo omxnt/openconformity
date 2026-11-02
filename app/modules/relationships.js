@@ -21,7 +21,7 @@ import { nodeOf, relationshipsOf } from './model.js';
 import { RELATIONSHIP_TYPES } from './metamodel.js';
 import { pickerCandidates, pickedRows } from './relate.js';
 import { formLabel, entityLabel, entityMatches } from './queries.js';
-import { el, icon, tabKeys, tooltipTag, tooltipOn } from './dom.js';
+import { el, icon, tabKeys, tooltipTag, tooltipOn, scrollingTabs } from './dom.js';
 import { findings, staleText, tabNameOf } from './records.js';
 import { headIcon, headSearch, emptyState, entityParts } from './pane.js';
 
@@ -262,11 +262,14 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
    * layout holds and the controls stay in view. Collapsed, the head is
    * a bar holding the chevron alone, as the navigator's rail is. While
    * picking there is no chevron, since the pane does not fold until
-   * Done or Cancel ends the picking.
+   * Done or Cancel ends the picking. The tabs stand in a scrolling strip,
+   * as every tab row does, kept where they were scrolled across a redraw
+   * and moved only to show the chosen tab whole.
    * @param {boolean} picking
    * @param {boolean} [idle]
    */
   function renderHead(picking, idle = false) {
+    const keptScroll = /** @type {any} */ (head.querySelector('.tabs'))?.heading?.() ?? 0;
     head.textContent = '';
     head.hidden = false;
     if (store.relationshipsCollapsed()) {
@@ -294,7 +297,10 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
         /** @type {HTMLElement|null} */ (head.querySelector('.tab[aria-selected="true"]'))?.focus();
       });
     }
-    head.appendChild(tabs);
+    head.appendChild(scrollingTabs(tabs));
+    tabs.scrollLeft = keptScroll;
+    const chosen = /** @type {HTMLElement|null} */ (tabs.querySelector('[aria-selected="true"]'));
+    if (chosen) /** @type {any} */ (tabs).reveal(chosen);
 
     const search = idle && view !== 'messages' ? headIcon('Filter the relationships', 'i-search', () => {}) : searchControl();
     if (idle && view !== 'messages') /** @type {HTMLButtonElement} */ (search).disabled = true;

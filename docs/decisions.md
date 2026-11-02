@@ -1459,6 +1459,16 @@ A column's name in the head wraps inside the column's width, on the page and in 
 
 ---
 
+### D-166 Floors from the controls that cannot give way
+
+`2026-11-02` `product`
+
+A pane's floor is the least its controls need once every part that can give way has given way. Content never sets a floor, and neither does a tab row, which scrolls. The column's floor is 377, the relationship head while picking with the filter open. The library tree's is 200, and the preview's is 209, the widest tab between its two chevrons. The navigator keeps its whole toolbar at 341 and folds to give room. The relationship pane's Graph, List and Messages stand in a scrolling strip, as every tab row does. In a short head the type name goes whole rather than ending in an ellipsis, the identifier keeps to one line, and the name carries the whole as its tooltip while anything is cut or hidden. While picking, the count goes in a short head and the open filter narrows to 80. Amends D-146, D-156 and D-158.
+
+> *Each floor was measured from its head at its widest, so a rare state, picking with the filter open, held the column at 657 in every state. The preview held 594 for a tab row that already scrolled. A window under 999 lost room it did not need, since the content scrolls inside its pane anyway. The review of 2 November 2026 read Carbon, VS Code, four other design systems and WCAG 2.2 on the question. Carbon scrolls tabs rather than shortening them, keeps the chosen tab in view, never shortens a label, and shows the whole of truncated text in a browser tooltip. So the type name goes whole, the name shows its whole on hover, and a strip is never narrower than its widest tab between two chevrons. Every source would move the navigator's buttons into an overflow menu to let it narrow. The navigator keeps them, since under 200 pixels its tree shows too little to work in and folding it is one click.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

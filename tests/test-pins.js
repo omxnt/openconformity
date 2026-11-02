@@ -299,7 +299,7 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
 // --- V-INS-021 The minimum viewport (F-APP-001, N-CMP-001) -------------------
 
 {
-  ok(sheet.includes('min-width: 999px;') && sheet.includes('min-height: 324px;'), 'the page holds both floors, 999 wide and 324 tall');
+  ok(sheet.includes('min-width: 719px;') && sheet.includes('min-height: 324px;'), 'the page holds both floors, 719 wide and 324 tall');
   ok(!page.includes('desktop-sized screen') && !sheet.includes('small-viewport'), 'and no notice stands in for the layout');
 }
 

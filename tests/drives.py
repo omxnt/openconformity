@@ -232,18 +232,18 @@ def drive_001(page):
 
 
 def drive_002(page):
-    page.viewport(800, 300)
+    page.viewport(600, 300)
     page.eval(script("""
       await loadExample();
       const doc = document.documentElement;
-      must(doc.scrollWidth >= 999 && doc.scrollHeight >= 324, 'below the supported viewport the page keeps the floors and scrolls: ' + doc.scrollWidth + ' by ' + doc.scrollHeight);
+      must(doc.scrollWidth >= 719 && doc.scrollHeight >= 324, 'below the supported viewport the page keeps the floors and scrolls: ' + doc.scrollWidth + ' by ' + doc.scrollHeight);
       must(!document.querySelector('.small-viewport'), 'and no notice stands in the way');
-      must(Math.round(document.querySelector('#pane-navigator').getBoundingClientRect().width) === 341 && Math.round(document.querySelector('#workspace-column').getBoundingClientRect().width) === 657, 'the navigator and the column hold their floors');
+      must(Math.round(document.querySelector('#pane-navigator').getBoundingClientRect().width) === 341 && Math.round(document.querySelector('#workspace-column').getBoundingClientRect().width) === 377, 'the navigator and the column hold their floors');
       const form = document.querySelector('#pane-editor .form');
       must(form.scrollWidth === 1088 && form.scrollWidth > form.clientWidth, 'the form keeps the width of the graph with its gutter and scrolls inside its pane');
       const heights = [document.querySelector('#pane-editor'), document.querySelector('#pane-relationships')].map((pane) => Math.round(pane.getBoundingClientRect().height));
       must(heights[0] === 65 && heights[1] === 185, 'and so do the editor and the relationship pane: ' + heights.join(' and '));
-      window.scrollTo(999, 324); await wait(100);
+      window.scrollTo(719, 324); await wait(100);
       must(window.scrollX > 0 && window.scrollY > 0, 'and the page scrolls both ways to reach the rest');
       window.scrollTo(0, 0);
     """))
@@ -552,7 +552,7 @@ def drive_024(page):
       must(tree > 341, 'the library tree drags wider than its floor: ' + tree);
       const splitter = document.querySelector('#splitter-main'); splitter.focus(); for (let i = 0; i < 80; i++) key(splitter, { key: 'ArrowRight' }); await wait(200);
       const width = (sel) => Math.round(document.querySelector(sel).getBoundingClientRect().width);
-      must(width('.library-tree') === 341 && width('.library-split .library-side:last-child') === 594, 'a navigator drag folds the library tree down to its floor and stops at the preview, which never gives: ' + width('.library-tree') + ' and ' + width('.library-split .library-side:last-child'));
+      must(width('.library-tree') === 200 && width('.library-split .library-side:last-child') === 209, 'a navigator drag folds the library tree down to its floor and stops at the preview, which never gives: ' + width('.library-tree') + ' and ' + width('.library-split .library-side:last-child'));
       for (let i = 0; i < 80; i++) key(splitter, { key: 'ArrowLeft' }); await wait(200);
       must(width('.library-tree') === tree, 'and the tree unfolds to the width it had as the drag comes back: ' + width('.library-tree'));
       [...document.querySelectorAll('#pane-editor .pane-head button')].find((b) => b.textContent.trim() === 'Cancel').click(); await wait(400);
@@ -908,6 +908,49 @@ def drive_030(page):
     """))
 
 
+def drive_035(page):
+    page.viewport(719, 600)
+    page.eval(script("""
+      await loadExample();
+      const filter = document.querySelector('#navigator-filter'); filter.value = 'HSR-001'; filter.dispatchEvent(new Event('input', { bubbles: true })); await wait(400);
+      row('HSR-001').click(); await wait(300);
+      const column = Math.round(document.querySelector('#workspace-column').getBoundingClientRect().width);
+      must(column === 377, 'at 719 wide the column stands at its floor: ' + column);
+      const fits = (selector) => { const head = document.querySelector(selector); return head.scrollWidth <= head.clientWidth; };
+      const shown = (selector) => { const node = document.querySelector(selector); return !!node && node.offsetParent !== null; };
+      must(fits('#editor-head') && fits('#relationships-head'), 'both heads hold their parts at the floor');
+      must(!shown('#editor-head .subhead-kind') && Math.round(document.querySelector('#editor-head .designation').getBoundingClientRect().height) <= 18, 'the type name goes whole and the identifier stands on one line');
+      const name = document.querySelector('#editor-head .pane-head-name');
+      name.dispatchEvent(new PointerEvent('pointerenter'));
+      must(name.title === 'Harmonised Requirement HSR-001 ' + document.querySelector('#editor-head .subhead-title').textContent, 'and the name carries the whole as its tooltip: ' + name.title);
+      [...document.querySelectorAll('#editor-head button')].find((b) => b.querySelector('use[href="#i-edit"]')).click(); await wait(400);
+      must(fits('#editor-head'), "an edit's Cancel and Save stand beside the name");
+      byText('#editor-head .button-secondary', 'Cancel').click(); await wait(400);
+      [...document.querySelectorAll('#pane-relationships button')].find((b) => (b.getAttribute('aria-label') || '').startsWith('Add relationship')).click(); await wait(500);
+      must(fits('#relationships-head') && !shown('#relationships-head .head-count') && shown('#relationships-head .tab-scroll.right'), 'while picking the count goes, the tabs reach their chevron and the head holds Cancel and Done');
+      [...document.querySelectorAll('#relationships-head button')].find((b) => (b.getAttribute('aria-label') || '').startsWith('Filter')).click(); await wait(300);
+      const strip = document.querySelector('#relationships-head .tab-strip').getBoundingClientRect();
+      const chosen = document.querySelector('#relationships-head .tab[aria-selected="true"]').getBoundingClientRect();
+      must(fits('#relationships-head') && Math.round(document.querySelector('#relationships-head .head-search').getBoundingClientRect().width) === 80 && chosen.left >= strip.left - 0.5 && chosen.right <= strip.right + 0.5, 'with the filter open the filter narrows to 80 and the chosen tab shows whole');
+      byText('#relationships-head .button-secondary', 'Cancel').click(); await wait(400);
+    """))
+    page.viewport(1400, 900)
+    page.eval(script("""
+      must(document.querySelector('#editor-head .subhead-kind').offsetParent !== null, 'in a wide window the type name stands again');
+      const name = document.querySelector('#editor-head .pane-head-name');
+      name.dispatchEvent(new PointerEvent('pointerenter'));
+      must(!name.title, 'and the name, whole, carries no tooltip');
+    """))
+    page.viewport(752, 600)
+    page.eval(script("""
+      await menu('Edit', 'Import from library'); await wait(600);
+      const width = (selector) => Math.round(document.querySelector(selector).getBoundingClientRect().width);
+      must(width('.library-tree') === 200 && width('.library-split .library-side:last-child') === 209, 'at 752 wide the library tree and the preview stand at their floors: ' + width('.library-tree') + ' and ' + width('.library-split .library-side:last-child'));
+      must(document.querySelector('.library-import').getBoundingClientRect().right <= innerWidth, 'with Import in the window');
+      byText('#pane-editor .button-secondary', 'Cancel').click(); await wait(400);
+    """))
+
+
 DRIVES = [
     ('V-DEM-001', 'Pane headers are landmarks', drive_001),
     ('V-DEM-002', 'The minimum viewport', drive_002),
@@ -933,6 +976,7 @@ DRIVES = [
     ('V-DEM-032', 'The metamodel over the workspace', drive_032),
     ('V-DEM-033', 'The EARS pattern under the requirement', drive_033),
     ('V-DEM-034', 'Tabs that overflow scroll by their chevrons', drive_034),
+    ('V-DEM-035', "The heads at the column's floor", drive_035),
 ]
 
 

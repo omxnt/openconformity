@@ -366,11 +366,13 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
   const RELATIONSHIPS_FLOOR = 185;
   /** The relationship pane's ceiling: every row a side can hold, ten for a System Element's outgoing side, the head and the paddings at 97px, ten 64px cards, nine 24px gaps and the last strip. */
   const RELATIONSHIPS_CEILING = 977;
-  /** The column's floor: the relationship pane's head at its widest, while picking, the three tabs at 223px, the 16px gap, and the pick count, the open filter, Cancel and Done at 418px, 657 pixels. The content beneath is the graph's 904 and scrolls inside its pane. */
-  const COLUMN_FLOOR = 657;
-  /** The library tree's floor, the navigator's own, and the preview's, the widest tab row any entity can show, the Safety Function's, as library.js has them. */
-  const TREE_FLOOR = 341;
-  const PREVIEW_FLOOR = 594;
+  /** The column's floor: the relationship pane's head at its least, while picking with the filter open, the tab strip at 136px, the 16px gap, the filter at 80px and its 4px margin, Cancel at 75.5px and Done at 65.5px, 377 pixels measured. The content beneath scrolls inside its pane. */
+  const COLUMN_FLOOR = 377;
+  /** The library tree's floor: its filter, and an entry's chevron, checkbox, glyph and identifier, which end at 165px, with the start of its name, 200 pixels. It opens at the navigator's width and a double click returns it there. */
+  const TREE_FLOOR = 200;
+  const TREE_PRESET = 341;
+  /** The preview's floor: the widest tab any entity shows, Characteristics at 128.3px, between the strip's two 40px chevrons, 209 pixels measured. Its head's Nothing to preview takes 153. */
+  const PREVIEW_FLOOR = 209;
   /** The navigator folded is its rail, one button wide; the relationship pane folded is its head. */
   const NAVIGATOR_RAIL = 32;
   const RELATIONSHIPS_HEAD = 33;
@@ -439,11 +441,11 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
       across.setPanes([navigatorSpec, columnSpec], [mainSash]);
       return;
     }
-    const treeSize = Number.isFinite(store.layout().libraryTree) ? store.layout().libraryTree : TREE_FLOOR;
+    const treeSize = Number.isFinite(store.layout().libraryTree) ? store.layout().libraryTree : TREE_PRESET;
     across.setPanes(
       [
         navigatorSpec,
-        { name: 'libraryTree', element: parts.tree, size: treeSize, floor: () => TREE_FLOOR, preset: TREE_FLOOR },
+        { name: 'libraryTree', element: parts.tree, size: treeSize, floor: () => TREE_FLOOR, preset: TREE_PRESET },
         { name: 'preview', element: parts.preview, size: PREVIEW_FLOOR, floor: () => PREVIEW_FLOOR, takesChange: true },
       ],
       [mainSash, { element: parts.sash }]

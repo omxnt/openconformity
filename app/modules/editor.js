@@ -172,8 +172,27 @@ export function createEditor({
       parts.push(el('span', { className: 'subhead-kind', text: 'Folder' }));
       parts.push(el('span', { className: 'subhead-title', text: node.name }));
     }
-    head.appendChild(el('div', { className: 'pane-head-name' }, parts));
+    head.appendChild(headName(parts));
     head.appendChild(el('div', { className: 'pane-head-actions' }, actions));
+  }
+
+  /**
+   * A head's name from its parts, carrying the whole of it, kind,
+   * identifier and name, as the browser's tooltip on hover while the
+   * name is cut short or the kind is hidden by a short head.
+   * @param {Array<Node>} parts
+   * @returns {HTMLElement}
+   */
+  function headName(parts) {
+    const name = el('div', { className: 'pane-head-name' }, parts);
+    name.addEventListener('pointerenter', () => {
+      const title = name.querySelector('.subhead-title');
+      const kind = name.querySelector('.subhead-kind');
+      const cut = (title !== null && title.scrollWidth > title.clientWidth) || (kind !== null && kind.offsetParent === null);
+      if (cut) name.title = parts.map((part) => part.textContent).filter(Boolean).join(' ');
+      else name.removeAttribute('title');
+    });
+    return name;
   }
 
   /**
@@ -624,7 +643,7 @@ export function createEditor({
   /** The project head: its icon, its kind, and its name as it stands. */
   function projectHeadName() {
     const label = projectLabel(store.model());
-    return el('div', { className: 'pane-head-name' }, [
+    return headName([
       icon(PROJECT_ICON),
       el('span', { className: 'subhead-kind', text: 'Project' }),
       label
@@ -750,7 +769,7 @@ export function createEditor({
     const one = types.size === 1 && !types.has('folder');
     const kind = one ? ENTITY_TYPES[[...types][0]].name : 'Selection';
     head.hidden = false;
-    head.appendChild(el('div', { className: 'pane-head-name' }, [el('span', { className: 'subhead-kind', text: kind }), el('span', { className: 'subhead-title', text: `${ids.length} selected` })]));
+    head.appendChild(headName([el('span', { className: 'subhead-kind', text: kind }), el('span', { className: 'subhead-title', text: `${ids.length} selected` })]));
     if (one) {
       const editMany = headEdit(`Edit ${ids.length} selected`, `Edit ${ids.length} selected`, onAction ? () => onAction('edit') : beginEdit);
       editMany.disabled = store.mode() !== null;
@@ -939,7 +958,7 @@ export function createEditor({
     body.textContent = '';
     current = null;
     head.hidden = false;
-    head.appendChild(el('div', { className: 'pane-head-name' }, [el('span', { className: 'subhead-kind', text: ENTITY_TYPES[code].name }), el('span', { className: 'subhead-title', text: `${ids.length} selected` })]));
+    head.appendChild(headName([el('span', { className: 'subhead-kind', text: ENTITY_TYPES[code].name }), el('span', { className: 'subhead-title', text: `${ids.length} selected` })]));
     const [cancel, saveButton] = saveCancel(save);
     saveButton.textContent = `Save for ${ids.length}`;
     head.appendChild(el('div', { className: 'pane-head-actions' }, [cancel, saveButton]));

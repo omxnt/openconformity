@@ -197,14 +197,14 @@ body {
   background: var(--layer);
   display: flex;
   flex-direction: column;
-  /* The supported viewport is 999 by 324, the sums of the floors: across,
-     the 341px navigator, the 1px splitter and the 657px column; down, the
+  /* The supported viewport is 719 by 324, the sums of the floors: across,
+     the 341px navigator, the 1px splitter and the 377px column; down, the
      48px shell bar, the 65px editor floor, the 1px splitter, the 185px
      relationships floor and the 25px status bar. A smaller window scrolls
      the page to reach what lies beyond it, the panes holding their floors.
      The shell sets the same two on the body as the folds change them, so
      a folded pane gives a small window its room back. */
-  min-width: 999px;
+  min-width: 719px;
   min-height: 324px;
   overflow: hidden;
 }
@@ -488,8 +488,20 @@ body {
 }
 .subhead-kind { color: var(--text-second); font-size: 12px; letter-spacing: 0.32px; flex: none; }  /* $label-01 */
 .subhead-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pane-head-name .designation { flex: none; white-space: nowrap; }  /* the identifier whole on one line at every width */
 .pane-head-actions { display: flex; align-items: center; align-self: stretch; }
 .pane-head-actions .ghost-button { align-self: stretch; height: auto; }
+/* The editor's head is a container, so its kind can go whole in a short
+   head and never ends in an ellipsis. Under 431px within the head's
+   padding, the room the longest kind needs, the 16px glyph, Harmonised
+   Requirement at 145.5px, the identifier at 52.6px, four characters of
+   the name at 38.5px, the three 8px gaps, the 16px gap and an edit's
+   Cancel and Save at 138.2px, the kind goes and the name's tooltip
+   carries it. */
+#editor-head { container-type: inline-size; }
+@container (width < 431px) {
+  #editor-head .subhead-kind { display: none; }
+}
 
 .pane-body { flex: 1; overflow: auto; transition: opacity var(--motion-fast) var(--motion-standard); }
 /* A pane a mode has made inert stands at the disabled strength, the quarter a row the picking cannot take or a graph node not pending already stands at: the navigator and the relationship pane under an edit, the editor under a picking. The shell writes the open mode onto the workspace. */
@@ -776,9 +788,11 @@ select.field-input.wide { max-width: none; }
 .tab:disabled { color: var(--disabled); cursor: not-allowed; }
 .tab[aria-selected="true"] { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
 .tab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-/* In a pane head the tabs stand in the name's place, on the head's own
-   ground and rule, their labels on the head's key line. */
-.pane-head > .tabs { flex: 1; align-self: stretch; height: auto; margin-left: -16px; background: none; border-bottom: none; }
+/* In a pane head the tabs stand in the name's place, in their scrolling
+   strip on the head's own ground and rule, their labels on the head's key
+   line. The strip gives way before the actions beside it, down to 136px,
+   the widest tab between its two chevrons, so the chosen tab shows whole. */
+.pane-head > .tab-strip { flex: 1 1000 auto; min-width: 136px; align-self: stretch; height: auto; margin-left: -16px; background: none; border-bottom: none; }
 
 /* Carbon's overflowing tabs: the strip is the bar's row, the bar inside
    it scrolls with no scrollbar of its own, and a chevron stands at each
@@ -1410,12 +1424,13 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .rel-fold-still { cursor: default; }
 .rel-fold-still:hover { background: none; color: var(--text-second); }
 /* The head filter's clear, a bare icon inside the field as Carbon's search clears, sized to sit inside the focus ring. */
-.head-search-field { position: relative; display: inline-flex; align-items: center; }
+.head-search-field { position: relative; display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; }
 .head-search-clear { right: 6px; }
 .head-search-field .head-search { padding-right: 28px; }
 .head-search {
   align-self: center;
-  width: 176px;
+  flex: 0 1 176px;          /* narrows to the room left beside the head's buttons, down to 80px */
+  min-width: 80px;
   height: 24px;             /* sits inside the 32px head */
   padding: 0 8px;           /* $spacing-03 */
   margin-right: 4px;        /* $spacing-02 */
@@ -1441,6 +1456,18 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .library-preview-head .pane-head-name { min-width: 0; color: var(--text); }  /* $spacing-07, $spacing-05, $heading-compact-01 */
 /* The select-all box in a picker's head, with the count beside it: what is shown picked or cleared as one. */
 .head-count { color: var(--text-second); }
+/* The relationship head is a container, so a picking's count can go in a
+   short head. Under 458px within the head's padding, the room the count
+   at 96.6px needs beside the tab strip at its least, the 16px gap, the
+   open filter at its least, Cancel and Done, the count goes, the picks
+   still checked in the tree. The head's buttons keep their size and the
+   filter takes what gives. */
+#relationships-head { container-type: inline-size; }
+@container (width < 458px) {
+  #relationships-head .head-count { display: none; }
+}
+#relationships-head .pane-head-actions { min-width: 0; }
+#relationships-head .pane-head-actions > :not(.head-search-field) { flex: none; }
 .library-row { display: flex; align-items: center; gap: 8px; width: max-content; min-width: 100%; height: var(--row); padding-right: 16px; white-space: nowrap; cursor: default; }  /* $spacing-03, $spacing-05; a long row widens the list and it scrolls, as the navigator's tree does */
 .library-row:hover { background: var(--hover); }
 .library-row.highlighted { background: var(--layer-accent); }
