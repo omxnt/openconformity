@@ -1489,6 +1489,16 @@ While its parts do not fit the window, the shell bar gives way in order, measure
 
 ---
 
+### D-169 Dialogs on Carbon's layers
+
+`2026-11-02` `graphical`
+
+A dialog stands on the layer, its text in the primary colour at body-01. Its body stands one layer up, the layer, accent, hover, active and subtle border tokens taking the second layer's values inside it, so a field in a dialog is $field-02, white in White and gray-80 in g100. A dialog's buttons are 64 pixels tall with the label at the top left, 14 pixels from the top and 16 in.
+
+> *The dialog stood on the page's background with its text in the secondary colour, so in White a white dialog over a white editor parted from it by the overlay alone, and About and Delete read washed out. Carbon puts its modal on $layer and wraps the modal's content in a Layer one level up, which remaps the layer tokens to the second set, and the stylesheet's tokens are custom properties that remap the same way. Carbon's modal footer buttons set the label at the top left on the baseline, padded 14 pixels above and 32 below. A review of the software against Carbon on 2 November 2026 found all three.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

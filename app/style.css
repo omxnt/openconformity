@@ -50,6 +50,13 @@
   --hover:  #E8E8E8;  /* $background-hover, $layer-hover-01, $field-hover-01 */
   --active: #C6C6C6;  /* $background-active, $layer-active-01, gray-30 */
 
+  /* The second layer, which a dialog's body takes in place of the first */
+  --layer-02:         #FFFFFF;  /* $layer-02, $field-02, white */
+  --layer-accent-02:  #E0E0E0;  /* $layer-accent-02, $layer-selected-02, gray-20 */
+  --hover-02:         #E8E8E8;  /* $layer-hover-02, $field-hover-02 */
+  --active-02:        #C6C6C6;  /* $layer-active-02, gray-30 */
+  --border-subtle-02: #E0E0E0;  /* $border-subtle-02, gray-20 */
+
   /* Pillar colour on entity type icons. Never the interactive blue. */
   --pillar-system:       #9F1853;  /* magenta-70 */
   --pillar-legislative:  #8A3FFC;  /* purple-60 */
@@ -116,6 +123,13 @@
   /* States on gray-100 and gray-90 */
   --hover:  #353535;  /* g100 $background-hover, $layer-hover-01 */
   --active: #525252;  /* g100 $background-active, $layer-active-01, gray-70 */
+
+  /* The second layer, which a dialog's body takes in place of the first */
+  --layer-02:         #393939;  /* g100 $layer-02, $field-02, gray-80 */
+  --layer-accent-02:  #525252;  /* g100 $layer-accent-02, $layer-selected-02, gray-70 */
+  --hover-02:         #474747;  /* g100 $layer-hover-02, $field-hover-02 */
+  --active-02:        #6F6F6F;  /* g100 $layer-active-02, gray-60 */
+  --border-subtle-02: #6F6F6F;  /* g100 $border-subtle-02, gray-60 */
 
   /* Pillar colour, taken lighter on a dark ground. */
   --pillar-system:       #EE5396;  /* g100 magenta-50 */
@@ -1535,14 +1549,15 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
   background: var(--overlay);
 }
 
-/* Carbon modal, with the shadow the brief rules out replaced by a rule. */
+/* Carbon modal on the layer, with the shadow the brief rules out replaced
+   by a rule. */
 .dialog {
   width: 100%;
   max-width: 640px;
   max-height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--background);
+  background: var(--layer);  /* $layer-01 */
   border: 1px solid var(--border-subtle);
 }
 
@@ -1575,11 +1590,20 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .dialog-close:hover { background: var(--hover); }
 .dialog-close:active { background: var(--active); }
 
+/* The body stands one layer up, as Carbon's modal content does: the layer
+   tokens take the second layer's values inside it, so its fields, rules
+   and hovers stand on the dialog as they stand on a pane. */
 .dialog-body {
   flex: 1;
   overflow: auto;
   padding: 0 16px 24px;     /* $spacing-05, $spacing-06 */
-  color: var(--text-second);
+  color: var(--text);
+  line-height: 1.42857;     /* $body-01 */
+  --layer: var(--layer-02);
+  --layer-accent: var(--layer-accent-02);
+  --hover: var(--hover-02);
+  --active: var(--active-02);
+  --border-subtle: var(--border-subtle-02);
 }
 .dialog-body .field { padding: 12px 0 0; }
 .dialog-body select.field-input[size] { width: 100%; max-width: none; height: auto; max-height: min(60vh, 720px); padding: 4px 0; overflow: auto; resize: none; }
@@ -1671,10 +1695,12 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 
 .dialog-button {
   flex: 1;
+  display: flex;
+  align-items: flex-start;  /* the label at the top left, as Carbon's modal buttons stand */
   height: 64px;             /* Carbon modal button, $spacing-10 */
   font: inherit;
   text-align: left;
-  padding: 0 16px;          /* $spacing-05 */
+  padding: 14px 16px 32px;  /* $spacing-05 less 2px above, $spacing-07 below, $spacing-05 in */
   border: none;
   cursor: pointer;
   transition: background-color var(--motion-fast) var(--motion-standard);

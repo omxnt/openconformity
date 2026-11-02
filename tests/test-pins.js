@@ -350,6 +350,10 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
     for (const name of ['text', 'text-second', 'text-helper']) {
       ok(contrast(token(block, name), layer) >= 4.5, `${theme}: --${name} carries AA on the layer`);
     }
+    const second = token(block, 'layer-02');
+    for (const name of ['text', 'text-second', 'text-helper', 'link', 'danger-text']) {
+      ok(contrast(token(block, name), second) >= 4.5, `${theme}: --${name} carries AA on the second layer, a dialog's body`);
+    }
     for (const name of ['pillar-system', 'pillar-legislative', 'pillar-risk', 'pillar-requirements']) {
       ok(contrast(token(block, name), background) >= 3, `${theme}: --${name} carries 3:1 for the type icons`);
     }
