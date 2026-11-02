@@ -325,6 +325,19 @@ body {
   white-space: nowrap;
 }
 
+/* The shell bar's steps as it gives way, set by the shell in order while
+   its parts do not fit the window. The menu button stands at the bar's
+   left edge before the wordmark, as Carbon's header menu button does, and
+   only while the four menus stand behind it. */
+.shell-menu { display: none; }
+.shell-bar.compact-unsaved .shell-action-wide { width: 48px; padding: 0; }
+.shell-bar.compact-unsaved .shell-action-wide > span { display: none; }
+.shell-bar.compact-menus { padding-left: 0; }
+.shell-bar.compact-menus .shell-menu { display: inline-flex; }
+.shell-bar.compact-menus .shell-nav { display: none; }
+.shell-bar.compact-menus .wordmark { margin-left: 16px; }  /* $spacing-05 */
+.shell-bar.compact-tag .shell-tag { display: none; }
+
 /* ---------- Notices ---------- */
 
 /* Carbon inline notification: a layer with a coloured edge. Non-blocking. */
@@ -409,8 +422,12 @@ body {
   border-top: 1px solid var(--border-subtle);
 }
 .status-selection { margin-left: 16px; color: var(--text-second); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status-size { flex: none; white-space: nowrap; }  /* the count on one line, whole or gone */
+.status-bar.compact .status-size { display: none; }  /* the count goes whole while the bar is short, set by the shell */
+.status-bar.compact .status-selection { margin-left: 0; }
 .status-bar[hidden] { display: none; }
 .status-messages {
+  flex: none;               /* whole at every width */
   display: inline-flex;
   align-items: center;
   gap: 4px;                 /* $spacing-02 */

@@ -1479,6 +1479,16 @@ The panes' floors stand on the row across inside the workspace, not on the body.
 
 ---
 
+### D-168 The shell bar gives way as the window narrows
+
+`2026-11-02` `graphical`
+
+While its parts do not fit the window, the shell bar gives way in order, measured on every change of the window. Unsaved changes shows its icon alone first. Then the four menus stand behind one menu button at the bar's left edge, before the wordmark, as Carbon's header menu button stands. The button opens a menu naming File, Edit, View and Help, and each opens its own menu in the same place, the arrow keys walking them as on the bar. Then the Beta tag goes, About naming the phase. The wordmark and the theme button never change. The status bar's count of the model goes whole while the bar is short, the selection ends in an ellipsis with the whole on hover, and the messages stay whole. The glyph is Carbon's `menu`. The bars fit at 320 pixels.
+
+> *Carbon collapses a header's menus behind a menu button in a narrow window and never hides the header name or the global actions. VS Code folds its menus into a More menu and keeps its title. The review of 2 November 2026 read both. Unsaved changes goes to its icon first, since a 48 pixel icon button is Carbon's own form for a header action. Carbon's collapsed menus open in a side panel and VS Code's in submenus. The menu naming the four is ours, since it reuses the four menus as they are, needs no new kind of menu, and fits at 320 pixels where a submenu would have no room beside it. The steps are measured rather than set at fixed widths, so they hold with Unsaved changes shown or not. The count is no name, so it goes whole rather than ending in an ellipsis, and WCAG 2.2's Reflow asks for the bars to work at 320 pixels.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

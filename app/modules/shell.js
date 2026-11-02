@@ -89,6 +89,8 @@ export const PERSIST_DETAIL =
  * @param {() => boolean} [context.draft]  whether a mode holds work not yet applied, for the leave warning
  */
 export function createShell({ store, overlay, actions = [], toast = () => {}, onMessages = () => {}, draft = () => false }) {
+  const shellBar = document.getElementById('shell-bar');
+  const menuButton = document.getElementById('shell-menu');
   const themeButton = document.getElementById('shell-theme');
   const themeIcon = document.getElementById('shell-theme-icon');
   const fileButton = document.getElementById('shell-file');
@@ -150,7 +152,7 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
 
   /**
    * The menu bar's menus in bar order, so the arrow keys can walk them.
-   * @type {Array<{ button: HTMLElement, openIt: () => void }>}
+   * @type {Array<{ button: HTMLElement, label: string, openIt: () => void }>}
    */
   const menubar = [];
 
@@ -168,7 +170,8 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
    * enablement and checks are live. The menu toggles on click and opens
    * on ArrowDown; ArrowLeft and ArrowRight walk the bar, moving between
    * the buttons when the menus are closed and between the open menus
-   * when one is open.
+   * when one is open. While the menus stand behind the menu button, each
+   * opens against it.
    * @param {HTMLElement} button
    * @param {string} label
    * @param {() => Array<import('./menu.js').MenuItem>} build
@@ -180,7 +183,7 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
       open = openMenu({
         overlay,
         label,
-        anchor: button,
+        anchor: shellBar.classList.contains('compact-menus') ? menuButton : button,
         items: build(),
         onArrow: (step) => neighbourMenu(button, step).openIt(),
         onClose: () => {
@@ -201,7 +204,7 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
         neighbourMenu(button, event.key === 'ArrowLeft' ? -1 : 1).button.focus();
       }
     });
-    menubar.push({ button, openIt });
+    menubar.push({ button, label, openIt });
   }
 
   // The file actions, then the example behind a separator: the way in
@@ -262,6 +265,33 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
       },
     },
   ]);
+
+  // While the bar has no room for the four menus they stand behind the
+  // menu button: it opens a menu naming the four, and each opens its own
+  // menu in the same place, the arrow keys walking them as on the bar.
+  tooltipOn(menuButton, 'Menu');
+  /** @type {import('./overlay.js').Entry|null} */
+  let menusOpen = null;
+  const openMenus = () => {
+    menusOpen = openMenu({
+      overlay,
+      label: 'Menu',
+      anchor: menuButton,
+      items: menubar.map((held) => ({ label: held.label, onPick: () => held.openIt() })),
+      onClose: () => {
+        menusOpen = null;
+      },
+    });
+  };
+  menuButton.addEventListener('click', () => {
+    if (menusOpen) overlay.close(menusOpen);
+    else openMenus();
+  });
+  menuButton.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    if (!menusOpen) openMenus();
+  });
 
   const saveAction = actions.find((action) => action.id === 'save');
   if (saveAction) {
@@ -352,6 +382,43 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
       statusMessages.prepend(glyph);
     }
   }
+
+  // The selection, cut short, carries the whole of itself as the browser's tooltip on hover.
+  statusSelection?.addEventListener('pointerenter', () => {
+    if (statusSelection.scrollWidth > statusSelection.clientWidth) statusSelection.title = statusSelection.textContent;
+    else statusSelection.removeAttribute('title');
+  });
+
+  // --- Fitting the bars to the window ----------------------------------
+
+  /**
+   * The shell bar gives way in order while its parts do not fit the
+   * window: Unsaved changes shows its icon alone, then the four menus
+   * stand behind the menu button, then the Beta tag goes. The wordmark
+   * and the theme button stay whole.
+   */
+  const SHELL_STEPS = ['compact-unsaved', 'compact-menus', 'compact-tag'];
+  function fitShellBar() {
+    shellBar.classList.remove(...SHELL_STEPS);
+    for (const step of SHELL_STEPS) {
+      if (shellBar.scrollWidth <= shellBar.clientWidth) return;
+      shellBar.classList.add(step);
+    }
+  }
+
+  /** The status bar's count of the model goes whole while the bar is short of room, before the selection shortens, the messages whole. */
+  function fitStatusBar() {
+    statusBar.classList.remove('compact');
+    if (statusBar.hidden) return;
+    statusBar.classList.toggle('compact', statusBar.scrollWidth > statusBar.clientWidth || statusSelection.scrollWidth > statusSelection.clientWidth);
+  }
+
+  /** Both bars fitted again, on every change of the window and every render, as Unsaved changes and the status text come and go. */
+  const fitBars = () => {
+    fitShellBar();
+    fitStatusBar();
+  };
+  new ResizeObserver(fitBars).observe(document.body);
 
   // --- Splitters -------------------------------------------------------
 
@@ -477,6 +544,7 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
     across.layout();
     if (!store.libraryOpen()) down.layout();
     floorRow();
+    fitBars();
     document.title = titleFor(store.hasProject(), store.model().name);
 
     if (wasFailingToPersist && !store.persistFailed()) {

@@ -23,6 +23,7 @@ License: Apache License 2.0, see LICENSE.txt.
 |---|---|---|---|
 | `i-theme-light` | `light` | 16 | `light.svg` |
 | `i-theme-dark` | `asleep` | 16 | `asleep.svg` |
+| `i-menu` | `menu` | 16 | `menu.svg` |
 | `i-close` | `close` | 32 | `close.svg` |
 | `i-information` | `information` | 16 | `information.svg` |
 | `i-warning` | `warning--alt` | 16 | `warning--alt.svg` |

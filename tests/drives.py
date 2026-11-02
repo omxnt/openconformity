@@ -992,6 +992,53 @@ def drive_035(page):
     """))
 
 
+def drive_036(page):
+    page.viewport(700, 500)
+    page.eval(script("""
+      await loadExample();
+      await menu('Edit', 'New folder');
+      const input = document.querySelector('.dialog input');
+      input.value = 'Unsaved'; input.dispatchEvent(new Event('input', { bubbles: true }));
+      byText('.dialog-button', 'Create')?.click() ?? byText('.dialog-button', 'Add')?.click(); await wait(400);
+      must(!document.querySelector('#shell-unsaved').hidden, 'a change shows Unsaved changes');
+      const bar = document.querySelector('.shell-bar');
+      must(bar.scrollWidth <= bar.clientWidth && !bar.className.includes('compact'), 'at 700 wide the shell bar holds every part whole');
+    """))
+    page.viewport(600, 500)
+    page.eval(script("""
+      const bar = document.querySelector('.shell-bar');
+      must(bar.classList.contains('compact-unsaved') && !bar.classList.contains('compact-menus') && document.querySelector('#shell-unsaved span').offsetParent === null, 'at 600 Unsaved changes shows its icon alone, the four menus whole');
+    """))
+    page.viewport(500, 500)
+    page.eval(script("""
+      const bar = document.querySelector('.shell-bar');
+      const button = document.querySelector('#shell-menu');
+      must(bar.classList.contains('compact-menus') && button.offsetParent !== null && document.querySelector('.shell-nav').offsetParent === null, 'at 500 the menus stand behind the menu button');
+      button.click(); await wait(250);
+      must([...document.querySelectorAll('.menu-entry-label')].map((label) => label.textContent).join() === 'File,Edit,View,Help', 'which names the four');
+      byText('.menu-entry', 'Edit').click(); await wait(300);
+      must(byText('.menu-entry', 'New folder') && button.getAttribute('aria-expanded') === 'true', 'and opens the Edit menu in its place');
+      key(document.activeElement, { key: 'ArrowRight' }); await wait(300);
+      must(byText('.menu-entry', 'Model workbook'), 'the right arrow moving on to View');
+      key(document.activeElement, { key: 'Escape' }); await wait(200);
+    """))
+    page.viewport(320, 500)
+    page.eval(script("""
+      const bar = document.querySelector('.shell-bar');
+      const status = document.querySelector('.status-bar');
+      must(bar.classList.contains('compact-tag') && document.querySelector('#shell-beta').offsetParent === null, 'at 320 the Beta tag goes');
+      must(bar.scrollWidth <= bar.clientWidth && status.scrollWidth <= status.clientWidth, 'and neither bar runs past the window');
+      const reach = (selector) => { const box = document.querySelector(selector).getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth; };
+      must(['#shell-menu', '#shell-theme', '#shell-unsaved', '#status-messages'].every(reach), 'the menu button, the theme, Unsaved changes and the messages in reach');
+      must(document.querySelector('#status-size').offsetParent === null, "the status bar's count gone whole");
+    """))
+    page.viewport(1400, 900)
+    page.eval(script("""
+      const bar = document.querySelector('.shell-bar');
+      must(!bar.className.includes('compact') && document.querySelector('.shell-nav').offsetParent !== null && document.querySelector('#status-size').offsetParent !== null, 'in a wide window every part stands again');
+    """))
+
+
 DRIVES = [
     ('V-DEM-001', 'Pane headers are landmarks', drive_001),
     ('V-DEM-002', 'The minimum viewport', drive_002),
@@ -1018,6 +1065,7 @@ DRIVES = [
     ('V-DEM-033', 'The EARS pattern under the requirement', drive_033),
     ('V-DEM-034', 'Tabs that overflow scroll by their chevrons', drive_034),
     ('V-DEM-035', "The heads at the column's floor", drive_035),
+    ('V-DEM-036', 'The bars give way as the window narrows', drive_036),
 ]
 
 
