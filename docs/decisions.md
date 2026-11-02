@@ -1469,6 +1469,16 @@ A pane's floor is the least its controls need once every part that can give way 
 
 ---
 
+### D-167 The workspace scrolls under the floors
+
+`2026-11-02` `product`
+
+The panes' floors stand on the row across inside the workspace, not on the body. The page is the window and never scrolls. A window under the floors scrolls the workspace, and the shell bar and the status bar keep the window's width. A view, the metamodel and the diagram editor take the workspace as it stands and hold none of the floors of the panes they cover. Each holds its own head's least instead, 380 for a view, 286 for the metamodel and 235 for the diagram editor, whose title names an entity and so shortens with the whole on hover. Amends D-156.
+
+> *The body's overflow was hidden, and the browser hands a hidden body's overflow to the window, so a window under the floors was cut at its edge and no wheel, trackpad or scrollbar reached the rest. Only a script could scroll it, which is how the drive passed. The theme button, Edit entity, the library's Import and a view's Export went out of reach. At 400% zoom a 1280 pixel screen is 320 CSS pixels wide, so the software failed WCAG 2.2's Reflow and with it N-ACC-001. The review of 2 November 2026 found VS Code clipping each row of its parts and scrolling it, and Carbon letting panels push content past the browser's edge. No source shrinks a pane below its least size. Reflow allows two-dimensional scrolling for interfaces that keep toolbars in view while content is worked on, which is what the panes are. F-APP-001 says the workspace scrolls, and now it does.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

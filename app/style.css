@@ -197,16 +197,7 @@ body {
   background: var(--layer);
   display: flex;
   flex-direction: column;
-  /* The supported viewport is 719 by 324, the sums of the floors: across,
-     the 341px navigator, the 1px splitter and the 377px column; down, the
-     48px shell bar, the 65px editor floor, the 1px splitter, the 185px
-     relationships floor and the 25px status bar. A smaller window scrolls
-     the page to reach what lies beyond it, the panes holding their floors.
-     The shell sets the same two on the body as the folds change them, so
-     a folded pane gives a small window its room back. */
-  min-width: 719px;
-  min-height: 324px;
-  overflow: hidden;
+  overflow: hidden;  /* the page is the window and never scrolls, the workspace scrolling under the panes' floors */
 }
 
 .mono {
@@ -378,10 +369,25 @@ body {
 
 /* ---------- Workspace ---------- */
 
+/* The workspace scrolls both ways when the window is under the panes'
+   floors, the shell bar and the status bar keeping the window's width.
+   The supported viewport is 719 by 324, the sums of the floors: across,
+   the 341px navigator, the 1px splitter and the 377px column; down, the
+   48px shell bar, the 65px editor floor, the 1px splitter, the 185px
+   relationships floor and the 25px status bar. */
 .workspace {
   flex: 1;
   display: flex;
   min-height: 0;
+  overflow: auto;
+}
+
+/* The row across fills the workspace, and the split in shell.js holds it
+   at the panes' floors as they stand, so a folded pane gives a small
+   window its room back. */
+.row {
+  flex: 1 1 0;
+  display: flex;
 }
 
 /* The status bar: one line under the workspace, in the label type,
@@ -1482,8 +1488,9 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 
 /* The diagram editor over the whole workspace: the note, then draw.io's frame taking the rest. */
 .workspace.drawing > :not(.pane-drawing) { display: none; }
-.pane-drawing { flex: 1; min-width: 0; }
+.pane-drawing { flex: 1; min-width: 235px; }  /* its head, the 16px padding, four characters of the title at 42px, two 16px gaps, Cancel and Apply at 144.2px, 235 pixels measured */
 .pane-drawing[hidden] { display: none; }
+.pane-drawing .head-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }  /* the title names an entity, so it shortens with the whole on hover, Cancel and Apply whole */
 .pane-drawing .pane-body { display: flex; flex-direction: column; }
 .drawing-editor { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .drawing-editor iframe { display: block; flex: 1; min-height: 0; width: 100%; border: 0; background: #ffffff; }
@@ -1811,10 +1818,10 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
    while one is open. The metamodel takes it the same way, over a view too. */
 .pane-view[hidden] { display: none; }
 .workspace.viewing > :not(.pane-view) { display: none; }
-.pane-view { flex: 1; }
+.pane-view { flex: 1; min-width: 380px; }  /* the widest view's head, the 16px padding, Safety function specification at 190px, two 16px gaps, Close and Export at 142px, 380 pixels measured */
 .pane-metamodel[hidden] { display: none; }
 .workspace.metamodel > :not(.pane-metamodel) { display: none; }
-.pane-metamodel { flex: 1; }
+.pane-metamodel { flex: 1; min-width: 286px; }  /* its head, the 16px padding, Metamodel at 74px, two 16px gaps, the three zoom buttons and Close at 164px, 286 pixels measured */
 .pane-metamodel .pane-body { position: relative; overflow: hidden; background: var(--background); }
 .metamodel-stage { position: absolute; inset: 0; overflow: hidden; cursor: grab; outline: none; background: #FFFFFF; }  /* the ground the image was exported on, so the diagram has no edge */
 :root[data-theme="g100"] .metamodel-stage { background: #020817; }  /* Mermaid Live's dark ground, read from the image */
@@ -1930,5 +1937,3 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .data .entity:hover .entity-title { text-decoration: underline; }
 .data .entity:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .data .entity.gone { color: var(--text-helper); }
-}
-

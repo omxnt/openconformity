@@ -313,7 +313,13 @@ export function createDrawingSurface({ workspace, pane, head, body, store }) {
       cancel.addEventListener('click', onCancel);
       const apply = el('button', { className: 'form-button button-primary', text: 'Apply', attributes: { type: 'button' } });
       apply.addEventListener('click', onApply);
-      head.append(el('span', { className: 'head-title', text: title }), el('span', { className: 'toolbar-spacer' }), el('div', { className: 'pane-head-actions' }, [cancel, apply]));
+      // The title carries the whole of itself as the browser's tooltip on hover while it is cut short.
+      const named = el('span', { className: 'head-title', text: title });
+      named.addEventListener('pointerenter', () => {
+        if (named.scrollWidth > named.clientWidth) named.title = title;
+        else named.removeAttribute('title');
+      });
+      head.append(named, el('span', { className: 'toolbar-spacer' }), el('div', { className: 'pane-head-actions' }, [cancel, apply]));
       body.appendChild(content);
       pane.hidden = false;
       workspace.classList.add('drawing');

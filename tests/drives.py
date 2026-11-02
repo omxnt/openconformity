@@ -147,6 +147,11 @@ class Page:
         self.call('Emulation.setDeviceMetricsOverride', {'width': width, 'height': height, 'deviceScaleFactor': 1, 'mobile': False}, session=True)
         self.settle(0.5)
 
+    def wheel(self, x, y, dx, dy):
+        """Turn the mouse wheel over a point, as a user would, and let the scroll land."""
+        self.call('Input.dispatchMouseEvent', {'type': 'mouseWheel', 'x': x, 'y': y, 'deltaX': dx, 'deltaY': dy}, session=True)
+        self.settle(0.5)
+
     def eval(self, expression):
         """Evaluate an expression, awaiting a promise, and return its value or raise its error."""
         result = self.call('Runtime.evaluate', {'expression': expression, 'returnByValue': True, 'awaitPromise': True}, session=True)
@@ -236,19 +241,55 @@ def drive_002(page):
     page.eval(script("""
       await loadExample();
       const doc = document.documentElement;
-      must(doc.scrollWidth >= 719 && doc.scrollHeight >= 324, 'below the supported viewport the page keeps the floors and scrolls: ' + doc.scrollWidth + ' by ' + doc.scrollHeight);
+      const workspace = document.querySelector('#workspace');
+      must(doc.scrollWidth === innerWidth && doc.scrollHeight === innerHeight, 'below the supported viewport the page keeps the window: ' + doc.scrollWidth + ' by ' + doc.scrollHeight);
+      must(workspace.scrollWidth >= 719 && workspace.scrollHeight > workspace.clientHeight, 'and the workspace keeps the floors: ' + workspace.scrollWidth + ' by ' + workspace.scrollHeight);
       must(!document.querySelector('.small-viewport'), 'and no notice stands in the way');
+      const inWindow = (selector) => { const box = document.querySelector(selector).getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth && box.bottom <= innerHeight; };
+      must(inWindow('#shell-theme') && inWindow('#status-messages'), 'the shell bar and the status bar keep the window, the theme and the messages in reach');
       must(Math.round(document.querySelector('#pane-navigator').getBoundingClientRect().width) === 341 && Math.round(document.querySelector('#workspace-column').getBoundingClientRect().width) === 377, 'the navigator and the column hold their floors');
       const form = document.querySelector('#pane-editor .form');
       must(form.scrollWidth === 1088 && form.scrollWidth > form.clientWidth, 'the form keeps the width of the graph with its gutter and scrolls inside its pane');
       const heights = [document.querySelector('#pane-editor'), document.querySelector('#pane-relationships')].map((pane) => Math.round(pane.getBoundingClientRect().height));
       must(heights[0] === 65 && heights[1] === 185, 'and so do the editor and the relationship pane: ' + heights.join(' and '));
-      window.scrollTo(719, 324); await wait(100);
-      must(window.scrollX > 0 && window.scrollY > 0, 'and the page scrolls both ways to reach the rest');
-      window.scrollTo(0, 0);
+    """))
+    # The wheel over the navigator's toolbar, where no pane scrolls, as a user reaches the rest.
+    page.wheel(100, 64, 400, 0)
+    page.wheel(100, 64, 0, 400)
+    page.eval(script("""
+      const workspace = document.querySelector('#workspace');
+      must(workspace.scrollLeft > 0 && workspace.scrollTop > 0, 'and the wheel scrolls the workspace both ways to reach the rest: ' + workspace.scrollLeft + ' by ' + workspace.scrollTop);
+      must(window.scrollX === 0 && window.scrollY === 0, 'the page staying put');
+      workspace.scrollTo(0, 0);
+    """))
+    page.viewport(700, 600)
+    page.eval(script("""
+      await menu('Edit', 'Import from library'); await wait(600);
+      must(document.querySelector('.library-import').getBoundingClientRect().right > innerWidth, 'with the library open the row is wider than the window, Import past its edge');
+    """))
+    page.wheel(500, 64, 400, 0)
+    page.eval(script("""
+      const box = document.querySelector('.library-import').getBoundingClientRect();
+      must(box.left >= 0 && box.right <= innerWidth, 'and the wheel over the head brings Import into reach: ' + Math.round(box.left) + ' to ' + Math.round(box.right));
+      byText('#editor-head button', 'Cancel').click(); await wait(400);
+      document.querySelector('#workspace').scrollTo(0, 0);
+    """))
+    page.viewport(600, 500)
+    page.eval(script("""
+      await menu('View', 'Model workbook'); await wait(600);
+      const workspace = document.querySelector('#workspace');
+      must(workspace.scrollWidth === workspace.clientWidth, 'a view takes the window as it stands, holding none of the floors of the panes it covers');
+      must([...document.querySelectorAll('#view-head button')].at(-1).getBoundingClientRect().right <= innerWidth, 'its Export in reach');
+      const right = document.querySelector('#pane-view .tab-scroll.right');
+      must(!right.classList.contains('gone') && right.getBoundingClientRect().right <= innerWidth, 'and the chevron over the end of its tabs in the window');
+      byText('#view-head button', 'Close').click(); await wait(400);
     """))
     page.viewport(1400, 900)
-    page.eval(script("must(document.documentElement.scrollWidth === window.innerWidth && document.documentElement.scrollHeight === window.innerHeight, 'and at the supported size nothing scrolls');"))
+    page.eval(script("""
+      const doc = document.documentElement;
+      const workspace = document.querySelector('#workspace');
+      must(doc.scrollWidth === innerWidth && doc.scrollHeight === innerHeight && workspace.scrollWidth === workspace.clientWidth && workspace.scrollHeight === workspace.clientHeight, 'and at the supported size nothing scrolls');
+    """))
 
 
 def drive_004(page):
@@ -573,7 +614,7 @@ def drive_025(page):
       const shown = [...document.querySelectorAll('#navigator-toolbar > *, #navigator-search, #navigator-body')].filter((e) => e.offsetParent !== null);
       must(shown.length === 1 && shown[0] === chevron && chevron.getAttribute('aria-expanded') === 'false', 'the chevron alone stands in the rail, pointing the other way');
       must(document.querySelector('#workspace-column').getBoundingClientRect().width > column, 'and the column took the width');
-      must(document.body.style.minWidth === '690px', 'and the page floor followed the fold, the rail in place of the navigator floor: ' + document.body.style.minWidth);
+      must(document.querySelector('#workspace-row').style.minWidth === '410px', 'and the workspace floor followed the fold, the rail in place of the navigator floor: ' + document.querySelector('#workspace-row').style.minWidth);
     """))
     page.reload()
     page.eval(script("""

@@ -299,7 +299,13 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
 // --- V-INS-021 The minimum viewport (F-APP-001, N-CMP-001) -------------------
 
 {
-  ok(sheet.includes('min-width: 719px;') && sheet.includes('min-height: 324px;'), 'the page holds both floors, 719 wide and 324 tall');
+  const shell = readFile('../app/modules/shell.js');
+  const floor = (name) => Number(shell.match(new RegExp(`const ${name} = (\\d+);`))?.[1]);
+  const bar = (selector) => Number(sheet.match(new RegExp(`\\n${selector} \\{[^}]*\\n  height: (\\d+)px;`))?.[1]);
+  const across = floor('NAVIGATOR_FLOOR') + 1 + floor('COLUMN_FLOOR');
+  const down = bar('\\.shell-bar') + floor('EDITOR_FLOOR') + 1 + floor('RELATIONSHIPS_FLOOR') + bar('\\.status-bar');
+  ok(across === 719 && down === 324, `the floors and the bars sum to the supported viewport, 719 wide and 324 tall: ${across} by ${down}`);
+  ok(shell.includes("createSplit({ container: row, axis: 'x'") && /\n\.workspace \{[^}]*overflow: auto;/.test(sheet) && !/\nbody \{[^}]*min-(width|height)/.test(sheet), 'the row across holds the floors and the workspace scrolls under them, the page holding none');
   ok(!page.includes('desktop-sized screen') && !sheet.includes('small-viewport'), 'and no notice stands in for the layout');
 }
 
