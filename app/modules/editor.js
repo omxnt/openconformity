@@ -930,7 +930,12 @@ export function createEditor({
     } else {
       return;
     }
-    /** @type {HTMLElement|null} */ (body.querySelector('.cells:not([hidden]) [data-key]:not([type="hidden"])'))?.focus();
+    focusFirstField();
+  }
+
+  /** The first field of the open tab takes the focus, the form staying where it is, so a field in the right-hand column does not scroll the form sideways. */
+  function focusFirstField() {
+    /** @type {HTMLElement|null} */ (body.querySelector('.cells:not([hidden]) [data-key]:not([type="hidden"])'))?.focus({ preventScroll: true });
   }
 
   function endEdit() {
@@ -965,7 +970,7 @@ export function createEditor({
     mount(`${ids.length} selected`, code, {}, true, { bulk: true });
     followConditions();
     store.setEditing(true);
-    /** @type {HTMLElement|null} */ (body.querySelector('.cells:not([hidden]) [data-key]:not([type="hidden"])'))?.focus();
+    focusFirstField();
   }
 
   /**

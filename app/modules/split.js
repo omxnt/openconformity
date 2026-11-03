@@ -162,8 +162,19 @@ export function createSplit({ container, axis, sashWidth = 1, onChange = () => {
   };
 
   /** Fit the panes to the room: the change goes to the panes in their order, and what none can take overflows. */
-  function layout() {
+  /** @type {number} */
+  let settling = 0;
+  /**
+   * @param {{ animate?: false | 'fold' | 'takeover' }} [options]  with animate, the panes move to their sizes over the motion the stylesheet sets for it, a fold by chevron, key or double click, or a mode taking a pane's room, and never for a drag
+   */
+  function layout({ animate = false } = {}) {
     if (panes.length === 0) return;
+    if (animate) {
+      container.classList.remove('settling-fold', 'settling-takeover');
+      container.classList.add(`settling-${animate}`);
+      clearTimeout(settling);
+      settling = setTimeout(() => container.classList.remove('settling-fold', 'settling-takeover'), animate === 'takeover' ? 300 : 200);
+    }
     const current = bounds();
     // The container is never smaller than the floors and the sashes, so a window under them scrolls the workspace rather than clipping a pane. A held pane counts at its own floor where that is the less, so a hold sized from the room never keeps the room from shrinking.
     const least = current.reduce((total, b, i) => total + Math.min(b.floor, panes[i].floor()), 0);
@@ -231,7 +242,7 @@ export function createSplit({ container, axis, sashWidth = 1, onChange = () => {
       if (!pane) return;
       if (pane.fold?.collapsed()) pane.fold.collapse(false);
       pane.size = pane.preset ?? pane.size;
-      layout();
+      layout({ animate: 'fold' });
     }, { signal });
     element.addEventListener('keydown', (event) => {
       const keys = horizontal ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown'];

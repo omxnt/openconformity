@@ -520,28 +520,34 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
   // default, open: the opening is the user's, by the mode, and stays. A
   // pane that was open keeps the height it had.
   let wasNavigatorFolded = store.navigatorCollapsed();
+  let wasRelationshipsFolded = store.relationshipsCollapsed();
   let wasPicking = store.picker() !== null;
+  /** @returns {{ across: false | 'fold', down: false | 'fold' | 'takeover' }}  which rows a fold or a picking changed since the last render, so they settle with motion */
   function settleModes() {
     const folded = store.navigatorCollapsed();
+    const relationshipsFolded = store.relationshipsCollapsed();
     const picking = store.picker() !== null;
     if (wasNavigatorFolded && !folded && (picking || store.libraryOpen())) navigatorSpec.size = NAVIGATOR_FLOOR;
     if (wasPicking && !picking && store.pickingOpenedRelationships()) relationshipsSpec.size = RELATIONSHIPS_PRESET;
+    const changed = { across: wasNavigatorFolded !== folded ? 'fold' : false, down: wasPicking !== picking ? 'takeover' : wasRelationshipsFolded !== relationshipsFolded ? 'fold' : false };
     wasNavigatorFolded = folded;
+    wasRelationshipsFolded = relationshipsFolded;
     wasPicking = picking;
+    return changed;
   }
 
   function render() {
     applyTheme();
     workspace.dataset.mode = store.mode() ?? '';
-    settleModes();
+    const foldChanged = settleModes();
     renderNotices();
     renderStatus();
     unsavedButton.hidden = !store.dirty();
     unsavedButton.disabled = !(actions.find((action) => action.id === 'save')?.enabled() ?? false);
     relationshipsPane.classList.toggle('collapsed', store.relationshipsCollapsed());
     navigatorPane.classList.toggle('collapsed', store.navigatorCollapsed());
-    across.layout();
-    if (!store.libraryOpen()) down.layout();
+    across.layout({ animate: foldChanged.across });
+    if (!store.libraryOpen()) down.layout({ animate: foldChanged.down });
     floorRow();
     fitBars();
     document.title = titleFor(store.hasProject(), store.model().name);

@@ -1568,6 +1568,16 @@ Each pane has a floor, a fold point where one folds, a default, and a ceiling, a
 
 ---
 
+### D-176 Carbon's motion on dialogs and folds
+
+`2026-11-03` `graphical`
+
+A dialog enters as Carbon's modal does, the overlay fading in and the dialog rising 24 pixels into place over 240 milliseconds on the expressive entrance curve, and the library fades in over the editor the same way. A pane folded or opened by its chevron, a key or a double click on its sash moves to its size over Carbon's moderate motion, 150 milliseconds on the productive curve, a picking taking the column and giving it back over 240, and a drag moves it at once. A pane standing down under a mode fades to the disabled strength over 150, the toolbar's buttons greying in step. A reader who asks for less motion gets none. On Edit the first field takes the focus with the form held at its left edge.
+
+> *A dialog appeared and a pane folded in one frame, where Carbon's modal and side panel enter with motion, and the tooltip already faded in. The motion is only where Carbon has it, tiered as Carbon tiers it, 150 for a small expansion and 240 for a large one or an entrance, so menus, tabs and tree rows stay as they are. The stand-down faded at 70 milliseconds, too quick to see. A drag is excluded since the engine's sizes must follow the pointer exactly. The first editable field of an entity stands in the right-hand column, and focusing it scrolled the form 149 pixels sideways so Identifier was cut off at the left, which the focus without scrolling ends.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

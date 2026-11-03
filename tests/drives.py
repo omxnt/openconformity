@@ -795,6 +795,7 @@ def drive_029(page):
       [...document.querySelectorAll('.tree-row')].find((x) => x.dataset.id === 'ELM-001').click(); await wait(300);
       const edit = () => [...document.querySelectorAll('#editor-head button')].find((b) => b.querySelector('use[href="#i-edit"]'));
       edit().click(); await wait(400);
+      must(document.querySelector('#pane-editor .form').scrollLeft === 0, 'Edit focuses the first field with the form staying at its left edge');
       byText('#editor-head .button-secondary', 'Cancel').click(); await wait(400);
       must(!dialogTitle() && edit(), 'an untouched edit of an entity with a diagram closes on Cancel with no question');
       edit().click(); await wait(400);

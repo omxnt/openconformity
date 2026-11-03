@@ -191,7 +191,10 @@
   --shell-link:     #78A9FF;  /* g100 $link-primary, blue-40 */
 
   --motion-fast: 70ms;  /* $duration-fast-01 */
+  --motion-moderate: 150ms;  /* $duration-moderate-01 */
+  --motion-entrance: 240ms;  /* $duration-moderate-02 */
   --motion-standard: cubic-bezier(0.2, 0, 0.38, 0.9);  /* $motion-standard-productive */
+  --motion-expressive: cubic-bezier(0, 0, 0.3, 1);  /* $motion-entrance-expressive */
 
   --row: 24px;     /* $spacing-06, Carbon TreeView xs node */
 }
@@ -425,6 +428,16 @@ body {
   display: flex;
 }
 
+/* A fold by chevron, key or double click moves the panes to their sizes
+   over Carbon's moderate motion, and a picking taking the column, a large
+   expansion, over its moderate-02, the split marking the row while it
+   settles and never for a drag. */
+.row.settling-fold > .pane, .row.settling-fold > .column, .column.settling-fold > .pane { transition: flex-basis var(--motion-moderate) var(--motion-standard); }
+.column.settling-takeover > .pane { transition: flex-basis var(--motion-entrance) var(--motion-standard); }
+@media (prefers-reduced-motion: reduce) {
+  .row.settling-fold > .pane, .row.settling-fold > .column, .column.settling-fold > .pane, .column.settling-takeover > .pane { transition: none; }
+}
+
 /* The status bar: one line under the workspace, in the label type,
    saying what is true right now. The messages stand at its right as a
    ghost button carrying the warning glyph, shown only with something to
@@ -548,7 +561,7 @@ body {
   #editor-head .subhead-kind { display: none; }
 }
 
-.pane-body { flex: 1; overflow: auto; transition: opacity var(--motion-fast) var(--motion-standard); }
+.pane-body { flex: 1; overflow: auto; transition: opacity var(--motion-moderate) var(--motion-standard); }  /* a stand-down under a mode fades over Carbon's moderate motion, so it reads as a change */
 /* A pane a mode has made inert stands at the disabled strength, the quarter a row the picking cannot take or a graph node not pending already stands at: the navigator and the relationship pane under an edit, the editor under a picking. The shell writes the open mode onto the workspace. */
 .workspace[data-mode="editing"] #navigator-body, .workspace[data-mode="editing"] #relationships-body { opacity: 0.25; }
 /* Picking takes the column below the editor's head: the tabs and the form go, the head naming the entity picked for with Edit entity stood down, and the relationship pane takes the rest, as the split in shell.js holds it. The sash is gone and the relationship head stands at 32, the filter row's height, so its rule runs level with the navigator's filter row across the gutter as the editor head's runs level with the toolbar's. */
@@ -607,7 +620,7 @@ body {
   border: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color var(--motion-fast) var(--motion-standard);
+  transition: background-color var(--motion-fast) var(--motion-standard), color var(--motion-moderate) var(--motion-standard);  /* the colour greys in step with the panes standing down */
 }
 .ghost-button:hover:not(:disabled) { background: var(--hover); }
 .ghost-button:active:not(:disabled) { background: var(--active); }
@@ -1499,7 +1512,9 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
    right. A partly picked row shows Carbon's indeterminate bar. */
 .column.library-open > .splitter-horizontal,
 .column.library-open > .pane-relationships { display: none; }
-.library { flex: 1; min-height: 0; display: flex; flex-direction: column; color: var(--text); }
+.library { flex: 1; min-height: 0; display: flex; flex-direction: column; color: var(--text); animation: library-in var(--motion-entrance) var(--motion-expressive) both; }  /* the library enters as Carbon's panel does, fading in over the editor */
+@keyframes library-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .library { animation: none; } }
 .library-split { flex: 1; min-height: 0; display: flex; border-bottom: 1px solid var(--border-subtle); }
 .library-side { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .library-side.library-tree { flex: 0 0 341px; }  /* the split in shell.js sets the tree's and the preview's sizes */
@@ -1564,6 +1579,14 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
   justify-content: center;
   padding: 32px;            /* $spacing-07 */
   background: var(--overlay);
+  animation: backdrop-in var(--motion-entrance) var(--motion-expressive) both;
+}
+/* Carbon's modal entrance: the overlay fades in and the dialog rises 24px into place over the moderate-02 duration on the expressive entrance curve, with none of it for a reader who asks for less motion. */
+@keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
+.dialog-backdrop > .dialog { animation: dialog-in var(--motion-entrance) var(--motion-expressive) both; }
+@media (prefers-reduced-motion: reduce) {
+  .dialog-backdrop, .dialog-backdrop > .dialog { animation: none; }
 }
 
 /* Carbon modal on the layer, with the shadow the brief rules out replaced
