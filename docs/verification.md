@@ -153,9 +153,6 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-TST-205 | Headless | [test-library.js](../tests/test-library.js) | Picks across the catalogues |
 | V-TST-178 | Headless | [test-library.js](../tests/test-library.js) | The acts the library ships, as About names them |
 | V-TST-215 | Headless | [test-library.js](../tests/test-library.js) | A project file as the library's source |
-| V-TST-073 | Headless | [test-markdown.js](../tests/test-markdown.js) | A cell and its text |
-| V-TST-074 | Headless | [test-markdown.js](../tests/test-markdown.js) | A document of tables |
-| V-TST-169 | Headless | [test-markdown.js](../tests/test-markdown.js) | What a renderer would autolink or restructure is escaped |
 | V-TST-075 | Headless | [test-metamodel.js](../tests/test-metamodel.js) | Parse the diagram |
 | V-TST-076 | Headless | [test-metamodel.js](../tests/test-metamodel.js) | Parse the schema |
 | V-TST-077 | Headless | [test-metamodel.js](../tests/test-metamodel.js) | Entity types |
@@ -260,7 +257,6 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-TST-162 | Headless | [test-views.js](../tests/test-views.js) | Saved as an Excel workbook |
 | V-TST-163 | Headless | [test-views.js](../tests/test-views.js) | The safety function specification over the example |
 | V-TST-212 | Headless | [test-views.js](../tests/test-views.js) | The model workbook over the example |
-| V-TST-174 | Headless | [test-views.js](../tests/test-views.js) | A section name is trimmed without backtracking |
 | V-TST-184 | Headless | [test-views.js](../tests/test-views.js) | A saved view names what wrote it |
 | V-TST-164 | Headless | [test-xlsx.js](../tests/test-xlsx.js) | The text as XML takes it |
 | V-TST-165 | Headless | [test-xlsx.js](../tests/test-xlsx.js) | The names Excel accepts |
@@ -311,7 +307,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-DEM-004 | Drive | [drives.py](../tests/drives.py) | Make a change, reload, and find it kept |
 | V-DEM-005 | Drive | [drives.py](../tests/drives.py) | Clear browser data asks, then forgets. Clear browser data forgets everything. Clear stored data, then find no record in the database and no session key in the storage inspector |
 | V-DEM-006 | Drive | [drives.py](../tests/drives.py) | Select an entity in the tree and find its attributes in the editor pane |
-| V-DEM-007 | Drive | The software in a browser | at , , , , , . at , , , , . Open each view, save it in every format it offers, and open the saved files |
+| V-DEM-007 | Drive | The software in a browser | Open each view, save it in every format it offers, and open the saved files |
 | V-DEM-008 | Drive | The software in a browser | Create a drawing in the real editor, apply it, save the entity and edit it again. Press the editor's save shortcut once and find the drawing taken |
 | V-DEM-009 | Drive | The software in a browser | The page states its content security policy first. Nothing leaves the page but by a link the user follows. With the network panel open, load and work, and find requests to the host only until the editor is opened |
 | V-DEM-010 | Drive | The software in a browser | The tab chosen per type: the session's. Create a drawing and find the dialog naming the origin and the diagram |
@@ -457,7 +453,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | F-MOD-010 | Library import | V-TST-201, V-TST-203, V-TST-057, V-TST-059, V-TST-180, V-TST-070, V-TST-071, V-TST-072, V-TST-207, V-TST-205, V-TST-215, V-DEM-018, V-DEM-023, V-DEM-024, V-DEM-027 | Partly |
 | F-MOD-011 | Record of related measures | V-TST-028, V-TST-051, V-TST-109, V-TST-110, V-TST-111, V-TST-112, V-DEM-028 | Partly |
 | F-MOD-012 | Bulk edit | V-TST-198, V-TST-196, V-DEM-021 | Partly |
-| F-VIE-001 | Model views | V-TST-201, V-TST-054, V-TST-073, V-TST-074, V-INS-009, V-TST-158, V-TST-159, V-TST-160, V-TST-161, V-TST-162, V-TST-163, V-TST-212, V-TST-184, V-TST-164, V-TST-165, V-TST-166, V-TST-167, V-TST-168, V-TST-183, V-DEM-007, V-DEM-023, V-DEM-034 | Partly |
+| F-VIE-001 | Model views | V-TST-201, V-TST-054, V-INS-009, V-TST-158, V-TST-159, V-TST-160, V-TST-161, V-TST-162, V-TST-163, V-TST-212, V-TST-184, V-TST-164, V-TST-165, V-TST-166, V-TST-167, V-TST-168, V-TST-183, V-DEM-007, V-DEM-023, V-DEM-034 | Partly |
 | F-VIE-002 | Messages | V-TST-112, V-TST-122, V-DEM-028 | Partly |
 | F-VIE-003 | Risk assessment | V-TST-159, V-TST-160 | Tested |
 | F-VIE-004 | Safety function specification | V-TST-163 | Tested |
@@ -503,7 +499,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | N-SEC-008 | Hyperlink presentation | V-TST-025 | Tested |
 | N-SEC-009 | Failure on opening | V-TST-036, V-TST-049, V-TST-059, V-TST-175, V-TST-177 | Tested |
 | N-SEC-010 | No input from the address | V-INS-007 | Tested |
-| N-SEC-011 | Safe export | V-TST-073, V-TST-169, V-TST-174, V-TST-164, V-TST-167, V-TST-173 | Tested |
+| N-SEC-011 | Safe export | V-TST-164, V-TST-167, V-TST-173 | Tested |
 | N-ACC-001 | Standard conformance | V-INS-019, V-INS-022, V-INS-023, V-ANA-028, V-DEM-015 | Partly |
 | N-ACC-002 | Colour independence | V-TST-068, V-ANA-029 | Partly |
 | N-ACC-003 | Keyboard operability | V-TST-002, V-TST-045, V-TST-095, V-TST-096, V-TST-097, V-INS-004, V-TST-216, V-DEM-012, V-DEM-025, V-DEM-034, V-DEM-031 | Partly |

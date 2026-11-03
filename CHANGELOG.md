@@ -2,6 +2,50 @@
 
 Every release of openconformity is recorded here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0-beta.6] - 2026-11-03
+
+The views as fitted tables, the project model workbook with its diagrams, and a window that shrinks with the panes.
+
+### Added
+
+- The project model workbook, the whole model as one workbook: the project, its revisions, the messages and the relationships, then a sheet per entity type with the verification results beside the system verifications. Export saves it in a zip with a diagrams folder holding each drawing as stored, the Diagram column naming the file.
+- The metamodel from Help, in the workspace with zoom and pan, and the shortcuts as an accordion held to the document.
+- A record tells a measure changed since the review by a digest kept beside it, one message per event, each reviewed by its own mark, and the status bar counts the messages.
+- A system requirement is typed by its EARS pattern, the syntax shown under the field.
+- The shell bar and the status bar give way as the window narrows, the menus behind one button, and stay in reach down to 320 pixels.
+- The tab bars scroll by chevrons where their tabs overflow, and by the wheel.
+- A column's head in a view sorts, keeps the table where it was scrolled, and gives the focus back to the head pressed.
+- Import from a project of the user's own.
+- The project's schema served beside the software and linked from About.
+
+### Changed
+
+- The risk assessment report is one tab of all scenarios and a tab per phase, a scenario's hazards, actors, tasks and phases under Hazardous situation and its measures, functions, requirements and verifications under Risk reduction, each entity as its identifier with its label in the tooltip.
+- The safety function specification reads both ways, one row per requirement with its functions and verifications, one row per verification with its requirements and functions, the architecture and the annotations beside each function's own fields.
+- Every view opens with the project and its revisions, every sheet carries its name in its head, no head merges down a column, and every column stands at a width its name and content fit with the sort arrow's room from the start.
+- Every exported sheet is ruled by a thin grid on Carbon's gray-20 head, with Excel's gridlines off.
+- The panes are laid out as VS Code's split view lays its views out, each floor from the controls that cannot give way, and the workspace scrolls under the floors.
+- Picking takes the column, the editor held at its head, and the chevrons say Hide and Show.
+- Dialogs stand on Carbon's layers, the menu bar as Carbon's header navigation, the landing as its empty state, every table as its data table, the tree's selection as its tree marks it, and the dark theme's borders and hover at Carbon's current values.
+- Dialogs, folds, the picking takeover and the stand-down move with Carbon's motion.
+- A reload closes a view or the metamodel, and the messages corner stands down under a mode.
+- The example aligned with the library, with a placeholder diagram on every entity, every kind of message and a revision table.
+- The project's revisions are a table, the first migration of a project file.
+- The divisions of Annex III are called chapters and sections, and the reference conventions are gone.
+
+### Removed
+
+- The Markdown export, its blocks and its module. A view is saved as Excel alone.
+- The reviews folder. A review's findings live in the decision log.
+- The Diagrams tab of the workbook, each type sheet naming the file instead.
+
+### Fixed
+
+- A window under the floors is scrolled, not clipped, and nothing goes out of reach.
+- Ctrl with the wheel over a tab bar zooms the page, as it should.
+- An untouched diagram is read as it is.
+- A sort no longer resets a view to the left.
+
 ## [1.0.0-beta.5] - 2026-10-18
 
 Several rows at once, one mode at a time, and the library as one tree.
@@ -152,3 +196,4 @@ The first public beta, open to everyone at app.openconformity.org.
 [1.0.0-beta.1]: https://github.com/omxnt/openconformity/releases/tag/v1.0.0-beta.1
 [1.0.0-beta.4]: https://github.com/omxnt/openconformity/compare/v1.0.0-beta.3...v1.0.0-beta.4
 [1.0.0-beta.5]: https://github.com/omxnt/openconformity/compare/v1.0.0-beta.4...v1.0.0-beta.5
+[1.0.0-beta.6]: https://github.com/omxnt/openconformity/compare/v1.0.0-beta.5...v1.0.0-beta.6
