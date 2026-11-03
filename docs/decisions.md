@@ -1519,6 +1519,16 @@ A selected row in the navigator stands on the selected layer with a 4-pixel mark
 
 ---
 
+### D-172 The dark theme's borders and hover at Carbon's current values
+
+`2026-11-03` `graphical`
+
+In g100 the subtle border is #525252, Carbon's border-subtle-01 at gray-70, and the hover is #333333, its layer-hover-01. The selected border token, which nothing drew, is gone from both themes. The shell's rule stays #393939, Carbon's border-subtle-00.
+
+> *Carbon moved g100's border-subtle-01 from gray-80 to gray-70, and White's from gray-20 to gray-30, between version 11.0 and 11.30 of its themes. White's token had been copied after the move and g100's before it, so the two themes stood on different versions of Carbon. A comparison of every token named after a Carbon token against Carbon's current themes found these two values out of date, and the unused selected border with them. The tokens Carbon now writes as translucent, the background hover and the placeholder, keep the solid values that match on their grounds.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

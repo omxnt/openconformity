@@ -36,7 +36,6 @@
 
   /* Borders */
   --border-subtle: #C6C6C6;  /* $border-subtle-01, gray-30 */
-  --border-selected: #C6C6C6;  /* $border-subtle-selected-01, gray-30 */
   --border-strong: #8D8D8D;  /* $border-strong-01, gray-50 */
 
   /* Text and icons */
@@ -109,8 +108,7 @@
   --layer-accent: #393939;  /* g100 $layer-accent-01, $layer-selected-01, gray-80 */
 
   /* Borders */
-  --border-subtle: #393939;  /* g100 $border-subtle-01, gray-80 */
-  --border-selected: #525252;  /* g100 $border-subtle-selected-01, gray-70 */
+  --border-subtle: #525252;  /* g100 $border-subtle-01, gray-70 */
   --border-strong: #6F6F6F;  /* g100 $border-strong-01, gray-60 */
 
   /* Text and icons */
@@ -121,7 +119,7 @@
   --disabled:     rgba(244, 244, 244, 0.25);  /* g100 $text-disabled */
 
   /* States on gray-100 and gray-90 */
-  --hover:  #353535;  /* g100 $background-hover, $layer-hover-01 */
+  --hover:  #333333;  /* g100 $layer-hover-01, gray-90 hover */
   --active: #525252;  /* g100 $background-active, $layer-active-01, gray-70 */
 
   /* The second layer, which a dialog's body takes in place of the first */
