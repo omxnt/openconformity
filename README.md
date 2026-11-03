@@ -63,7 +63,6 @@ openconformity/
 ├── site/           the published project site
 ├── specs/          the specification and the schema
 ├── docs/           the formal documents, kept current
-├── reviews/        the reviews, each against a state of the code
 ├── sources/        the sources in editable formats
 ├── tests/          headless tests for the software
 └── temp/           the working material, meant to go

@@ -1618,6 +1618,16 @@ The views are the risk assessment report, the safety function specification and 
 
 ---
 
+### D-180 The views leave as Excel alone, and the reviews folder goes
+
+`2026-11-03` `product` `repository`
+
+A view is saved as an Excel workbook and in no other format. The Markdown document, its module, its tests and the chapter, caption, prose and figure blocks only it drew are gone, and a save always takes the whole view. The repository has no `reviews` folder. A review asked for is working material in `temp`, meant to go once what it found is recorded in the decision log. Amends D-103 and D-104.
+
+> *No view has offered Markdown since the safety function specification became tables, so the document writer, its escaping and the blocks it drew were code nothing ran, with a security control and an exit point guarding an export that could not happen. The reviews folder held eight reviews whose findings the decision log records, and nothing cited them that the log does not say. A review's worth is what it changes, which the log keeps.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

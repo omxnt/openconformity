@@ -187,7 +187,7 @@ export function createEditor({
     const name = el('div', { className: 'pane-head-name' }, parts);
     name.addEventListener('pointerenter', () => {
       const title = name.querySelector('.subhead-title');
-      const kind = name.querySelector('.subhead-kind');
+      const kind = /** @type {HTMLElement|null} */ (name.querySelector('.subhead-kind'));
       const cut = (title !== null && title.scrollWidth > title.clientWidth) || (kind !== null && kind.offsetParent === null);
       if (cut) name.title = parts.map((part) => part.textContent).filter(Boolean).join(' ');
       else name.removeAttribute('title');

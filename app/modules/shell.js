@@ -529,6 +529,7 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
     const picking = store.picker() !== null;
     if (wasNavigatorFolded && !folded && (picking || store.libraryOpen())) navigatorSpec.size = NAVIGATOR_FLOOR;
     if (wasPicking && !picking && store.pickingOpenedRelationships()) relationshipsSpec.size = RELATIONSHIPS_PRESET;
+    /** @type {{ across: false | 'fold', down: false | 'fold' | 'takeover' }} */
     const changed = { across: wasNavigatorFolded !== folded ? 'fold' : false, down: wasPicking !== picking ? 'takeover' : wasRelationshipsFolded !== relationshipsFolded ? 'fold' : false };
     wasNavigatorFolded = folded;
     wasRelationshipsFolded = relationshipsFolded;

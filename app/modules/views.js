@@ -4,12 +4,8 @@
  * description built from the model; this module renders any such
  * description as Carbon data tables under a head naming the view and
  * line tabs for the sections, sortable by column, an entity in a
- * cell a way to the editor, a block's headings above its tables and its
- * figures, and
- * saves it as the view offers: as an Excel workbook, a sheet per
- * section, or as Markdown. From the first section, which holds every
- * row, the save takes the whole view, and from any other only that
- * section. A choice and a set of choices are the cells the safety
+ * cell a way to the editor, and saves it as an Excel workbook, a sheet
+ * per section, the whole view whichever section is open. A choice and a set of choices are the cells the safety
  * function specification reads a field as.
  */
 
@@ -20,9 +16,7 @@ import { entityLabel } from './queries.js';
 import { VIEWS } from './view-registry.js';
 import { sheetWidth } from './type-columns.js';
 import { workbook, headGrid } from './xlsx.js';
-import { markdown } from './markdown.js';
 import { zip } from './zip.js';
-import { dataUrl } from './drawing.js';
 import { VERSION } from './version.js';
 import { attributesFor } from './attributes.js';
 import { tableRows } from './fields.js';
@@ -116,73 +110,26 @@ export function cellText(held, labelOf) {
 }
 
 /**
- * What a save from a section takes: the first section, which holds
- * every row, takes the whole view, and any other takes itself alone,
- * with the file named for what it holds. A view saved whole from any
- * section takes every section whichever is open.
- * @template {{ title: string, wholeSheets?: 'first', saves?: 'whole', sections: Array<{ name: string }> }} T
+ * What a save takes: the whole view, every section a sheet whichever is
+ * open, in a file named for the view.
+ * @template {{ title: string, sections: Array<{ name: string }> }} T
  * @param {T} built
- * @param {number} section  the open section's index
- * @param {string} [extension]
  * @returns {{ built: T, filename: string }}
  */
-export function savedPart(built, section, extension = 'xlsx') {
-  const whole = built.saves === 'whole' || section <= 0 || built.sections.length <= 1;
-  const held = whole ? built : { ...built, wholeSheets: undefined, sections: [built.sections[section]] };
-  const name = whole ? built.title : `${built.title} - ${built.sections[section].name.replace(/ \(\d+\)$/, '')}`;
-  return { built: held, filename: `${name.replace(/[\\/:*?"<>|]/g, '-')}.${extension}` };
-}
-
-/** A part's name with its number before it, as its heading reads. */
-export const numbered = (number, caption) => [number, caption].filter(Boolean).join(' ');
-
-
-/**
- * A section as a Markdown document under the view's title: each part
- * with the heading of the block it opens and its numbered caption and
- * subcaption, a table's cells as the exports write them, prose as its
- * paragraphs, and each figure as an image linked to a diagram file
- * beside the document, which comes with the text.
- * @param {{ title: string }} built
- * @param {{ tables: Array<*> }} section
- * @param {(id: string) => string} labelOf
- * @param {string} [subtitle]  the line under the title
- * @returns {{ text: string, diagrams: Array<{ name: string, text: string }> }}
- */
-export function sectionMarkdown(built, section, labelOf, subtitle = '') {
-  const diagrams = [];
-  const tables = section.tables.map((table) => {
-    const part = {
-      heading: table.heading ? [table.heading, labelOf(table.heading)].filter(Boolean).join(' ') : '',
-      chapter: table.chapter ?? '',
-      caption: table.caption ? numbered(table.number, table.caption) : '',
-      subcaption: table.subcaption ? numbered(table.subnumber, table.subcaption) : '',
-    };
-    if ('prose' in table) return { ...part, prose: table.prose };
-    if ('figure' in table) {
-      if (table.figure === null) return { ...part, image: null };
-      const name = `diagrams/${table.figure.id}.svg`;
-      diagrams.push({ name, text: table.figure.drawing });
-      return { ...part, image: { alt: `Diagram of ${[table.figure.id, labelOf(table.figure.id)].filter(Boolean).join(' ')}`, path: name } };
-    }
-    return { ...part, headers: table.columns.map(columnText), rows: table.rows.map((row) => row.cells.map((held) => exportText(held, labelOf))) };
-  });
-  return { text: markdown(built.title, tables, { subtitle }), diagrams };
+export function savedPart(built) {
+  return { built, filename: `${built.title.replace(/[\\/:*?"<>|]/g, '-')}.xlsx` };
 }
 
 /**
  * A view as the sheets of a workbook: each section's tables a sheet
- * named for the section, or its register where it carries one, each
- * cell as the exports write it. A view saved whole whose sheets come
- * from its first section alone gives that section's sheet only.
- * @param {{ wholeSheets?: 'first', sections: Array<{ name: string, tables: Array<{ fit?: boolean, columns: Array<*>, rows: Array<{ cells: Array<*> }> }>, register?: { fit?: boolean, columns: Array<*>, rows: Array<{ cells: Array<*> }> } }> }} built
+ * named for the section, each cell as the exports write it.
+ * @param {{ sections: Array<{ name: string, tables: Array<{ fit?: boolean, columns: Array<*>, rows: Array<{ cells: Array<*> }> }> }> }} built
  * @param {(id: string) => string} labelOf
  * @returns {Array<import('./xlsx.js').Sheet>}
  */
 export function viewSheets(built, labelOf) {
-  const sections = built.wholeSheets === 'first' ? built.sections.slice(0, 1) : built.sections;
-  return sections.flatMap((section) =>
-    (section.register ? [section.register] : section.tables).map((table) => {
+  return built.sections.flatMap((section) =>
+    section.tables.map((table) => {
       const columns = table.columns.map(asColumn);
       return {
         name: section.name,
@@ -410,8 +357,7 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
 
   /**
    * The head as every pane's: the open view's name, then Close and
-   * Export at the right, Export as Markdown before them where a view
-   * offers it. The view is switched from the View menu alone.
+   * Export at the right. The view is switched from the View menu alone.
    */
   function renderHead(open, built) {
     head.textContent = '';
@@ -420,7 +366,6 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
     head.appendChild(el('span', { className: 'toolbar-spacer' }));
     const exports = built.exports ?? ['excel'];
     const actions = [];
-    if (exports.includes('markdown')) actions.push(actionButton('Export as Markdown', 'ghost-button', saveMarkdown));
     actions.push(actionButton('Close', 'form-button button-secondary', onClose));
     if (exports.includes('excel')) actions.push(actionButton('Export', 'form-button button-primary', saveExcel));
     head.appendChild(el('div', { className: 'pane-head-actions' }, actions));
@@ -439,7 +384,7 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
     if (open === null) return;
     const view = VIEWS.find((held) => held.id === open.id) ?? VIEWS[0];
     const built = view.build(store.model());
-    const part = savedPart(built, Math.min(open.section, built.sections.length - 1));
+    const part = savedPart(built);
     const model = store.model();
     const about = { title: `${model.name.trim() || 'Untitled'}, ${part.built.title.toLowerCase()}`, description: savedLine(model.name, new Date(), latestRevision(model)) };
     const book = workbook(viewSheets(part.built, labelOf), WRITER, about);
@@ -449,22 +394,6 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
       return;
     }
     download(part.filename.replace(/\.xlsx$/, '.zip'), zip([{ name: part.filename, data: book }, ...files]), 'application/zip');
-  }
-
-  /** The open section saved as Markdown, the first section holding every block, and as a zip with its diagrams beside it where it has any. */
-  function saveMarkdown() {
-    const open = store.view();
-    if (open === null) return;
-    const view = VIEWS.find((held) => held.id === open.id) ?? VIEWS[0];
-    const built = view.build(store.model());
-    const index = Math.min(open.section, built.sections.length - 1);
-    const part = savedPart(built, index, 'md');
-    const { text, diagrams } = sectionMarkdown(built, built.sections[index], labelOf, savedLine(store.model().name, new Date(), latestRevision(store.model())));
-    if (diagrams.length === 0) {
-      download(part.filename, text, 'text/markdown;charset=utf-8');
-      return;
-    }
-    download(part.filename.replace(/\.md$/, '.zip'), zip([{ name: part.filename, text }, ...diagrams]), 'application/zip');
   }
 
   function render() {
@@ -516,21 +445,6 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
       const block = el('div', { className: 'section', attributes: built.sections.length > 1 ? { role: 'tabpanel', id: `view-section-${i}`, 'aria-labelledby': `view-tab-${i}` } : {} });
       block.hidden = i !== section;
       held.tables.forEach((spec, j) => {
-        if (spec.heading) block.appendChild(el('h2', { className: 'view-block-head', attributes: { 'data-id': spec.heading } }, [...(spec.chapter ? [el('span', { className: 'view-block-number', text: spec.chapter })] : []), entityRow(spec.heading)]));
-        if (spec.caption) block.appendChild(el('h3', { className: 'view-caption', text: numbered(spec.number, spec.caption) }));
-        if (spec.subcaption) block.appendChild(el('h4', { className: 'view-subcaption', text: numbered(spec.subnumber, spec.subcaption) }));
-        if ('prose' in spec) {
-          block.appendChild(spec.prose ? el('p', { className: 'view-block-text', text: spec.prose }) : el('p', { className: 'view-figure-empty' }, [empty()]));
-          return;
-        }
-        if ('figure' in spec) {
-          block.appendChild(
-            spec.figure === null
-              ? el('p', { className: 'view-figure-empty' }, [empty()])
-              : el('div', { className: 'view-figure' }, [el('img', { attributes: { src: dataUrl(spec.figure.drawing), alt: `Diagram of ${[spec.figure.id, labelOf(spec.figure.id)].filter(Boolean).join(' ')}` } })])
-          );
-          return;
-        }
         block.appendChild(table(spec, `${built.id}/${i}/${j}`));
       });
       scroll.appendChild(block);

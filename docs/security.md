@@ -89,7 +89,7 @@ Each scenario shall carry a status, whether what remains of it is acceptable, wi
 | draw.io's code at its origin | JGraph's software. | JGraph, as `SECURITY.md` says. |
 | The browser | The vendor's software. | The vendor. |
 | Cloudflare's and GitHub's own systems | Their services. | Cloudflare and GitHub. |
-| The applications an exported file is opened in | The vendors' software, such as a spreadsheet or a Markdown viewer. | The vendor. |
+| The applications an exported file is opened in | The vendors' software, such as a spreadsheet. | The vendor. |
 | The user's device and the files the user saves | The user's to protect. | None. |
 
 ### 2.3 Assumptions
@@ -139,7 +139,7 @@ Each scenario shall carry a status, whether what remains of it is acceptable, wi
 | TB-06 | The page's own origin | Every module the page loads from `app.openconformity.org` | Every other origin, the project site and any preview address included | The page, `index.html` |
 | TB-07 | The host | The files at the released commit | Cloudflare Pages and the network in front of it | Every response the host sends |
 | TB-08 | The repository | The commit on main | GitHub, the maintainer's accounts, the assistant that proposes changes, and every contributor | The host's deployment of main on push |
-| TB-09 | An exported file | The view the software built from the model | A spreadsheet, a Markdown viewer or a browser the software does not control, which opens the file | `views.js` `saveExcel` and `saveMarkdown`, `xlsx.js`, `markdown.js`, `zip.js` |
+| TB-09 | An exported file | The view the software built from the model | A spreadsheet or a browser the software does not control, which opens the file | `views.js` `saveExcel`, `xlsx.js`, `zip.js` |
 
 ### 3.3 Actors
 
@@ -181,7 +181,6 @@ Each scenario shall carry a status, whether what remains of it is acceptable, wi
 | EP-19 | A link leaving the page | Out | TB-06 | `shell.js` `openLink`, `about.js` `showAbout`, `flows.js` `openMetamodel`, `index.html` |
 | EP-20 | A saved file | Out | TB-01 | `flows.js` `saveProject`, `dom.js` `download`, `files.js` `filenameFor` |
 | EP-21 | A view saved as a workbook, alone or in a zip with its diagrams as SVG files | Out | TB-09 | `views.js` `saveExcel` and `viewSheets`, `xlsx.js` `workbook`, `zip.js` `zip` |
-| EP-22 | A view saved as Markdown, alone or in a zip with its diagrams as SVG files | Out | TB-09 | `views.js` `saveMarkdown` and `sectionMarkdown`, `markdown.js` `markdown`, `zip.js` `zip` |
 
 ## 4. Threats
 
@@ -283,7 +282,7 @@ Each scenario shall carry a status, whether what remains of it is acceptable, wi
 | TH-55 | Information disclosure | A saved view is the project's content in clear, on the device and wherever the user sends it. By design, see TR-01. |
 | TH-56 | Denial of service | None. |
 | TH-49 | Elevation of privilege | A value written as a formula, which a spreadsheet would run when a view saved from the file is opened. |
-| TH-50 | Elevation of privilege | A value written as markup or as Markdown's own syntax, which a viewer would render as a link, an image loaded from an outside address, or a structure, when a view saved from the file is shown. |
+| TH-50 | Elevation of privilege | A value written as markup, which a viewer would render as a link, an image loaded from an outside address, or a structure, when a view saved from the file is shown. |
 | TH-51 | Elevation of privilege | A diagram saved beside a specification and opened on its own, where it is a document rather than an image. |
 
 ## 5. Scenarios
@@ -308,7 +307,7 @@ Each scenario shall carry a status, whether what remains of it is acceptable, wi
 | SC-16 | The host puts code on the origin. | TA-08 | TH-31, TH-32, TH-38, TH-42 | Low | High | Medium | CT-25, CT-29, CT-30, CT-31 |
 | SC-17 | A file carries consent, or another editor origin. | TA-01 | TH-06, TH-22 | High | Medium | High | CT-01, CT-02, CT-03, CT-09, CT-11, CT-13, CT-15, CT-18 |
 | SC-18 | A tampered stored project restores holding content under choices not in force. | TA-06 | TH-26, TH-30 | Low | Low | Low | CT-20, CT-21 |
-| SC-19 | A file someone else wrote is opened, a view is saved from it, and the saved file runs a formula, loads from an outside address, becomes a link, or navigates away when opened. | TA-01 | TH-49, TH-50, TH-51 | Medium | High | High | CT-07, CT-35, CT-36 |
+| SC-19 | A file someone else wrote is opened, a view is saved from it, and the saved file runs a formula, loads from an outside address, becomes a link, or navigates away when opened. | TA-01 | TH-49, TH-50, TH-51 | Medium | High | High | CT-07, CT-35 |
 | SC-20 | The browser refuses to store the project, and unsaved work is lost with the tab. | None | TH-29 | Medium | Medium | Medium | CT-22 |
 | SC-21 | A user works on a preview address of the host and stores a project there unknowingly. | TA-08 | TH-34 | Low | Medium | Low | CT-37 |
 | SC-22 | The host observes who uses the software, from requests, addresses and user agents. | TA-09 | TH-40 | High | Low | Medium | CT-16 |
@@ -353,7 +352,6 @@ Each scenario shall carry a status, whether what remains of it is acceptable, wi
 | CT-33 | Every third-party asset shall be recorded with its source, version and licence. | [C-TEC-005](../specs/requirements.md#c-tec-005-third-party-assets) | `app/assets/*/ORIGIN.md` | [V-INS-015](verification.md#22-inspections), [V-INS-017](verification.md#22-inspections), [V-ANA-016](verification.md#24-analyses) | Partly |
 | CT-34 | Every account that can change the repository or the host shall carry a second factor. | [C-DEV-009](../specs/requirements.md#c-dev-009-account-protection) | The accounts | [V-ANA-013](verification.md#24-analyses) | Manual |
 | CT-35 | A saved workbook shall write every cell as text, never as a formula, and leave out what XML forbids. | [N-SEC-011](../specs/requirements.md#n-sec-011-safe-export) | `xlsx.js` `sheetXml` and `xmlText` | [V-TST-073](verification.md#21-tests), [V-TST-164](verification.md#21-tests), [V-TST-167](verification.md#21-tests), [V-TST-169](verification.md#21-tests), [V-TST-173](verification.md#21-tests), [V-TST-174](verification.md#21-tests) | Tested |
-| CT-36 | A saved Markdown document shall escape markup and Markdown's own syntax in everything it carries, so no field becomes a link, an image, code or a structure. | [N-SEC-011](../specs/requirements.md#n-sec-011-safe-export) | `markdown.js` `markdownText` and `proseLine` | [V-TST-073](verification.md#21-tests), [V-TST-164](verification.md#21-tests), [V-TST-167](verification.md#21-tests), [V-TST-169](verification.md#21-tests), [V-TST-173](verification.md#21-tests), [V-TST-174](verification.md#21-tests) | Tested |
 | CT-37 | The host shall deploy the software from main alone, with no preview deployment reachable at another address. | [C-DEV-010](../specs/requirements.md#c-dev-010-production-deployment-only) | The host's settings | [V-ANA-014](verification.md#24-analyses) | Manual |
 
 

@@ -39,7 +39,7 @@ The modules fall into seven layers. An import points down to a lower layer or st
 | No. | Layer | Touches the page | Modules | Lines |
 |---|---|---|---|---|
 | 1 | Definitions | No | metamodel, attributes, risk, icons, version, platform, text, library data, example | 7,087 |
-| 2 | Model and rules | No | model, validator, files, history, queries, relate, records, project, fields, drawing, view-risk, view-safety, view-registry, xlsx, markdown, zip, library index | 3,480 |
+| 2 | Model and rules | No | model, validator, files, history, queries, relate, records, project, fields, drawing, view-risk, view-safety, view-registry, xlsx, zip, library index | 3,480 |
 | 3 | State | No | store, retention | 1,089 |
 | 4 | Page parts | Yes | dom, overlay, dialog, menu, split, columns, multiselect, pane, rating, rating-cell, table-control, drawing-cell, drawing-editor, landing, about | 2,295 |
 | 5 | Panes | Yes | shell, navigator, editor, relationships, graph, library, views, metamodel-pane | 4,298 |
@@ -78,8 +78,7 @@ Most of the first layer is data. The library and the example are about 6,000 lin
 | `view-model.js` | 2 | The model workbook, the project, its revisions, the messages and the relationships first, then a tab per entity type with the verification results after the system verifications |
 | `view-registry.js` | 2 | The list of views in menu and tab order |
 | `xlsx.js` | 2 | An Excel workbook written from tables of text |
-| `markdown.js` | 2 | A Markdown document written from tables of text and figures |
-| `zip.js` | 2 | A zip archive of text files, which the workbook and the Markdown bundle are |
+| `zip.js` | 2 | A zip archive, the workbook with its diagrams beside it |
 | `library/index.js` | 2 | The acts the shipped library holds, as About names them |
 | `store.js` | 3 | What is open, the selection, the session state, the history and the persistence |
 | `retention.js` | 3 | IndexedDB behind a small interface, and an in-memory twin for the tests |
@@ -230,4 +229,3 @@ A change of the kind below updates the sections named in the same commit.
 | [1] | openconformity, Requirements | [requirements.md](../specs/requirements.md) |
 | [2] | openconformity, Security | [security.md](security.md) |
 | [3] | openconformity, Verification | [verification.md](verification.md) |
-| [4] | openconformity, Architecture review of September 2026 | [2026-09-27-architecture.md](../reviews/2026-09-27-architecture.md) |

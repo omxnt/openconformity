@@ -13,7 +13,7 @@ import { buildModelView, listed } from '../app/modules/view-model.js';
 import { typeColumns, sheetWidth } from '../app/modules/type-columns.js';
 import { ENTITY_TYPES, RELATIONSHIP_TYPES } from '../app/modules/metamodel.js';
 import { ATTRIBUTES } from '../app/modules/attributes.js';
-import { asColumn, columnText, cellText, exportText, viewSheets, savedPart, sectionMarkdown, sortRows, groupEdges, savedLine, latestRevision } from '../app/modules/views.js';
+import { asColumn, columnText, cellText, exportText, viewSheets, savedPart, sortRows, groupEdges, savedLine, latestRevision } from '../app/modules/views.js';
 import { VERSION } from '../app/modules/version.js';
 import { VIEWS } from '../app/modules/view-registry.js';
 import { EXAMPLE_PROJECT } from '../app/modules/example.js';
@@ -188,9 +188,7 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
   const measures = scenarioSheet.headers.indexOf('Protective measures');
   deepEqual([scenarioSheet.rows[0][0].text, scenarioSheet.rows[0][1].text, scenarioSheet.rows[0][5].text, scenarioSheet.rows[0][measures].text], ['SCN-001', 'S-1', 'HAZ-001 [1.1] Moving objects / parts', ['PRM-001', 'PRM-002', 'PRM-003'].map((id) => `${id} ${labelOf(id)}`).join('\n')], 'and each cell as the exports write it, the scenario apart and each related entity a line of identifier and label');
   const view = buildRiskView(model);
-  deepEqual([savedPart(view, 0).filename, savedPart(view, 0).built.sections.length, savedPart(view, 5).filename, savedPart(view, 5).built.sections.length], ['Risk assessment report.xlsx', 7, 'Risk assessment report.xlsx', 7], 'saved whole from any tab, every tab a sheet');
-  const parted = savedPart({ title: 'Report', sections: [{ name: 'All (2)' }, { name: 'Part (1)' }] }, 1);
-  deepEqual([parted.filename, parted.built.sections.map((section) => section.name)], ['Report - Part.xlsx', ['Part (1)']], 'a view not saved whole takes the tab alone from any other tab, the file named for it');
+  deepEqual([savedPart(view).filename, savedPart(view).built.sections.length, savedPart({ title: 'A/B: C?', sections: [] }).filename], ['Risk assessment report.xlsx', 7, 'A-B- C-.xlsx'], 'saved whole from any tab, every tab a sheet, the file named for the view with what a file name cannot hold replaced');
 }
 
 // --- V-TST-163 The safety function specification over the example (F-VIE-001, F-VIE-004) ---
@@ -228,7 +226,7 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
   const bare = unrated();
   for (const [key, relationship] of [...bare.relationships.entries()]) if (relationship.type === 'req-expresses-saf') bare.relationships.delete(key);
   deepEqual(buildSafetyView(bare).sections.slice(3).map((section) => section.tables[0].rows), [[{ id: null, cells: columns(3).map(() => '') }], [{ id: null, cells: columns(4).map(() => '') }], [{ id: null, cells: columns(5).map(() => '') }]], 'with no requirement expressing a function the three tables show one empty row each');
-  deepEqual([savedPart(view, 0).filename, savedPart(view, 2).filename, savedPart(view, 2).built.sections.length], ['Safety function specification.xlsx', 'Safety function specification.xlsx', 6], 'a save takes every tab whichever is open');
+  deepEqual([savedPart(view).filename, savedPart(view).built.sections.length], ['Safety function specification.xlsx', 6], 'a save takes every tab whichever is open');
   deepEqual(viewSheets(view, ratedLabel).map((sheet) => [sheet.name, sheet.rows.length, new Set(sheet.headers).size === sheet.headers.length]), [['Project', 6, true], ['Revisions', 5, true], ['Safety concept', 4, true], ['Requirements', 2, true], ['Verification', 2, true], ['Results', 2, true]], 'a sheet per tab, every column name unique on its sheet');
 }
 
@@ -275,7 +273,7 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
   deepEqual([messages.columns.map(asColumn).map((column) => [column.text, column.group]), messages.rows.map((row) => row.cells.map((held) => exportText(held, wholeLabel)))], [[['Identifier', 'Messages'], ['Concerns', 'Messages'], ['Message', 'Messages']], [['HAZ-007', 'PRM-008', 'PRM-008 was removed since the last review.'], ['SCN-001', 'PRM-002', 'PRM-002 was changed since the last review.'], ['SCN-004', 'PRM-005', 'PRM-005 was added since the last review.']]], 'the messages a sheet of their own, one row per message as the Messages tab has them, the entity, the measure it concerns and what happened');
   const relationships = view.sections.find((section) => section.name === 'Relationships').tables[0];
   deepEqual([relationships.columns.map(asColumn).map((column) => [column.text, column.group]), relationships.rows.length, relationships.rows[0].cells.map((held) => exportText(held, wholeLabel))], [[['Source identifier', 'Source'], ['Source designation', 'Source'], ['Source title', 'Source'], ['Label', 'Relationship'], ['Target identifier', 'Target'], ['Target designation', 'Target'], ['Target title', 'Target']], whole.relationships.size, ['ELM-001', 'M-1', 'Machine', 'decomposes into', 'ELM-002', 'M-1.1', 'Control System']], 'the relationships one row each, each end as identifier, designation and title under its side, the label between, and the one place they stand');
-  deepEqual([savedPart(view, 5).filename, savedPart(view, 5).built.sections.length], ['Project model workbook.xlsx', 23], 'a save takes every tab whichever is open');
+  deepEqual([savedPart(view).filename, savedPart(view).built.sections.length], ['Project model workbook.xlsx', 23], 'a save takes every tab whichever is open');
   ok(viewSheets(view, wholeLabel).every((sheet) => new Set(sheet.headers).size === sheet.headers.length), 'every sheet of the workbook has unique column names');
   const drawn = [...whole.nodes.values()].filter((node) => node.kind === 'entity' && (node.attributes.drawing ?? '') !== '');
   deepEqual([view.files.length, view.files.every((file) => /^diagrams\/[A-Z]{3}-\d{3}\.svg$/.test(file.name)), view.files.find((file) => file.name === 'diagrams/SAF-001.svg')?.text === whole.nodes.get('SAF-001').attributes.drawing, view.sections.some((section) => section.name === 'Diagrams')], [drawn.length, true, true, false], 'the files saved beside the workbook, one per drawing, as stored, named on each type sheet and on no tab of their own');
@@ -283,16 +281,6 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
   const hazardSheet = viewSheets(view, wholeLabel).find((sheet) => sheet.name === 'Single hazards');
   deepEqual(['Identifier', 'Designation', 'Title', 'Description'].map((header) => hazardSheet.widths[hazardSheet.headers.indexOf(header)]), [sheetWidth('identifier'), sheetWidth('designation'), sheetWidth('title'), sheetWidth('prose')], "a sheet's columns take the widths of the page's, derived from the same kinds");
   deepEqual([sheetWidth('identifier'), sheetWidth('title'), sheetWidth('prose')], [20, 44, 68], 'the page\'s pixels over the seven an Excel character takes');
-}
-
-// --- V-TST-174 A section name is trimmed without backtracking (N-SEC-011) ---
-
-{
-  const view = { id: 'v', title: 'View', sections: [{ name: 'All', tables: [] }, { name: `${' '.repeat(100000)}(1x`, tables: [] }] };
-  const started = Date.now();
-  const part = savedPart(view, 1, 'md');
-  ok(Date.now() - started < 200, 'a section name of a hundred thousand spaces is named in no time');
-  ok(part.filename.endsWith('(1x.md'), 'and the count is trimmed only when it closes');
 }
 
 // --- V-TST-184 A saved view names what wrote it (F-VIE-001) -------------------
