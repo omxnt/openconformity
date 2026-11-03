@@ -1499,6 +1499,16 @@ A dialog stands on the layer, its text in the primary colour at body-01. Its bod
 
 ---
 
+### D-170 The menu bar as Carbon's header navigation
+
+`2026-11-03` `graphical`
+
+File, Edit, View and Help rest in g100's secondary text and stand in its primary text on hover, while pressed and while their menu is open. A 1-pixel rule 24 pixels tall in the shell's border colour stands before them, 32 pixels after the wordmark and 8 before File, and goes with them when they stand behind the menu button. The items carry no letter spacing.
+
+> *The four menus rested in the primary text, as strong as the wordmark, so the bar read as a row of equal words. Carbon's header items rest in $text-secondary and come to $text-primary on hover and when current, with the divider before the navigation after the header name's 32-pixel padding, and the header uses one border token for its bottom rule and the divider. Carbon documents navigation in the header and not a menu bar of commands, so the bar takes the look of Carbon's header navigation and keeps its own menus and keys.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.
