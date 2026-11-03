@@ -71,7 +71,8 @@ export const WIDTHS = {
  * and text wraps at about the same place.
  * @param {keyof typeof WIDTHS} kind
  */
-export const sheetWidth = (kind) => Math.round((WIDTHS[kind].em * 14) / 7);
+/** A column's width in Excel characters, from its kind or from the ems a view sets on it. @param {string|number} width */
+export const sheetWidth = (width) => Math.round(((typeof width === 'number' ? width : WIDTHS[width].em) * 14) / 7);
 
 /**
  * The width kind an attribute's column takes: a revision's mark, the

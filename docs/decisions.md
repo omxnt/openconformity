@@ -1588,6 +1588,26 @@ An identifier column is 10 ems wide, the room a name of the form Source identifi
 
 ---
 
+### D-177 The risk assessment's own widths and the requirements beside the measures
+
+`2026-11-03` `product`
+
+A view sets a column's width in ems where the column holds less than its kind allows for, and the kinds keep their widths where a view sets none. In the risk assessment a related list and a sentence that runs on, the hazardous event, a rationale, the evaluation and the notes, are 24 ems, and the potential consequence 15. The scenario's own columns are Identifier, Designation and Title. Under Risk reduction two columns follow the safety functions, System requirements, every requirement expressing a listed measure or function as one list, each once, and System verifications, every verification verifying one of those requirements. Amends D-159, D-164 and D-165.
+
+> *At the kinds' widths the sheet ran to 8349 pixels, eight columns of prose at 34 ems making most of it, where the lists held at most 248 pixels on a line and the consequence 137. One width per kind serves the workbook, whose columns hold whatever the field holds, and a view that knows what each column holds sets less. Measured over the example, 24 ems holds every list line with its glyph and identifier, and a sentence wraps at any width, so the same 24 trades lines for columns in view. The prefix on the scenario's columns parted them from the lists' identifier columns, which are gone. A reader of a scenario's risk reduction asks what was required of the measures and how it was verified, which the requirements and verifications answer in one place, as a net list, since a row is about the scenario and not about one measure.*
+
+---
+
+### D-178 A listed entity by its identifier, the label on hover
+
+`2026-11-03` `product`
+
+In every view a listed entity stands as its glyph and identifier, the identifier an operational tag that opens the entity in the editor, with the tooltip every tag has, the type's name as its caption and the entity's label as its main line, Protective measure over [PM-2] Interlocked Guard. In the risk assessment a column's name never wraps and widens its column where it must, and each column's ems are the room its content takes on the example, a list 11, the title 16, the consequence 15, a sentence 24, the notes 30, so the table is as compact as its names and content allow. In the file a fitted column is never narrower than its name. The tabs per phase are back beside the tab of all scenarios, each counting its rows in its name, since the fitted table reads at a glance and a phase's scenarios are what a reader of one lifecycle stage asks for. A rating's tags in a view carry the same tooltip as the editor's rating cell, the parameter's name over its value with the rationale beneath, and the rating's name over what it comes to. In the file each listed entity keeps its identifier and label on its line. Amends D-131, D-164 and D-177.
+
+> *The labels beside the identifiers made the risk assessment wide and busy, eight lists of them on a row, where the identifier and the glyph say which entity and of what type, and the label is a hover away. The tooltip is the one tooltip of D-084, Carbon's, as a rating parameter in the editor and a message tag show theirs, caption and main line, where the identifier had carried the type's name in the browser's own title against that decision. The workbook's own cells already stood as identifiers, so the views now read alike. A workbook has no hover and is read away from the model, so the file keeps the label. The rating tags of the risk assessment had carried the browser's title too, since the report was written before the tooltip was made one, and a column head's own title attribute went with them, nothing having used it.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

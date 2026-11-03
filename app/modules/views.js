@@ -13,7 +13,7 @@
  * function specification reads a field as.
  */
 
-import { el, icon, download, scrollingTabs, tabKeys } from './dom.js';
+import { el, icon, download, scrollingTabs, tabKeys, tooltipTag } from './dom.js';
 import { ENTITY_TYPES } from './metamodel.js';
 import { TYPE_ICONS } from './icons.js';
 import { entityLabel } from './queries.js';
@@ -175,7 +175,7 @@ export function sectionMarkdown(built, section, labelOf, subtitle = '') {
  * named for the section, or its register where it carries one, each
  * cell as the exports write it. A view saved whole whose sheets come
  * from its first section alone gives that section's sheet only.
- * @param {{ wholeSheets?: 'first', sections: Array<{ name: string, tables: Array<{ columns: Array<*>, rows: Array<{ cells: Array<*> }> }>, register?: { columns: Array<*>, rows: Array<{ cells: Array<*> }> } }> }} built
+ * @param {{ wholeSheets?: 'first', sections: Array<{ name: string, tables: Array<{ fit?: boolean, columns: Array<*>, rows: Array<{ cells: Array<*> }> }>, register?: { fit?: boolean, columns: Array<*>, rows: Array<{ cells: Array<*> }> } }> }} built
  * @param {(id: string) => string} labelOf
  * @returns {Array<import('./xlsx.js').Sheet>}
  */
@@ -189,7 +189,7 @@ export function viewSheets(built, labelOf) {
         bands: columns.map((column) => column.band ?? ''),
         groups: columns.map((column) => column.group ?? ''),
         headers: columns.map(columnText),
-        widths: columns.map((column) => (column.width ? sheetWidth(column.width) : 0)),
+        widths: columns.map((column, i) => (column.width ? (table.fit ? Math.max(sheetWidth(column.width), columnText(column).length + 4) : sheetWidth(column.width)) : 0)),
         rows: table.rows.map((row) => row.cells.map((held) => ({ text: exportText(held, labelOf) }))),
       };
     })
@@ -259,23 +259,21 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
     return node ? entityLabel(/** @type {import('./model.js').Entity} */ (node)) : '';
   };
 
+  /** Each tooltip in the pane gets an id of its own, counted up as the rows are drawn. */
+  let tips = 0;
+  /**
+   * An entity by its glyph and identifier, the identifier an operational
+   * tag that opens the entity in the editor, its tooltip the one every
+   * tag has: the type's name as the caption and the entity's label as
+   * the main line.
+   */
   function entityRow(id) {
     const node = /** @type {import('./model.js').Entity|undefined} */ (store.model().nodes.get(id));
     if (!node) return el('span', { className: 'entity gone' }, [el('span', { className: 'mono', text: id })]);
     const type = ENTITY_TYPES[node.type];
-    const link = el('a', { className: 'mono', text: id, attributes: { href: `#${id}`, title: type.name } });
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-      onSelect(id);
-    });
-    return el('span', { className: 'entity' }, [icon(TYPE_ICONS[node.type], type.pillar), link, el('span', { className: 'entity-title', text: entityLabel(node) })]);
-  }
-
-  /** An entity by its glyph and identifier alone, the identifier a way to the editor like any entity in a view. */
-  function identifierRow(id) {
-    const row = entityRow(id);
-    row.querySelector('.entity-title')?.remove();
-    return row;
+    tips += 1;
+    const link = tooltipTag('entity-id', [el('span', { className: 'mono', text: id })], { caption: type.name, main: entityLabel(node) }, tips, 'view', () => onSelect(id));
+    return el('span', { className: 'entity' }, [icon(TYPE_ICONS[node.type], type.pillar), link]);
   }
 
   const empty = () => el('span', { className: 'empty', text: '–' });
@@ -285,23 +283,40 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
 
   /**
    * The rating's outcome as the editor shows it, a tag with the tone's
-   * dot, its band word left to the dot and the hover to keep the column
-   * narrow: "RI 6 (highest)" reads RI 6 with a red dot, the hover naming
-   * the attribute and the whole.
+   * dot, its band word left to the dot and the tooltip to keep the column
+   * narrow: "RI 6 (highest)" reads RI 6 with a red dot, the tooltip naming
+   * the attribute and the whole, as every tag's does.
    */
   function outcomeTag(view) {
-    return el('span', { className: 'tag outcome', attributes: { title: view.name ? `${view.name}: ${view.outcome}` : view.outcome } }, [
-      el('span', { text: view.outcome.replace(/\s*\([^)]*\)$/, '') }),
-    ]);
+    tips += 1;
+    return tooltipTag('tag outcome', [el('span', { text: view.outcome.replace(/\s*\([^)]*\)$/, '') })], { caption: view.name, main: view.outcome }, tips, 'view');
   }
 
+  /** A parameter's code as a tag, its tooltip the parameter's name over the value with the rationale beneath, as the editor's rating cell shows it. */
+  function parameterTag(held) {
+    tips += 1;
+    return tooltipTag('tag', [el('span', { text: held.code })], { caption: held.name, main: held.value, note: held.rationale ?? '' }, tips, 'view');
+  }
+
+  /** A column's width class: its kind's, or the ems class where the view sets the ems itself. */
+  const widthClass = (column) => (typeof column.width === 'number' ? 'w-ems' : column.width ? `w-${column.width}` : '');
+  /** A cell sized by the ems its view sets on the column, carried as the cell's own width property, set through the style object since the page's policy allows no style attribute. */
+  const sized = (element, column) => {
+    if (typeof column.width === 'number') element.style.setProperty('--w', `${column.width}em`);
+    return element;
+  };
+
   function cell(held, column) {
-    const narrow = [column.narrow ? 'narrow' : '', column.width ? `w-${column.width}` : ''].filter(Boolean).join(' ');
+    const narrow = [column.narrow ? 'narrow' : '', widthClass(column)].filter(Boolean).join(' ');
+    return sized(cellOf(held, column, narrow), column);
+  }
+
+  function cellOf(held, column, narrow) {
     if (held !== null && typeof held === 'object') {
       if ('entities' in held) return el('td', { className: narrow }, held.entities.length === 0 ? [empty()] : held.entities.map(entityRow));
-      if ('identifiers' in held) return el('td', { className: narrow }, held.identifiers.length === 0 ? [empty()] : held.identifiers.map(identifierRow));
-      if ('identifier' in held) return el('td', { className: narrow }, [identifierRow(held.identifier)]);
-      if ('code' in held) return el('td', { className: narrow }, held.code ? rated(el('span', { className: 'tag', text: held.code, attributes: held.title ? { title: held.title } : {} }), held.note) : [empty()]);
+      if ('identifiers' in held) return el('td', { className: narrow }, held.identifiers.length === 0 ? [empty()] : held.identifiers.map(entityRow));
+      if ('identifier' in held) return el('td', { className: narrow }, [entityRow(held.identifier)]);
+      if ('code' in held) return el('td', { className: narrow }, held.code ? rated(parameterTag(held), held.note) : [empty()]);
       if ('outcome' in held) return el('td', { className: narrow }, held.outcome?.outcome ? rated(outcomeTag(held.outcome), held.note) : [empty()]);
       if ('choice' in held) return el('td', { className: narrow }, [held.choice ? tag(held.choice) : empty()]);
       if ('choices' in held) return el('td', { className: narrow }, held.choices.length === 0 ? [empty()] : [el('span', { className: 'tags' }, held.choices.map(tag))]);
@@ -321,11 +336,11 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
     const edges = groupEdges(columns);
     const sort = sorts.get(key) ?? null;
     const th = (column, i, extra = {}) => {
-      const classes = [column.narrow ? 'narrow' : '', column.width ? `w-${column.width}` : '', ...edges[i].split(' ').filter(Boolean).map((edge) => `group-${edge}`), sortable ? 'sortable' : ''].filter(Boolean).join(' ');
-      const held = el('th', { className: classes, attributes: { ...(column.title ? { title: column.title } : {}), ...extra } }, [
-        el('span', { text: column.text }),
-        ...(column.sub ? [el('small', { text: column.sub })] : []),
-      ]);
+      const classes = [column.narrow ? 'narrow' : '', widthClass(column), ...edges[i].split(' ').filter(Boolean).map((edge) => `group-${edge}`), sortable ? 'sortable' : ''].filter(Boolean).join(' ');
+      const held = sized(
+        el('th', { className: classes, attributes: extra }, [el('span', { text: column.text }), ...(column.sub ? [el('small', { text: column.sub })] : [])]),
+        column
+      );
       if (!sortable) return held;
       held.setAttribute('role', 'button');
       held.setAttribute('tabindex', '0');
@@ -385,7 +400,7 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
       if (back !== null && back.rowId === id) tr.classList.add('row-return');
       return tr;
     });
-    return el('table', { className: spec.spec ? 'data spec' : 'data' }, [el('thead', {}, headRows(spec.columns, key, sortable)), el('tbody', {}, rows)]);
+    return el('table', { className: ['data', spec.spec ? 'spec' : '', spec.fit ? 'fit' : ''].filter(Boolean).join(' ') }, [el('thead', {}, headRows(spec.columns, key, sortable)), el('tbody', {}, rows)]);
   }
 
   /**

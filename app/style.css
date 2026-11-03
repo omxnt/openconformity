@@ -1959,6 +1959,8 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .data .w-title { --w: 22em; min-width: var(--w); }
 .data .w-prose { --w: 34em; min-width: var(--w); }
 .data .w-value { --w: 44em; min-width: var(--w); }  /* the one value column of a sheet of fields, the project's description and notes */
+.data .w-ems { min-width: var(--w); }  /* a column whose view sets its ems itself, carried on the cell */
+.pane-view .data.fit th > span { white-space: nowrap; }  /* a table fitted to its names: a name never wraps and widens its column where it must */
 .pane-view .data th { box-sizing: border-box; width: var(--w); }  /* a column's head at its kind's width, the name wrapping inside it */
 .pane-view .data th > span { white-space: normal; }
 .data td.w-mark p, .data td.w-identifier p, .data td.w-date p, .data td.w-number p, .data td.w-tag p { white-space: nowrap; }  /* one-line values, which the width is set to hold */
@@ -1971,6 +1973,7 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .data td.w-title p { width: calc(22em - 32px); overflow-wrap: anywhere; }
 .data td.w-prose p { width: calc(34em - 32px); overflow-wrap: anywhere; }
 .data td.w-value p { width: calc(44em - 32px); overflow-wrap: anywhere; }
+.data td.w-ems p { width: calc(var(--w) - 32px); overflow-wrap: anywhere; }
 .data td p { margin: 0; white-space: pre-wrap; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.28572; letter-spacing: 0.16px; }  /* $body-compact-01 */
 .data td .cell-note .tag { margin-right: 8px; vertical-align: 1px; }
 .data th.narrow, .data td.narrow { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
@@ -1984,10 +1987,8 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .data .entity { display: flex; align-items: center; gap: 8px; min-height: 18px; line-height: 18px; white-space: nowrap; color: var(--text); }  /* the height of a line of body text, so a list of entities keeps step with its fields */
 .data .entity + .entity { margin-top: 4px; }
 .data .entity .icon { width: 16px; height: 16px; flex: none; }
-.data .entity a { color: var(--text); text-decoration: none; margin: 0 -4px; padding: 0 4px; border-radius: 2px; cursor: pointer; }  /* the identifier is the way to the editor, a clickable object as a tree row or a graph card is, not a link */
-.data td.w-prose .entity { width: calc(34em - 32px); align-items: flex-start; white-space: normal; }  /* an entity in a list column, its label wrapping under itself beside the glyph and identifier */
-.data td.w-prose .entity .icon { margin-top: 1px; }
-.data td.w-prose .entity .mono { flex: none; white-space: nowrap; }
+.data .entity .entity-id { margin: 0 -4px; padding: 0 4px; border-radius: 2px; font-size: 14px; letter-spacing: 0; line-height: 18px; background: none; color: var(--text); }  /* the identifier is the way to the editor, an operational tag with the tag's tooltip, the hover layer behind it as a tree row or a graph card has */
+.data .entity .entity-id .tooltip { font-family: 'IBM Plex Sans', system-ui, sans-serif; }
 /* A block of a view, as a safety function in its specification: the
    entity as the heading, its text beneath, then each table under its
    caption. A table of field and value reads like a form, without a
@@ -2014,6 +2015,5 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 /* In a view each entity keeps to one line, a little apart from the next
    in the same cell. */
 .pane-view .data .entity + .entity, .pane-view .data td p + p { margin-top: 6px; }  /* a line per entity in every column of a list, the identifiers and their fields level */
-.data .entity a:hover { background: var(--hover); }
-.data .entity a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.data .entity .entity-id:hover, .data .entity .entity-id:focus-visible { background: var(--hover); }
 .data .entity.gone { color: var(--text-helper); }
