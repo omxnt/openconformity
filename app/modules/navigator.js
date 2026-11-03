@@ -376,7 +376,7 @@ export function createNavigator({
     const collapsed = store.navigatorCollapsed();
     collapseToggle.disabled = store.picker() !== null || store.libraryOpen();
     collapseToggle.setAttribute('aria-expanded', String(!collapsed));
-    tooltipOn(collapseToggle, collapsed ? 'Expand the navigator' : 'Collapse the navigator', { align: 'end' });
+    tooltipOn(collapseToggle, collapsed ? 'Show the navigator' : 'Hide the navigator', { align: 'end' });
     container.closest('.pane')?.classList.toggle('collapsed', collapsed);
   }
 

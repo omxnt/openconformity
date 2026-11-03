@@ -725,6 +725,8 @@ export function createStore({ storage, session = null, retention = memoryRetenti
       if (!subject || subject.kind !== 'entity') return;
       picker = { subject: subjectId, picks: [] };
       pickingOpenedRelationships = relationshipsCollapsed;
+      // Messages serves nothing under a picking, so a picking begun on it opens on the graph.
+      if (relationshipView === 'messages') relationshipView = 'graph';
       collapseRelationships(false);
       openNavigator();
       notify();
@@ -1098,7 +1100,7 @@ export function createStore({ storage, session = null, retention = memoryRetenti
     pickingOpenedRelationships: () => pickingOpenedRelationships,
 
     /**
-     * Collapse the relationship pane to its head, or expand it again,
+     * Hide the relationship pane down to its head, or show it again,
      * never while picking, when its head holds Done and Cancel.
      * Session state like the view: kept for a reload within the session,
      * gone with it, never in a file.
@@ -1114,7 +1116,7 @@ export function createStore({ storage, session = null, retention = memoryRetenti
     navigatorCollapsed: () => navigatorCollapsed,
 
     /**
-     * Collapse the navigator to its rail, or expand it again, never while
+     * Hide the navigator down to its rail, or show it again, never while
      * picking, when the candidates are in it, nor while the library is
      * open, when the selection is where the import is filed. Session
      * state like the relationship pane's, kept for a reload within the

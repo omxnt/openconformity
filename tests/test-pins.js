@@ -304,7 +304,7 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
   const bar = (selector) => Number(sheet.match(new RegExp(`\\n${selector} \\{[^}]*\\n  height: (\\d+)px;`))?.[1]);
   const across = floor('NAVIGATOR_FLOOR') + 1 + floor('COLUMN_FLOOR');
   const down = bar('\\.shell-bar') + floor('EDITOR_FLOOR') + 1 + floor('RELATIONSHIPS_FLOOR') + bar('\\.status-bar');
-  ok(across === 719 && down === 324, `the floors and the bars sum to the supported viewport, 719 wide and 324 tall: ${across} by ${down}`);
+  ok(across === 667 && down === 324, `the floors and the bars sum to the supported viewport, 667 wide and 324 tall: ${across} by ${down}`);
   ok(shell.includes("createSplit({ container: row, axis: 'x'") && /\n\.workspace \{[^}]*overflow: auto;/.test(sheet) && !/\nbody \{[^}]*min-(width|height)/.test(sheet), 'the row across holds the floors and the workspace scrolls under them, the page holding none');
   ok(!page.includes('desktop-sized screen') && !sheet.includes('small-viewport'), 'and no notice stands in for the layout');
 }

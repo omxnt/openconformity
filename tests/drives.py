@@ -243,11 +243,11 @@ def drive_002(page):
       const doc = document.documentElement;
       const workspace = document.querySelector('#workspace');
       must(doc.scrollWidth === innerWidth && doc.scrollHeight === innerHeight, 'below the supported viewport the page keeps the window: ' + doc.scrollWidth + ' by ' + doc.scrollHeight);
-      must(workspace.scrollWidth >= 719 && workspace.scrollHeight > workspace.clientHeight, 'and the workspace keeps the floors: ' + workspace.scrollWidth + ' by ' + workspace.scrollHeight);
+      must(workspace.scrollWidth >= 667 && workspace.scrollHeight > workspace.clientHeight, 'and the workspace keeps the floors: ' + workspace.scrollWidth + ' by ' + workspace.scrollHeight);
       must(!document.querySelector('.small-viewport'), 'and no notice stands in the way');
       const inWindow = (selector) => { const box = document.querySelector(selector).getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth && box.bottom <= innerHeight; };
       must(inWindow('#shell-theme') && inWindow('#status-messages'), 'the shell bar and the status bar keep the window, the theme and the messages in reach');
-      must(Math.round(document.querySelector('#pane-navigator').getBoundingClientRect().width) === 341 && Math.round(document.querySelector('#workspace-column').getBoundingClientRect().width) === 377, 'the navigator and the column hold their floors');
+      must(Math.round(document.querySelector('#pane-navigator').getBoundingClientRect().width) === 341 && Math.round(document.querySelector('#workspace-column').getBoundingClientRect().width) === 325, 'the navigator and the column hold their floors');
       const form = document.querySelector('#pane-editor .form');
       must(form.scrollWidth === 1088 && form.scrollWidth > form.clientWidth, 'the form keeps the width of the graph with its gutter and scrolls inside its pane');
       const heights = [document.querySelector('#pane-editor'), document.querySelector('#pane-relationships')].map((pane) => Math.round(pane.getBoundingClientRect().height));
@@ -341,11 +341,11 @@ def drive_015(page):
       const disabled = [...document.querySelectorAll('#pane-relationships .pane-head button')].map((b) => (b.getAttribute('aria-label') || b.textContent.trim()) + ':' + b.disabled);
       must(disabled.includes('Graph:false') && disabled.includes('List:false') && disabled.includes('Messages:false'), 'the tabs stay live with nothing selected: ' + disabled.join(' '));
       must(disabled.some((d) => d.startsWith('Filter the relationships:true')), 'the filter is disabled');
-      must(disabled.includes('Collapse the relationships:false'), 'and the collapse button works');
+      must(disabled.includes('Hide the relationships:false'), 'and the hide button works');
       must(byText('.empty-state-title', 'Nothing selected'), 'over the empty state');
       document.querySelector('#pane-relationships .pane-collapse').click(); await wait(300);
       const bar = [...document.querySelectorAll('#pane-relationships .pane-head button')].map((b) => b.getAttribute('aria-label') || b.textContent.trim());
-      must(bar.length === 1 && bar[0] === 'Expand the relationships' && Math.round(document.querySelector('#pane-relationships').getBoundingClientRect().height) === 33, 'folded, the head is a bar holding the chevron alone');
+      must(bar.length === 1 && bar[0] === 'Show the relationships' && Math.round(document.querySelector('#pane-relationships').getBoundingClientRect().height) === 33, 'folded, the head is a bar holding the chevron alone');
       document.querySelector('#pane-relationships .pane-collapse').click(); await wait(300);
       must(document.querySelectorAll('#pane-relationships .pane-head .tab').length === 3, 'and the chevron opens it with its tabs back');
       const entity = await firstEntity();
@@ -614,7 +614,7 @@ def drive_025(page):
       const shown = [...document.querySelectorAll('#navigator-toolbar > *, #navigator-search, #navigator-body')].filter((e) => e.offsetParent !== null);
       must(shown.length === 1 && shown[0] === chevron && chevron.getAttribute('aria-expanded') === 'false', 'the chevron alone stands in the rail, pointing the other way');
       must(document.querySelector('#workspace-column').getBoundingClientRect().width > column, 'and the column took the width');
-      must(document.querySelector('#workspace-row').style.minWidth === '410px', 'and the workspace floor followed the fold, the rail in place of the navigator floor: ' + document.querySelector('#workspace-row').style.minWidth);
+      must(document.querySelector('#workspace-row').style.minWidth === '358px', 'and the workspace floor followed the fold, the rail in place of the navigator floor: ' + document.querySelector('#workspace-row').style.minWidth);
     """))
     page.reload()
     page.eval(script("""
@@ -636,16 +636,23 @@ def drive_025(page):
       must(!folded() && document.querySelectorAll('.tree-row.pickable').length > 0, 'Add relationship opens the navigator with the candidates pickable');
       must(document.querySelector('#navigator-toolbar .pane-collapse').disabled && !document.querySelector('#pane-relationships .pane-collapse'), 'and neither pane offers its chevron while picking, the navigator chevron disabled and the head without one');
       const column = document.querySelector('#workspace-column').getBoundingClientRect().height;
-      const ceiling = Math.min(977, column - 1 - 65);
+      const ceiling = column - 33;
       const relHeight = () => Math.round(document.querySelector('#pane-relationships').getBoundingClientRect().height);
-      must(relHeight() === Math.round(ceiling), 'the relationship pane takes its ceiling while picking: ' + relHeight() + ' of ' + Math.round(ceiling));
+      const editorHeight = () => Math.round(document.querySelector('#pane-editor').getBoundingClientRect().height);
+      must(relHeight() === Math.round(ceiling) && editorHeight() === 33 && document.querySelector('#editor-body').offsetParent === null && document.querySelector('#splitter-column').offsetParent === null, 'the relationship pane takes the column below the editor head while picking, the tabs, the form and the sash gone: ' + relHeight() + ' of ' + Math.round(ceiling));
+      const editButton = [...document.querySelectorAll('#editor-head button')].find((b) => b.querySelector('use[href="#i-edit"]'));
+      must(byText('#editor-head .subhead-title', '[') && editButton.disabled && getComputedStyle(editButton).color !== getComputedStyle(document.querySelector('#editor-head .subhead-title')).color, 'the head still names the entity picked for, Edit entity stood down and greyed');
+      must([...document.querySelectorAll('#relationships-head button')].find((b) => (b.getAttribute('aria-label') || '').startsWith('Filter')).disabled, 'and the filter stands down');
+      must(Math.round(document.querySelector('#relationships-head').getBoundingClientRect().bottom) === Math.round(document.querySelector('#navigator-search').getBoundingClientRect().bottom) && Math.round(document.querySelector('#editor-head').getBoundingClientRect().bottom) === Math.round(document.querySelector('#navigator-toolbar').getBoundingClientRect().bottom), 'both rows level with the navigator toolbar and filter rows');
+      must(byText('#relationships-head .tab', 'Messages').disabled && !byText('#relationships-head .tab', 'List').disabled, 'and Messages stands down among the tabs');
       const columnSplitter = document.querySelector('#splitter-column'); columnSplitter.focus(); key(columnSplitter, { key: 'ArrowDown' }); key(columnSplitter, { key: 'ArrowDown' }); await wait(200);
-      must(relHeight() === Math.round(ceiling), 'and the splitter is locked');
+      must(relHeight() === Math.round(ceiling), 'and the splitter answers to nothing');
+      const editorBefore = 65;
       document.querySelector('#pane-relationships .pane-head button:last-child').focus();
       must([...document.querySelectorAll('#pane-relationships .pane-head button')].map((b) => b.textContent.trim()).slice(-2).join() === 'Cancel,Done', 'Cancel and Done end the head');
       key(document.body, { key: 'Escape' }); await wait(300);
       must(!document.querySelector('#navigator-toolbar .pane-collapse').disabled && document.querySelector('#pane-relationships .pane-collapse'), 'both chevrons are back once the picking ends');
-      must(relHeight() === 337, 'and the pane is back at its height: ' + relHeight());
+      must(relHeight() === 337 && editorHeight() > editorBefore && document.querySelector('#editor-body').offsetParent !== null, 'and the pane is back at its height with the editor whole again: ' + relHeight());
       must(!folded() && Math.round(pane.getBoundingClientRect().width) === 341, 'and the navigator, folded before the picking, stays open at its floor');
       document.querySelector('#pane-relationships .pane-collapse').click(); await wait(300);
       await menu('Edit', 'Add relationship'); await wait(400);
@@ -665,7 +672,7 @@ def drive_025(page):
       const column = document.querySelector('#workspace-column').getBoundingClientRect().height;
       const relHeight = Math.round(document.querySelector('#pane-relationships').getBoundingClientRect().height);
       const workspace = document.querySelector('#workspace');
-      must(relHeight === Math.round(Math.min(977, column - 1 - 65)) && workspace.scrollHeight === workspace.clientHeight, 'a window shrunk while picking takes the pane down with it, at the ceiling the room allows: ' + relHeight + ' in ' + Math.round(column));
+      must(relHeight === Math.round(column - 33) && workspace.scrollHeight === workspace.clientHeight, 'a window shrunk while picking takes the pane down with it, the column below the editor head: ' + relHeight + ' in ' + Math.round(column));
       key(document.body, { key: 'Escape' }); await wait(300);
     """))
 
@@ -950,7 +957,7 @@ def drive_030(page):
       byText('#editor-head .button-secondary', 'Cancel').click(); await wait(300);
       must(mode() === '' && !dimmed('navigator-body'), 'Cancel brings them back');
       [...document.querySelectorAll('#pane-relationships button')].find((b) => (b.getAttribute('aria-label') || '').startsWith('Add relationship')).click(); await wait(400);
-      must(mode() === 'picking' && dimmed('editor-body') && !dimmed('navigator-body') && !dimmed('relationships-body'), 'under a picking the editor stands at the disabled strength, the tree and the relationship pane not: ' + mode());
+      must(mode() === 'picking' && document.getElementById('editor-body').offsetParent === null && !dimmed('navigator-body') && !dimmed('relationships-body'), 'under a picking the editor body is gone, the tree and the relationship pane at full strength: ' + mode());
       key(document.body, { key: 'Escape' }); await wait(300);
       await menu('Edit', 'Import from library'); await wait(500);
       must(mode() === 'library' && !dimmed('navigator-body') && !dimmed('editor-body'), 'under an import nothing in sight is dimmed, the tree and the picker both live');
@@ -959,13 +966,13 @@ def drive_030(page):
 
 
 def drive_035(page):
-    page.viewport(719, 600)
+    page.viewport(667, 600)
     page.eval(script("""
       await loadExample();
       const filter = document.querySelector('#navigator-filter'); filter.value = 'HSR-001'; filter.dispatchEvent(new Event('input', { bubbles: true })); await wait(400);
       row('HSR-001').click(); await wait(300);
       const column = Math.round(document.querySelector('#workspace-column').getBoundingClientRect().width);
-      must(column === 377, 'at 719 wide the column stands at its floor: ' + column);
+      must(column === 325, 'at 667 wide the column stands at its floor: ' + column);
       const fits = (selector) => { const head = document.querySelector(selector); return head.scrollWidth <= head.clientWidth; };
       const shown = (selector) => { const node = document.querySelector(selector); return !!node && node.offsetParent !== null; };
       must(fits('#editor-head') && fits('#relationships-head'), 'both heads hold their parts at the floor');
@@ -978,11 +985,14 @@ def drive_035(page):
       byText('#editor-head .button-secondary', 'Cancel').click(); await wait(400);
       [...document.querySelectorAll('#pane-relationships button')].find((b) => (b.getAttribute('aria-label') || '').startsWith('Add relationship')).click(); await wait(500);
       must(fits('#relationships-head') && !shown('#relationships-head .head-count') && shown('#relationships-head .tab-scroll.right'), 'while picking the count goes, the tabs reach their chevron and the head holds Cancel and Done');
-      [...document.querySelectorAll('#relationships-head button')].find((b) => (b.getAttribute('aria-label') || '').startsWith('Filter')).click(); await wait(300);
       const strip = document.querySelector('#relationships-head .tab-strip').getBoundingClientRect();
       const chosen = document.querySelector('#relationships-head .tab[aria-selected="true"]').getBoundingClientRect();
-      must(fits('#relationships-head') && Math.round(document.querySelector('#relationships-head .head-search').getBoundingClientRect().width) === 80 && chosen.left >= strip.left - 0.5 && chosen.right <= strip.right + 0.5, 'with the filter open the filter narrows to 80 and the chosen tab shows whole');
+      must(chosen.left >= strip.left - 0.5 && chosen.right <= strip.right + 0.5, 'and the chosen tab shows whole');
       byText('#relationships-head .button-secondary', 'Cancel').click(); await wait(400);
+      [...document.querySelectorAll('#relationships-head button')].find((b) => (b.getAttribute('aria-label') || '').startsWith('Filter')).click(); await wait(300);
+      const filterWidth = Math.round(document.querySelector('#relationships-head .head-search').getBoundingClientRect().width);
+      must(fits('#relationships-head') && filterWidth < 176 && filterWidth >= 80, 'with the filter open at the floor the filter narrows to the room left: ' + filterWidth);
+      key(document.querySelector('#relationships-head .head-search'), { key: 'Escape' }); await wait(200);
     """))
     page.viewport(1400, 900)
     page.eval(script("""

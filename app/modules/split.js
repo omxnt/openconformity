@@ -7,7 +7,7 @@
  * restores them. A change in the container goes first to the pane that
  * takes it, then cascades from the last pane backwards. Nothing springs
  * back to an earlier size. A pane beside a sash may fold: dragged past
- * half its floor it is folded, and dragged back past the same point it
+ * its fold point it is folded, and dragged back past the same point it
  * opens at the size it had.
  */
 
@@ -28,13 +28,14 @@
  * @property {(room: number) => number | null} [held]  a size the pane is held at for now, by a fold or a mode, with the room the row has for its panes
  * @property {boolean} [takesChange]  takes a change in the container first
  * @property {number} [preset]  the size a double click on its sash returns it to
- * @property {{ collapsed: () => boolean, collapse: (state: boolean) => void }} [fold]
+ * @property {{ point: number, collapsed: () => boolean, collapse: (state: boolean) => void }} [fold]  the size under which a drag folds the pane
  */
 
 /**
  * @typedef {Object} Sash
  * @property {HTMLElement} element
  * @property {() => boolean} [locked]  answers to nothing while true
+ * @property {() => boolean} [hidden]  out of the row while true, taking no room
  */
 
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
@@ -125,7 +126,8 @@ export function createSplit({ container, axis, sashWidth = 1, onChange = () => {
     const box = container.getBoundingClientRect();
     return horizontal ? box.width : box.height;
   };
-  const room = () => extent() - sashWidth * sashes.length;
+  const shown = () => sashes.filter((sash) => !(sash.hidden && sash.hidden())).length;
+  const room = () => extent() - sashWidth * shown();
 
   /** @param {Pane} pane @param {number} space */
   const bound = (pane, space) => {
@@ -165,21 +167,21 @@ export function createSplit({ container, axis, sashWidth = 1, onChange = () => {
     const current = bounds();
     // The container is never smaller than the floors and the sashes, so a window under them scrolls the workspace rather than clipping a pane. A held pane counts at its own floor where that is the less, so a hold sized from the room never keeps the room from shrinking.
     const least = current.reduce((total, b, i) => total + Math.min(b.floor, panes[i].floor()), 0);
-    container.style[horizontal ? 'minWidth' : 'minHeight'] = `${least + sashWidth * sashes.length}px`;
+    container.style[horizontal ? 'minWidth' : 'minHeight'] = `${least + sashWidth * shown()}px`;
     const delta = room() - current.reduce((total, b) => total + b.size, 0);
     apply(distribute(current, changeOrder(panes), delta).sizes);
   }
 
-  /** A fold beside sash `index`, judged from the sizes at the drag's start: the pane before it folds on a drag toward the start past half its floor, the pane after it on a drag toward the end, and either opens again dragged back past the same point. */
+  /** A fold beside sash `index`, judged from the sizes at the drag's start: the pane before it folds on a drag toward the start past its fold point, the pane after it on a drag toward the end, and either opens again dragged back past the same point. */
   const foldBeside = (index, start, delta) => {
     let toggled = false;
     const check = (pane, asked) => {
       if (!pane?.fold) return;
-      const half = pane.floor() / 2;
-      if (!pane.fold.collapsed() && asked < half) {
+      const point = pane.fold.point;
+      if (!pane.fold.collapsed() && asked < point) {
         pane.fold.collapse(true);
         toggled = true;
-      } else if (pane.fold.collapsed() && asked > half) {
+      } else if (pane.fold.collapsed() && asked > point) {
         pane.fold.collapse(false);
         toggled = true;
       }

@@ -1549,6 +1549,25 @@ The relationship pane's lists and a view's sheets follow Carbon's data table. Th
 
 ---
 
+### D-175 The panes' sizes in every mode
+
+`2026-11-03` `product`
+
+Each pane has a floor, a fold point where one folds, a default, and a ceiling, as the table has them. A fold point is half the floor, held as its own number. Picking holds the editor at its head alone, the entity named and Edit entity stood down, and the relationship pane takes the rest of the column with the sash gone, its head at the filter row's 32 so both rules run level with the navigator's rows, the filter and Messages stood down, the editor whole again at its height when Done or Cancel ends it. The library tree opens at its default every time. The relationship pane has no ceiling. The chevrons say Hide and Show.
+
+| Pane | Floor | Fold point | Default | Ceiling |
+|---|---|---|---|---|
+| Navigator | 341 | 170 | 341 | the row less the column's floor |
+| Column | 325 | none | the rest | none |
+| Editor | 65, or 33 while picking | none | the rest | none |
+| Relationship pane | 185 | 92 | 337 | none |
+| Library tree | 200 | none | 341, every opening | the row less the preview's floor |
+| Preview | 209 | none | the rest | none |
+
+> *The relationship pane's ceiling of 977 existed to cap the hold while picking, and the hold held the pane at a height taken from the room at the start, which a shrinking window could not take back. Picking is done in the tree and the graph, and the editor's tabs and form serve nothing under it, so the pane takes their room, while the head stays so the user keeps sight of what the picking is for. A fold point was half the floor by derivation, and is now a number of its own, so a floor can move without moving where a pane folds. Picking is a mode of its own, so the row names what it is for with the editor's action stood down, as every action stands down under a mode. The filter filters the relationships the picking greys, so it stands down. The library is entered seldom and opens the same way each time, where the panes that stay keep the width they were dragged to. Collapse and expand said what the pane did, hide and show say what the user gets. Amends D-146 and D-166.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

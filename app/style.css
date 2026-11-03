@@ -406,8 +406,8 @@ body {
 
 /* The workspace scrolls both ways when the window is under the panes'
    floors, the shell bar and the status bar keeping the window's width.
-   The supported viewport is 719 by 324, the sums of the floors: across,
-   the 341px navigator, the 1px splitter and the 377px column; down, the
+   The supported viewport is 667 by 324, the sums of the floors: across,
+   the 341px navigator, the 1px splitter and the 325px column; down, the
    48px shell bar, the 65px editor floor, the 1px splitter, the 185px
    relationships floor and the 25px status bar. */
 .workspace {
@@ -550,10 +550,12 @@ body {
 
 .pane-body { flex: 1; overflow: auto; transition: opacity var(--motion-fast) var(--motion-standard); }
 /* A pane a mode has made inert stands at the disabled strength, the quarter a row the picking cannot take or a graph node not pending already stands at: the navigator and the relationship pane under an edit, the editor under a picking. The shell writes the open mode onto the workspace. */
-.workspace[data-mode="editing"] #navigator-body, .workspace[data-mode="editing"] #relationships-body, .workspace[data-mode="picking"] #editor-body { opacity: 0.25; }
-/* Picking owns the relationship pane as it owns the navigator: the pane takes its ceiling, set by the split in shell.js, and the splitter is locked until Done or Cancel. */
-.workspace[data-mode="picking"] #splitter-column, .workspace[data-mode="picking"] #splitter-column:hover, .workspace[data-mode="picking"] #splitter-column:focus-visible { cursor: default; background: var(--border-subtle); box-shadow: none; }
-.workspace[data-mode="picking"] #splitter-column::after { cursor: default; }
+.workspace[data-mode="editing"] #navigator-body, .workspace[data-mode="editing"] #relationships-body { opacity: 0.25; }
+/* Picking takes the column below the editor's head: the tabs and the form go, the head naming the entity picked for with Edit entity stood down, and the relationship pane takes the rest, as the split in shell.js holds it. The sash is gone and the relationship head stands at 32, the filter row's height, so its rule runs level with the navigator's filter row across the gutter as the editor head's runs level with the toolbar's. */
+.workspace[data-mode="picking"] #editor-body { display: none; }
+.workspace[data-mode="picking"] #relationships-head { height: 32px; }
+/* Picking owns the relationship pane as it owns the navigator: the pane takes the column below the editor's head, set by the split in shell.js, and the sash is gone until Done or Cancel. */
+.workspace[data-mode="picking"] #splitter-column { display: none; }
 
 /* Where nothing is yet: what this place holds, and the way to put the
    first thing in it. Carbon for IBM Products' empty state: in a pane its
@@ -614,6 +616,7 @@ body {
 .ghost-label { padding: 0 16px; }  /* $spacing-05 */
 .ghost-label .icon { width: 16px; height: 16px; fill: currentColor; }
 .pane-head-actions .ghost-label { color: var(--text); }
+.pane-head-actions .ghost-label:disabled { color: var(--disabled); }  /* stood down under a mode, at Carbon's disabled strength as the icon buttons are */
 /* Carbon danger ghost: neutral until pointed at, then unmistakable. */
 .ghost-danger:hover:not(:disabled) { background: var(--danger); color: var(--text-on-color); }
 .ghost-danger:active:not(:disabled) { background: var(--danger-active); color: var(--text-on-color); }
@@ -1508,13 +1511,13 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 /* The select-all box in a picker's head, with the count beside it: what is shown picked or cleared as one. */
 .head-count { color: var(--text-second); }
 /* The relationship head is a container, so a picking's count can go in a
-   short head. Under 458px within the head's padding, the room the count
-   at 96.6px needs beside the tab strip at its least, the 16px gap, the
-   open filter at its least, Cancel and Done, the count goes, the picks
-   still checked in the tree. The head's buttons keep their size and the
-   filter takes what gives. */
+   short head. Under 406px of content, the room the count at 96.6px needs
+   beside the tab strip at its least, the 16px gap, the filter stood down,
+   Cancel and Done, 422px with the head's padding, the count goes, the
+   picks still checked in the tree. The head's buttons keep their size and
+   the filter takes what gives. */
 #relationships-head { container-type: inline-size; }
-@container (width < 458px) {
+@container (width < 406px) {
   #relationships-head .head-count { display: none; }
 }
 #relationships-head .pane-head-actions { min-width: 0; }

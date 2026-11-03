@@ -248,7 +248,7 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
   /** The chevron that collapses the pane to its head, or expands it again. */
   function collapseToggle() {
     const collapsed = store.relationshipsCollapsed();
-    const toggle = headIcon(collapsed ? 'Expand the relationships' : 'Collapse the relationships', 'i-chevron-down', () => store.setRelationshipsCollapsed(!collapsed));
+    const toggle = headIcon(collapsed ? 'Show the relationships' : 'Hide the relationships', 'i-chevron-down', () => store.setRelationshipsCollapsed(!collapsed));
     toggle.classList.add('pane-collapse');
     toggle.setAttribute('aria-expanded', String(!collapsed));
     return toggle;
@@ -288,11 +288,14 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
         text: label,
         attributes: { type: 'button', role: 'tab', 'aria-selected': String(view === value), tabindex: view === value ? '0' : '-1' },
       });
+      // Messages stands down while picking, since it serves nothing under it.
+      tab.disabled = picking && value === 'messages';
       tab.addEventListener('click', () => store.setRelationshipView(value));
       tabs.appendChild(tab);
     }
     {
       tabKeys(tabs, (i) => {
+        if (/** @type {HTMLButtonElement} */ (tabs.children[i]).disabled) return;
         store.setRelationshipView(views[i][0]);
         /** @type {HTMLElement|null} */ (head.querySelector('.tab[aria-selected="true"]'))?.focus();
       });
@@ -302,8 +305,14 @@ export function createRelationshipsView({ store, head, body, graph, onAdd, onDon
     const chosen = /** @type {HTMLElement|null} */ (tabs.querySelector('[aria-selected="true"]'));
     if (chosen) /** @type {any} */ (tabs).reveal(chosen);
 
-    const search = idle && view !== 'messages' ? headIcon('Filter the relationships', 'i-search', () => {}) : searchControl();
-    if (idle && view !== 'messages') /** @type {HTMLButtonElement} */ (search).disabled = true;
+    // The filter stands down with nothing selected, and while picking, since it filters the relationships the picking greys.
+    const standsDown = (idle && view !== 'messages') || picking;
+    if (picking && searchOpen) {
+      searchOpen = false;
+      tableFilter = '';
+    }
+    const search = standsDown ? headIcon('Filter the relationships', 'i-search', () => {}) : searchControl();
+    if (standsDown) /** @type {HTMLButtonElement} */ (search).disabled = true;
     const actions = [search];
     if (picking) {
       const picked = store.picker().picks.length;

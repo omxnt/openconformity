@@ -482,7 +482,7 @@ The risk score is the two scores added.
 | Event driven | `When <trigger>, the <system name> shall <system response>` |
 | Optional feature | `Where <feature is included>, the <system name> shall <system response>` |
 | Unwanted behaviour | `If <trigger>, then the <system name> shall <system response>` |
-| Complex | `While <precondition(s)>, When <trigger>, the <system name> shall <system response>` |
+| Complex | `While <precondition(s)>, when <trigger>, the <system name> shall <system response>` |
 
 ## 10. References
 

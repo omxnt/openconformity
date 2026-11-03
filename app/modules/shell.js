@@ -422,24 +422,25 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
 
   // --- Splitters -------------------------------------------------------
 
-  /** The editor's floor: the 33px head and the 32px tab bar, the entity named and its tabs in reach, the form scrolling beneath. */
+  /** The editor's floor: the 33px head and the 32px tab bar, the entity named and its tabs in reach, the form scrolling beneath. While picking the editor is held at its head alone, the entity named and Edit entity stood down, the sash gone, and the relationship pane takes the rest of the column, its head at the filter row's 32 so the two rules run level with the navigator's. */
   const EDITOR_FLOOR = 65;
+  const EDITOR_HEAD = 33;
   /** The navigator's floor and preset: the toolbar, its 4px padding, eight 32px buttons, three 1px dividers with 8px margins, the 2px gaps and the chevron, 341 pixels measured. */
   const NAVIGATOR_FLOOR = 341;
   /** The relationship pane's floor: one row in the graph, the 33px head, the host's 16px padding and the graph's 16px margin above and below, a 64px card and its 24px strip. */
   const RELATIONSHIPS_FLOOR = 185;
-  /** The relationship pane's ceiling: every row a side can hold, ten for a System Element's outgoing side, the head and the paddings at 97px, ten 64px cards, nine 24px gaps and the last strip. */
-  const RELATIONSHIPS_CEILING = 977;
-  /** The column's floor: the relationship pane's head at its least, while picking with the filter open, the tab strip at 136px, the 16px gap, the filter at 80px and its 4px margin, Cancel at 75.5px and Done at 65.5px, 377 pixels measured. The content beneath scrolls inside its pane. */
-  const COLUMN_FLOOR = 377;
-  /** The library tree's floor: its filter, and an entry's chevron, checkbox, glyph and identifier, which end at 165px, with the start of its name, 200 pixels. It opens at the navigator's width and a double click returns it there. */
+  /** The column's floor: the relationship pane's head at its least, while picking, the tab strip at 136px, the 16px gap, the filter stood down at 32px, Cancel at 75.5px and Done at 65.5px, 325 pixels measured. The content beneath scrolls inside its pane. */
+  const COLUMN_FLOOR = 325;
+  /** The library tree's floor: its filter, and an entry's chevron, checkbox, glyph and identifier, which end at 165px, with the start of its name, 200 pixels. It opens at the navigator's width every time, and a double click returns it there. */
   const TREE_FLOOR = 200;
   const TREE_PRESET = 341;
   /** The preview's floor: the widest tab any entity shows, Characteristics at 128.3px, between the strip's two 40px chevrons, 209 pixels measured. Its head's Nothing to preview takes 153. */
   const PREVIEW_FLOOR = 209;
-  /** The navigator folded is its rail, one button wide; the relationship pane folded is its head. */
+  /** The navigator folded is its rail, one button wide; the relationship pane folded is its head. A drag under a pane's fold point, half its floor, folds it, and a drag back past the point opens it again. */
   const NAVIGATOR_RAIL = 32;
+  const NAVIGATOR_FOLD = 170;
   const RELATIONSHIPS_HEAD = 33;
+  const RELATIONSHIPS_FOLD = 92;
   const RELATIONSHIPS_PRESET = 337;
 
   // The panes of the workspace are laid out as VS Code's split view lays
@@ -459,7 +460,7 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
   };
   /** The sizes the user sets are kept for the session; the panes that take the rest have no size of their own to keep. */
   const keep = (sizes) => {
-    store.setLayout({ navigator: sizes.navigator, relationships: sizes.relationships, libraryTree: sizes.libraryTree });
+    store.setLayout({ navigator: sizes.navigator, relationships: sizes.relationships });
   };
   const mainSash = { element: document.getElementById('splitter-main') };
   const navigatorSpec = {
@@ -469,7 +470,7 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
     floor: () => NAVIGATOR_FLOOR,
     held: () => (store.navigatorCollapsed() ? NAVIGATOR_RAIL : null),
     preset: NAVIGATOR_FLOOR,
-    fold: { collapsed: () => store.navigatorCollapsed(), collapse: (state) => store.setNavigatorCollapsed(state) },
+    fold: { point: NAVIGATOR_FOLD, collapsed: () => store.navigatorCollapsed(), collapse: (state) => store.setNavigatorCollapsed(state) },
   };
   const columnSpec = { name: 'column', element: column, size: COLUMN_FLOOR, floor: () => COLUMN_FLOOR, takesChange: true };
   const across = createSplit({ container: row, axis: 'x', onChange: keep });
@@ -480,15 +481,14 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
     element: relationshipsPane,
     size: Number.isFinite(kept.relationships) ? kept.relationships : RELATIONSHIPS_PRESET,
     floor: () => RELATIONSHIPS_FLOOR,
-    ceiling: () => RELATIONSHIPS_CEILING,
-    held: (space) => (store.picker() !== null ? Math.min(RELATIONSHIPS_CEILING, space - EDITOR_FLOOR) : store.relationshipsCollapsed() ? RELATIONSHIPS_HEAD : null),
+    held: (space) => (store.picker() !== null ? space - EDITOR_HEAD : store.relationshipsCollapsed() ? RELATIONSHIPS_HEAD : null),
     preset: RELATIONSHIPS_PRESET,
-    fold: { collapsed: () => store.relationshipsCollapsed(), collapse: (state) => store.setRelationshipsCollapsed(state) },
+    fold: { point: RELATIONSHIPS_FOLD, collapsed: () => store.relationshipsCollapsed(), collapse: (state) => store.setRelationshipsCollapsed(state) },
   };
   const down = createSplit({ container: column, axis: 'y', onChange: keep });
   down.setPanes(
-    [{ name: 'editor', element: editorPane, size: EDITOR_FLOOR, floor: () => EDITOR_FLOOR, takesChange: true }, relationshipsSpec],
-    [{ element: columnSplitter, locked: () => store.picker() !== null }]
+    [{ name: 'editor', element: editorPane, size: EDITOR_FLOOR, floor: () => EDITOR_FLOOR, held: () => (store.picker() !== null ? EDITOR_HEAD : null), takesChange: true }, relationshipsSpec],
+    [{ element: columnSplitter, locked: () => store.picker() !== null, hidden: () => store.picker() !== null }]
   );
 
   /**
@@ -501,11 +501,10 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
       across.setPanes([navigatorSpec, columnSpec], [mainSash]);
       return;
     }
-    const treeSize = Number.isFinite(store.layout().libraryTree) ? store.layout().libraryTree : TREE_PRESET;
     across.setPanes(
       [
         navigatorSpec,
-        { name: 'libraryTree', element: parts.tree, size: treeSize, floor: () => TREE_FLOOR, preset: TREE_PRESET },
+        { name: 'libraryTree', element: parts.tree, size: TREE_PRESET, floor: () => TREE_FLOOR, preset: TREE_PRESET },
         { name: 'preview', element: parts.preview, size: PREVIEW_FLOOR, floor: () => PREVIEW_FLOOR, takesChange: true },
       ],
       [mainSash, { element: parts.sash }]
