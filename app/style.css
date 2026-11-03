@@ -1949,14 +1949,14 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
    the same width in every view, fixed: what is longer wraps inside it, the
    column's name included. Prose has the widest, since it is what runs on,
    and a title the next. */
-.data .w-mark { --w: 8em; min-width: var(--w); }
-.data .w-identifier { --w: 9em; min-width: var(--w); }
+.data .w-mark { --w: 9em; min-width: var(--w); }
+.data .w-identifier { --w: 10em; min-width: var(--w); }
 .data .w-designation { --w: 10em; min-width: var(--w); }
 .data .w-reference { --w: 15em; min-width: var(--w); }  /* a legislative reference, Regulation (EU) 2023/1230, on one line */
 .data .w-date { --w: 9em; min-width: var(--w); }
 .data .w-number { --w: 5em; min-width: var(--w); }
 .data .w-entities { --w: 9em; min-width: var(--w); }
-.data .w-tag { --w: 12em; min-width: var(--w); }
+.data .w-tag { --w: 13em; min-width: var(--w); }
 .data .w-text { --w: 14em; min-width: var(--w); }
 .data .w-link { --w: 20em; min-width: var(--w); }
 .data .w-title { --w: 22em; min-width: var(--w); }

@@ -9,8 +9,9 @@
  * attribute left to its own sheet, and the file its diagram is saved as.
  * Where an entity is filed is not written, folders being filing and not
  * model content. The messages are one row each as the Messages tab has
- * them, the relationships one row each, source, label and target, under
- * one head row, and the diagrams a sheet naming each drawing's file in
+ * them, the relationships one row each, the source and the target as
+ * identifier, designation and title under their side's name and the
+ * label between, and the diagrams a sheet naming each drawing's file in
  * the folder the export saves beside the workbook. Every sheet's columns
  * stand under a name, the editor's tab or the sheet's own, so a sheet
  * carries its name. A pure function of the model.
@@ -110,18 +111,24 @@ export function buildModelView(model) {
     tables: [filled([{ text: 'Identifier', group: verification[0].tab, narrow: true, width: 'identifier' }, ...runSheet.columns], runRows)],
   };
 
+  /** An end of a relationship as three columns under its side's name, each named in full, the designation at the reference's width since an end is often a requirement of the legislative framework and the title at prose's, so an ordinary row stays on one line, and the cells of an entity under them. */
+  const named3 = (side) => [
+    { text: `${side} identifier`, group: side, narrow: true, width: 'identifier' },
+    { text: `${side} designation`, group: side, narrow: true, width: 'reference' },
+    { text: `${side} title`, group: side, width: 'prose' },
+  ];
+  const named3Cells = (id) => {
+    const node = /** @type {import('./model.js').Entity|undefined} */ (model.nodes.get(id));
+    return [{ identifier: id }, (node?.attributes.reference ?? '').trim(), (node?.attributes.title ?? '').trim()];
+  };
   const relationships = {
     name: 'Relationships',
     tables: [
       filled(
-        [
-          { text: 'Source', group: 'Relationships', narrow: true, width: 'identifier' },
-          { text: 'Relationship', group: 'Relationships', width: 'text' },
-          { text: 'Target', group: 'Relationships', narrow: true, width: 'identifier' },
-        ],
+        [...named3('Source'), { text: 'Label', group: 'Relationship', width: 'text' }, ...named3('Target')],
         [...model.relationships.values()].map((relationship) => ({
           id: null,
-          cells: [{ identifier: relationship.source }, RELATIONSHIP_TYPES[relationship.type]?.label ?? relationship.type, { identifier: relationship.target }],
+          cells: [...named3Cells(relationship.source), RELATIONSHIP_TYPES[relationship.type]?.label ?? relationship.type, ...named3Cells(relationship.target)],
         }))
       ),
     ],

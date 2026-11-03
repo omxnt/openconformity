@@ -49,14 +49,14 @@ export function valueCell(definition, value) {
  * is the widest, being what runs on, and a title the next.
  */
 export const WIDTHS = {
-  mark: { em: 8 },
-  identifier: { em: 9 },
+  mark: { em: 9 },
+  identifier: { em: 10 },
   designation: { em: 10 },
   reference: { em: 15 },
   date: { em: 9 },
   number: { em: 5 },
   entities: { em: 9 },
-  tag: { em: 12 },
+  tag: { em: 13 },
   text: { em: 14 },
   link: { em: 20 },
   title: { em: 22 },
