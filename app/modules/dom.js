@@ -227,10 +227,11 @@ export function scrollingTabs(bar) {
   };
   // An up-and-down wheel scrolls the bar sideways while it holds hidden
   // tabs, at once and not slid, as VS Code's tab bar does; a sideways
-  // swipe scrolls it natively and is left alone, and a bar that fits
-  // lets the wheel pass.
+  // swipe scrolls it natively and is left alone, a bar that fits lets
+  // the wheel pass, and so does a wheel with Ctrl held or a pinch, which
+  // asks the browser to zoom.
   bar.addEventListener('wheel', (event) => {
-    if (bar.scrollWidth <= bar.clientWidth + 1) return;
+    if (event.ctrlKey || bar.scrollWidth <= bar.clientWidth + 1) return;
     stopSlide();
     if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
     event.preventDefault();

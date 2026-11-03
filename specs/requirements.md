@@ -1277,7 +1277,7 @@ The navigator's tree shall follow the ARIA tree view pattern for focus, selectio
 
 The software shall be operable on desktop-sized viewports.
 
-> *The software presents a multi-pane interface that requires the screen space of a desktop-sized viewport. The exact minimum is set during implementation, once the layout's real constraints are known. BThe minimum is the sum of the panes' floors, each set from what the pane's controls need.*
+> *The software presents a multi-pane interface that requires the screen space of a desktop-sized viewport. The exact minimum is set during implementation, once the layout's real constraints are known. The minimum is the sum of the panes' floors, each set from what the pane's controls need.*
 
 ---
 
