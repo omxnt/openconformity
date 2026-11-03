@@ -689,12 +689,11 @@ body {
   transition: background-color var(--motion-fast) var(--motion-standard);
 }
 .tree-row:hover { background: var(--hover); }
-/* Carbon TreeView active node: $layer-selected, the 3px $border-interactive
-   marker, and the heading weight. */
+/* Carbon TreeView active node: $layer-selected and the 4px $interactive
+   marker, the label at its own weight. */
 .tree-row.selected {
   background: var(--layer-accent);
-  box-shadow: inset 3px 0 0 var(--accent);
-  font-weight: 600;
+  box-shadow: inset 4px 0 0 var(--accent);
 }
 .tree-row.selected:hover { background: var(--active); }
 .tree-row.anchor { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -704,7 +703,7 @@ body {
 .tree-row.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
 .tree-row.drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
 .tree-row.selected.drop-before,
-.tree-row.selected.drop-after { box-shadow: inset 3px 0 0 var(--accent); }
+.tree-row.selected.drop-after { box-shadow: inset 4px 0 0 var(--accent); }
 
 /* The chevron is drawn at 16px but hit at 24, which is the WCAG 2.2
    minimum target (2.5.8); the row's own height gives the rest. */
@@ -916,8 +915,8 @@ select.field-input {
   appearance: none;
   background-image: var(--select-arrow);
   background-repeat: no-repeat;
-  background-position: right 12px center;
-  padding-right: 40px;
+  background-position: right 16px center;  /* $spacing-05, as Carbon's select places its chevron */
+  padding-right: 48px;      /* $spacing-09, the chevron and its gap */
 }
 /* A list-sized select is a list, not a closed field. */
 select.field-input[size] {
@@ -1066,8 +1065,8 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
   cursor: pointer;
   background-image: var(--select-arrow);
   background-repeat: no-repeat;
-  background-position: right 12px center;
-  padding-right: 40px;
+  background-position: right 16px center;  /* $spacing-05, as Carbon's select places its chevron */
+  padding-right: 48px;      /* $spacing-09, the chevron and its gap */
 }
 .multiselect .count { flex: none; min-width: 18px; padding: 0 6px; justify-content: center; background: var(--inverse); color: var(--text-inverse); }
 .multiselect .count[hidden] { display: none; }

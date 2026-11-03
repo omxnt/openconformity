@@ -1509,6 +1509,16 @@ File, Edit, View and Help rest in g100's secondary text and stand in its primary
 
 ---
 
+### D-171 The tree's selection and the select's chevron as Carbon has them
+
+`2026-11-03` `graphical`
+
+A selected row in the navigator stands on the selected layer with a 4-pixel marker in the interactive blue and keeps its label at its own weight. A select and a multiselect field place the chevron 16 pixels from the end and pad 48 pixels before it.
+
+> *The selected row was set in 600, and only Plex Mono Regular is vendored, so the browser drew a false bold for the identifier beside the real SemiBold title. Carbon's tree sets no weight on a selection, so dropping the bold ends the false one too, with no font added. Carbon's active node marker is 4 pixels of $interactive, where the row had 3, the width of a notification's edge. Carbon's select places its chevron at $spacing-05 and pads $spacing-09 before it, where the field had 12 and 40. The stylesheet's comment had called the bold and the 3 pixels Carbon's, and now says what Carbon does.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.
