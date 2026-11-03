@@ -251,6 +251,10 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
   const sorts = new Map();
   /** Whether the chosen section tab takes the focus after the redraw, as it does when the keys chose it. */
   let focusSection = false;
+  /** The table and column a sort was pressed on, so the redraw gives the focus back to that head. */
+  let focusHead = null;
+  /** The view and section drawn last, so a redraw of the same section keeps where the table was scrolled to. */
+  let drawn = { id: '', section: -1 };
   /** The row last scrolled to on a return, so a re-render leaves the scroll alone. */
   let revealed = null;
 
@@ -338,7 +342,7 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
     const th = (column, i, extra = {}) => {
       const classes = [column.narrow ? 'narrow' : '', widthClass(column), ...edges[i].split(' ').filter(Boolean).map((edge) => `group-${edge}`), sortable ? 'sortable' : ''].filter(Boolean).join(' ');
       const held = sized(
-        el('th', { className: classes, attributes: extra }, [el('span', { text: column.text }), ...(column.sub ? [el('small', { text: column.sub })] : [])]),
+        el('th', { className: classes, attributes: { 'data-column': String(i), ...extra } }, [el('span', { text: column.text }), ...(column.sub ? [el('small', { text: column.sub })] : [])]),
         column
       );
       if (!sortable) return held;
@@ -351,6 +355,7 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
         held.insertBefore(arrow, held.querySelector('small'));
       }
       const toggle = () => {
+        focusHead = { key, column: i };
         const next = sort?.column !== i ? 'asc' : sort.direction === 'asc' ? 'desc' : null;
         if (next) sorts.set(key, { column: i, direction: next });
         else sorts.delete(key);
@@ -400,7 +405,7 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
       if (back !== null && back.rowId === id) tr.classList.add('row-return');
       return tr;
     });
-    return el('table', { className: ['data', spec.spec ? 'spec' : '', spec.fit ? 'fit' : ''].filter(Boolean).join(' ') }, [el('thead', {}, headRows(spec.columns, key, sortable)), el('tbody', {}, rows)]);
+    return el('table', { className: ['data', spec.spec ? 'spec' : '', spec.fit ? 'fit' : ''].filter(Boolean).join(' '), attributes: { 'data-key': key } }, [el('thead', {}, headRows(spec.columns, key, sortable)), el('tbody', {}, rows)]);
   }
 
   /**
@@ -476,6 +481,8 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
     const section = Math.min(open.section, built.sections.length - 1);
     renderHead(open, built);
     const keptScroll = /** @type {any} */ (body.querySelector('.tabs'))?.heading?.() ?? 0;
+    const previous = body.querySelector('.view-scroll');
+    const keptPlace = previous && drawn.id === built.id && drawn.section === section ? { left: previous.scrollLeft, top: previous.scrollTop } : null;
     body.textContent = '';
     if (built.sections.length > 1) {
       const tabs = el('div', { className: 'tabs', attributes: { role: 'tablist', 'aria-label': 'Sections' } });
@@ -529,6 +536,16 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
       scroll.appendChild(block);
     });
     body.appendChild(scroll);
+    drawn = { id: built.id, section };
+    // A redraw of the same section, after a sort, keeps the table where it was scrolled to and the focus on the head that was pressed.
+    if (keptPlace) {
+      scroll.scrollLeft = keptPlace.left;
+      scroll.scrollTop = keptPlace.top;
+    }
+    if (focusHead) {
+      /** @type {HTMLElement|null} */ (scroll.querySelector(`table[data-key="${focusHead.key}"] th[data-column="${focusHead.column}"]`))?.focus({ preventScroll: true });
+      focusHead = null;
+    }
 
     const back = store.viewReturn();
     if (back !== null && back.id === built.id && revealed !== back.rowId) {

@@ -941,6 +941,11 @@ def drive_034(page):
       heads[0].click(); await wait(300);
       const after = [...document.querySelector('#view-body .section:not([hidden]) table.data').querySelectorAll('thead tr:last-child th')].map((th) => Math.round(th.getBoundingClientRect().width));
       must(JSON.stringify(before) === JSON.stringify(after) && document.querySelector('#view-body th[aria-sort]'), 'every column sorts, and sorting widens nothing, the arrow having its room from the start: ' + before.join(' ') + ' then ' + after.join(' '));
+      [...document.querySelectorAll('#view-body .tab')].find((t) => t.textContent === 'Single hazards').click(); await wait(400);
+      const scroller = document.querySelector('#view-body .view-scroll');
+      scroller.scrollLeft = 60; await wait(100);
+      [...document.querySelector('#view-body .section:not([hidden]) table.data').querySelectorAll('thead tr:last-child th')][1].click(); await wait(300);
+      must(document.querySelector('#view-body .view-scroll').scrollLeft === 60 && document.activeElement === document.querySelector('#view-body .section:not([hidden]) th[aria-sort]'), 'and on a table wider than the pane a sort keeps the table where it was scrolled to, the focus on the head that was pressed: ' + document.querySelector('#view-body .view-scroll').scrollLeft);
       byText('#view-head button', 'Close').click(); await wait(300);
     """))
 
