@@ -187,7 +187,7 @@ export function buildRiskView(model) {
     ...phases.map((phase) => tab((/** @type {import('./model.js').Entity} */ (phase).attributes.title ?? '').trim() || phase.id, scenarios.filter((scenario) => phasesOf(scenario).includes(phase.id)))),
     ...(unplaced.length > 0 ? [tab('No phase', unplaced)] : []),
   ];
-  return { id: 'risk', title: 'Risk assessment', exports: ['excel'], saves: /** @type {const} */ ('whole'), sections };
+  return { id: 'risk', title: 'Risk assessment report', exports: ['excel'], saves: /** @type {const} */ ('whole'), sections };
 }
 
-export const RISK_VIEW = { id: 'risk', name: 'Risk assessment', build: buildRiskView };
+export const RISK_VIEW = { id: 'risk', name: 'Risk assessment report', build: buildRiskView };

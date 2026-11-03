@@ -276,7 +276,7 @@ def drive_002(page):
     """))
     page.viewport(600, 500)
     page.eval(script("""
-      await menu('View', 'Model workbook'); await wait(600);
+      await menu('View', 'Project model workbook'); await wait(600);
       const workspace = document.querySelector('#workspace');
       must(workspace.scrollWidth === workspace.clientWidth, 'a view takes the window as it stands, holding none of the floors of the panes it covers');
       must([...document.querySelectorAll('#view-head button')].at(-1).getBoundingClientRect().right <= innerWidth, 'its Export in reach');
@@ -898,7 +898,7 @@ def drive_034(page):
       const editorStrip = document.querySelector('#editor-body .tab-strip');
       const gone = (b) => b.classList.contains('gone');
       must(editorStrip && gone(editorStrip.querySelector('.tab-scroll.left')) && gone(editorStrip.querySelector('.tab-scroll.right')), 'the entity tabs stand in a strip whose chevrons stay folded away while every tab fits');
-      await menu('View', 'Model workbook'); await wait(500);
+      await menu('View', 'Project model workbook'); await wait(500);
       const bar = document.querySelector('#view-body .tabs');
       const left = document.querySelector('#view-body .tab-scroll.left');
       const right = document.querySelector('#view-body .tab-scroll.right');
@@ -1044,7 +1044,7 @@ def drive_036(page):
       byText('.menu-entry', 'Edit').click(); await wait(300);
       must(byText('.menu-entry', 'New folder') && button.getAttribute('aria-expanded') === 'true', 'and opens the Edit menu in its place');
       key(document.activeElement, { key: 'ArrowRight' }); await wait(300);
-      must(byText('.menu-entry', 'Model workbook'), 'the right arrow moving on to View');
+      must(byText('.menu-entry', 'Project model workbook'), 'the right arrow moving on to View');
       key(document.activeElement, { key: 'Escape' }); await wait(200);
     """))
     page.viewport(320, 500)

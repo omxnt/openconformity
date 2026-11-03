@@ -1608,6 +1608,16 @@ In every view a listed entity stands as its glyph and identifier, the identifier
 
 ---
 
+### D-179 The safety function specification traceable both ways, and the views named for their documents
+
+`2026-11-03` `product`
+
+The views are the risk assessment report, the safety function specification and the project model workbook, each named for the document it exports. The safety function specification opens with the project and its revisions and holds four tables. Safety concept has one row per safety function, its identifier, designation, title and description under Safety function, its other attributes under their tabs' names, under Architecture the functions it is part of, the functions it decomposes into and the elements it is allocated to, as identifiers, and under Annotations its diagram's file and its notes, the drawings saved beside the specification in one zip as the workbook saves them. One type opens the rows of each tab, so its identifier, designation and title are named plainly. Requirements has one row per system requirement expressing any function, each once, its attributes under System requirement and under Relationships the safety functions it expresses and the system verifications verifying it. Verification has one row per system verification verifying any of those requirements, each once, its attributes under System verification and under Relationships the requirements it verifies and the functions those express. Results has one row per run under the verification's identifier. Every table is fitted to its names at the risk assessment's widths. The Risk assessment and Architecture tabs are gone. Amends D-112, D-164 and D-178.
+
+> *A function's requirements and verifications are shared, one requirement expressing several functions and one verification verifying several requirements, and a row per function and requirement repeated each shared one, so a reader could not tell from the sheet what a requirement served without collecting its rows. One row per requirement and per verification with the entities it stands between, as identifiers, reads both ways in one place. The risk assessment tab repeated what the risk assessment report holds, and the architecture is three lists a function carries, which stand beside its other attributes. The report's name went to Risk assessment on 1 November and comes back, since a view is named for the document it exports and the regulation's document is the risk assessment, which the report presents, and the workbook takes the project's name since it is the project, not a model of something else.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

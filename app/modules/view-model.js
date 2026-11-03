@@ -153,7 +153,7 @@ export function buildModelView(model) {
   const drawn = ordered.filter((node) => (node.attributes.drawing ?? '') !== '');
   const files = drawn.map((node) => ({ name: diagramFile(node.id), text: node.attributes.drawing }));
 
-  return { id: 'model', title: 'Model workbook', exports: ['excel'], saves: /** @type {const} */ ('whole'), sections: [project, revisionsSection, messages, relationships, ...Object.keys(ENTITY_TYPES).flatMap((code, i) => (code === 'VER' ? [types[i], runsSection] : [types[i]]))], files };
+  return { id: 'model', title: 'Project model workbook', exports: ['excel'], saves: /** @type {const} */ ('whole'), sections: [project, revisionsSection, messages, relationships, ...Object.keys(ENTITY_TYPES).flatMap((code, i) => (code === 'VER' ? [types[i], runsSection] : [types[i]]))], files };
 }
 
-export const MODEL_VIEW = { id: 'model', name: 'Model workbook', build: buildModelView };
+export const MODEL_VIEW = { id: 'model', name: 'Project model workbook', build: buildModelView };

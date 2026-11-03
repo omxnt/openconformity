@@ -731,7 +731,7 @@ async function restored(retention, storage = fakeStorage(), session = null) {
   equal(second.view(), null, 'so a reload closes it and returns to the workspace, an earlier build\'s entry ignored');
   equal(session.read('openconformity.open-view'), null, 'and cleared');
 
-  store.setViewReturn({ id: 'risk', name: 'Risk assessment', section: 2, rowId: 'SCN-002' });
+  store.setViewReturn({ id: 'risk', name: 'Risk assessment report', section: 2, rowId: 'SCN-002' });
   store.closeView();
   equal(store.view(), null, 'closed');
   store.select('SCN-002');

@@ -835,11 +835,11 @@ The software shall provide the safety function specification as a view of the mo
 
 ---
 
-#### F-VIE-005 Model workbook
+#### F-VIE-005 Project model workbook
 
 `ubiquitous`
 
-The software shall provide the model workbook as a view of the model.
+The software shall provide the project model workbook as a view of the model.
 
 > *The model belongs to the user, and a workbook with a tab per entity type is the whole of it in the form every reader opens, to filter, to compare or to carry into another tool. What each tab holds is decided in the decision log and changes as the view is used.*
 
