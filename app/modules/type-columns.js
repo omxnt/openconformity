@@ -62,7 +62,6 @@ export const WIDTHS = {
   title: { em: 22 },
   prose: { em: 34 },
   value: { em: 44 },
-  picture: { em: 64 },
 };
 
 /**

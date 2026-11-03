@@ -1,7 +1,7 @@
 /**
  * The model workbook as a view: the whole model, the project first as
- * field and value, its revisions as a sheet of their own, the messages,
- * the relationships and the diagrams, then a tab per entity type in
+ * field and value, its revisions as a sheet of their own, the messages
+ * and the relationships, then a tab per entity type in
  * metamodel order, the verification results as a sheet of their own
  * after the system verifications. A row of a type's tab is one entity in
  * tree order: its identifier under the type's first tab, every attribute
@@ -11,8 +11,8 @@
  * model content. The messages are one row each as the Messages tab has
  * them, the relationships one row each, the source and the target as
  * identifier, designation and title under their side's name and the
- * label between, and the diagrams a sheet naming each drawing's file in
- * the folder the export saves beside the workbook. Every sheet's columns
+ * label between, and the drawings not a sheet but the files the export
+ * saves beside the workbook, named by identifier. Every sheet's columns
  * stand under a name, the editor's tab or the sheet's own, so a sheet
  * carries its name. A pure function of the model.
  */
@@ -149,31 +149,11 @@ export function buildModelView(model) {
     ],
   };
 
-  /**
-   * The diagrams, after the relationships: a row per drawing in tree
-   * order, its entity, its file and the picture, the sheet an index of
-   * the folder saved beside the workbook, its Diagram column left blank
-   * for the reader to paste the picture into.
-   */
+  /** The drawings saved beside the workbook, one file per entity holding one, in tree order. */
   const drawn = ordered.filter((node) => (node.attributes.drawing ?? '') !== '');
-  const diagrams = {
-    name: 'Diagrams',
-    tables: [
-      filled(
-        [
-          { text: 'Identifier', group: 'Diagrams', narrow: true, width: 'identifier' },
-          { text: 'Designation', group: 'Diagrams', narrow: true, width: 'designation' },
-          { text: 'Title', group: 'Diagrams', width: 'title' },
-          { text: 'File', group: 'Diagrams', width: 'text' },
-          { text: 'Diagram', group: 'Diagrams', width: 'picture' },
-        ],
-        drawn.map((node) => ({ id: node.id, cells: [{ identifier: node.id }, (node.attributes.reference ?? '').trim(), (node.attributes.title ?? '').trim(), diagramFile(node.id), { drawing: node.attributes.drawing, id: node.id }] }))
-      ),
-    ],
-  };
   const files = drawn.map((node) => ({ name: diagramFile(node.id), text: node.attributes.drawing }));
 
-  return { id: 'model', title: 'Model workbook', exports: ['excel'], saves: /** @type {const} */ ('whole'), sections: [project, revisionsSection, messages, relationships, diagrams, ...Object.keys(ENTITY_TYPES).flatMap((code, i) => (code === 'VER' ? [types[i], runsSection] : [types[i]]))], files };
+  return { id: 'model', title: 'Model workbook', exports: ['excel'], saves: /** @type {const} */ ('whole'), sections: [project, revisionsSection, messages, relationships, ...Object.keys(ENTITY_TYPES).flatMap((code, i) => (code === 'VER' ? [types[i], runsSection] : [types[i]]))], files };
 }
 
 export const MODEL_VIEW = { id: 'model', name: 'Model workbook', build: buildModelView };

@@ -123,7 +123,7 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
   deepEqual([...metamodel.matchAll(/src: '([^']+)'/g)].map((match) => match[1]), ['assets/images/metamodel-light.png', 'assets/images/metamodel-dark.png'], 'the metamodel pane draws the two bundled exports and nothing else');
   ok(sources.every(([name, source]) => name === 'drawing-cell' || name === 'views' || name === 'metamodel-pane' || !/el\('img'/.test(source)) && !page.includes('<img'), 'and no other module but the views and the metamodel pane, nor the page, draws a picture');
   const viewPictures = [...readFile('../app/modules/views.js').matchAll(/el\('img', \{ attributes: \{ src: ([^,]+),/g)].map((match) => match[1]);
-  deepEqual(viewPictures, ['dataUrl(held.drawing)', 'dataUrl(spec.figure.drawing)'], 'the view draws a diagram only as an image from a data address, in a table cell or a figure');
+  deepEqual(viewPictures, ['dataUrl(spec.figure.drawing)'], 'the view draws a diagram only as an image from a data address');
   ok(!cell.includes("el('svg'") && !cell.includes("el('object'") && !cell.includes("el('embed'"), 'never as markup in the page');
 }
 

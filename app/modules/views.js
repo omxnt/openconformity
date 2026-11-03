@@ -111,7 +111,6 @@ export function cellText(held, labelOf) {
   if ('outcome' in held) return held.outcome?.outcome ?? '';
   if ('choice' in held) return held.choice;
   if ('choices' in held) return held.choices.join('; ');
-  if ('drawing' in held) return '';
   if ('lines' in held) return held.lines.join('; ');
   return String(held);
 }
@@ -309,7 +308,6 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
       if ('code' in held) return el('td', { className: narrow }, held.code ? rated(el('span', { className: 'tag', text: held.code, attributes: held.title ? { title: held.title } : {} }), held.note) : [empty()]);
       if ('outcome' in held) return el('td', { className: narrow }, held.outcome?.outcome ? rated(outcomeTag(held.outcome), held.note) : [empty()]);
       if ('choice' in held) return el('td', { className: narrow }, [held.choice ? tag(held.choice) : empty()]);
-      if ('drawing' in held) return el('td', { className: narrow }, [el('div', { className: 'view-thumb' }, [el('img', { attributes: { src: dataUrl(held.drawing), alt: `Diagram of ${[held.id, labelOf(held.id)].filter(Boolean).join(' ')}` } })])]);
       if ('choices' in held) return el('td', { className: narrow }, held.choices.length === 0 ? [empty()] : [el('span', { className: 'tags' }, held.choices.map(tag))]);
       if ('lines' in held) {
         const filled = held.lines.some((line) => line.trim() !== '');

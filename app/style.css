@@ -1924,9 +1924,6 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .pane-view .tab-strip { background: var(--layer); }
 .view-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 0 64px; }  /* the table fills the pane edge to edge as the relationship list does, its head band its top edge under the tab row's line */
 .pane-view .section[hidden] { display: none; }
-.data .w-picture { --w: 64em; min-width: var(--w); }
-.data .view-thumb { width: calc(64em - 32px); padding: 8px; background: #ffffff; color-scheme: light; border: 1px solid var(--border-subtle); }  /* a diagram in its cell on the drawing card's white ground, as wide as the column */
-.data .view-thumb img { display: block; max-width: 100%; max-height: 480px; width: auto; height: auto; margin: 0 auto; }  /* the editor's own cap on a diagram's height */
 
 /* Carbon's data table: heads on $layer-accent in $heading-compact-01,
    rows ruled by $border-subtle, cells on the type's compact sizes. A
