@@ -8,10 +8,11 @@ import { el, icon } from './dom.js';
 
 /**
  * The ways into a project, offered from the editor's no-project state,
- * the one place the buttons live.
+ * the one place the buttons live. The one marked primary stands as the
+ * primary button, the others as ghosts.
  */
 export const LANDING_OFFER = [
-  { id: 'new-project', icon: 'i-new-project', label: 'New project' },
+  { id: 'new-project', icon: 'i-new-project', label: 'New project', primary: true },
   { id: 'open', icon: 'i-open-project', label: 'Open project…' },
   { id: 'load-example', icon: 'i-project', label: 'Load example' },
 ];
@@ -35,7 +36,7 @@ export function landing(onAction) {
   for (const offer of LANDING_OFFER) {
     const button = el(
       'button',
-      { className: 'ghost-button ghost-label', attributes: { type: 'button', 'data-action': `landing-${offer.id}` } },
+      { className: offer.primary ? 'form-button button-primary' : 'ghost-button ghost-label', attributes: { type: 'button', 'data-action': `landing-${offer.id}` } },
       [el('span', { text: offer.label }), icon(offer.icon)]
     );
     button.addEventListener('click', () => onAction(offer.id));

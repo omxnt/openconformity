@@ -1529,6 +1529,26 @@ In g100 the subtle border is #525252, Carbon's border-subtle-01 at gray-70, and 
 
 ---
 
+### D-173 The landing and the empty states as Carbon's empty state
+
+`2026-11-03` `graphical`
+
+The landing's title is set in heading-03 over its text in body-01, and New project stands as the one primary button, Open project and Load example beside it as ghosts. An empty state in a pane sets its title in body-compact-02 over its text in label-01.
+
+> *The landing's title stood at the 14-pixel semibold of a field label and read like a note on the first screen a new user sees. Carbon for IBM Products' EmptyState sets its title in heading-03 over body-01 at its default size, and in body-compact-02 over label-01 at its small size, and Carbon's empty state pattern directs the user to a primary action button under the text. New project is the primary since the landing is seen when no project is open, mostly once, every later visit restoring the stored project, so its one strong action is the step into real work, with the example beside it. The order follows F-APP-002's, new, saved, example.*
+
+---
+
+### D-174 Every table as Carbon's data table
+
+`2026-11-03` `graphical`
+
+The relationship pane's lists and a view's sheets follow Carbon's data table. The rows stand on the layer with their text in the secondary colour, the relationship list's row coming to the primary text when pointed at. Cells are padded 16 pixels at the sides, and the head band meets the rows with no rule, a group head keeping the rule over the columns it spans. A view's column keeps its kind's width, the text inside it narrower by the padding.
+
+> *The two tables differed, the relationship list on the pane's background in the primary text, the view's sheet padded 12 pixels with a rule under its head band. Carbon's data table puts its body on $layer in $text-secondary, the hovered row in $text-primary, pads its cells $spacing-05, and draws no rule between the head band and the rows. The view's sheet is kept to it even while which views stay in the beta is open, since the model workbook stays.*
+
+---
+
 ## 3. Undecided
 
 The questions below are raised but not yet decided. Each stays here until it is settled and entered as a decision.

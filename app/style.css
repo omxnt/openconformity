@@ -556,15 +556,20 @@ body {
 .workspace[data-mode="picking"] #splitter-column::after { cursor: default; }
 
 /* Where nothing is yet: what this place holds, and the way to put the
-   first thing in it. Carbon's empty state, at productive scale. */
+   first thing in it. Carbon for IBM Products' empty state: in a pane its
+   small size, the title in body-compact-02 over the text in label-01; on
+   the landing its default size, the title in heading-03 over body-01. */
 .empty-state { padding: 16px; max-width: 36rem; }  /* $spacing-05 */
-.empty-state-title { font-weight: 600; }  /* $heading-compact-01 */
-.empty-state-body { margin-top: 4px; color: var(--text-second); }  /* $spacing-02 */
+.empty-state-title { font-size: 16px; line-height: 1.375; letter-spacing: 0; }  /* $body-compact-02 */
+.empty-state-body { margin-top: 8px; font-size: 12px; line-height: 1.33333; letter-spacing: 0.32px; color: var(--text-second); }  /* $spacing-03, $label-01 */
 .empty-state .ghost-button { margin-top: 16px; height: 32px; }  /* $spacing-05 */
-.landing .empty-state-body { margin-top: 12px; line-height: 1.42857; text-wrap: pretty; }  /* $spacing-04, $body-01 */
+.landing .empty-state-title { font-size: 20px; line-height: 1.4; }  /* $heading-03 */
+.landing .empty-state-body { margin-top: 12px; font-size: 14px; line-height: 1.42857; letter-spacing: 0.16px; text-wrap: pretty; }  /* $spacing-04, $body-01 */
 .landing .empty-state-body + .empty-state-body { margin-top: 12px; }
 .landing .empty-state-body a { color: var(--link); }
 .landing .ghost-button { margin-top: 24px; }  /* $spacing-06 */
+/* The landing's one primary action, Carbon's primary button with its icon at the end, beside the others as ghosts. */
+.landing .form-button { display: inline-flex; align-items: center; gap: 32px; margin-top: 24px; }  /* $spacing-07 before the icon, $spacing-06 */
 
 /* ---------- Toolbar ---------- */
 
@@ -1304,6 +1309,8 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
   height: 32px;             /* Carbon data table sm */
   padding: 0 16px;          /* $spacing-05 */
   border-bottom: 1px solid var(--border-subtle);
+  background: var(--layer);  /* Carbon data table: the rows on the layer, the text secondary until the row is pointed at */
+  color: var(--text-second);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1314,7 +1321,7 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .table th.fill { width: auto; }  /* the column that takes what is left when the pane is wider than the table */
 .table tbody tr { cursor: pointer; }
 .table tbody tr:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.table tbody tr:hover td { background: var(--hover); }
+.table tbody tr:hover td { background: var(--hover); color: var(--text); }
 .table .shrink { padding: 0 8px; overflow: visible; }  /* $spacing-03; the cell holds a button alone, so its tooltip may hang out */
 .rel-label { color: var(--text-second); }
 .th-sort:hover { color: var(--text); }
@@ -1418,7 +1425,7 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
   padding: 8px 16px;        /* $spacing-03, $spacing-05 */
 }
 .table tr.receded { opacity: 0.25; }
-.table tr.receded:hover td { background: none; }
+.table tr.receded:hover td { background: var(--layer); color: var(--text-second); }
 .pending-choice {
   font-size: 12px;          /* $label-01 */
   letter-spacing: 0.32px;
@@ -1892,7 +1899,7 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .view-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 0 64px; }  /* the table fills the pane edge to edge as the relationship list does, its head band its top edge under the tab row's line */
 .pane-view .section[hidden] { display: none; }
 .data .w-picture { --w: 64em; min-width: var(--w); }
-.data .view-thumb { width: calc(64em - 24px); padding: 8px; background: #ffffff; color-scheme: light; border: 1px solid var(--border-subtle); }  /* a diagram in its cell on the drawing card's white ground, as wide as the column */
+.data .view-thumb { width: calc(64em - 32px); padding: 8px; background: #ffffff; color-scheme: light; border: 1px solid var(--border-subtle); }  /* a diagram in its cell on the drawing card's white ground, as wide as the column */
 .data .view-thumb img { display: block; max-width: 100%; max-height: 480px; width: auto; height: auto; margin: 0 auto; }  /* the editor's own cap on a diagram's height */
 
 /* Carbon's data table: heads on $layer-accent in $heading-compact-01,
@@ -1901,16 +1908,16 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
    its columns with a strong rule beneath it and its edges ruled down
    through the head and, faintly, the body. */
 .data { border-collapse: collapse; width: auto; background: var(--layer); font-size: 14px; }  /* a static table: every column at its content's width, prose at a fixed reading width, the table as wide as its columns and no wider, ending before the pane's edge or scrolling past it, never reshaped by the window */
-.data th { text-align: left; font-weight: 600; background: var(--layer-accent); padding: 8px 12px; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; vertical-align: bottom; }
+.data th { text-align: left; font-weight: 600; background: var(--layer-accent); padding: 8px 16px; white-space: nowrap; vertical-align: bottom; }  /* Carbon data table: $spacing-05 in, the head band meeting the rows with no rule */
 .data th small { display: block; font-weight: 400; color: var(--text-second); }
 .data th.group { text-align: center; vertical-align: middle; border-bottom: 1px solid var(--border-subtle); }
 .data th[rowspan] { vertical-align: middle; }  /* a name reaching up over levels it lacks sits in the middle of them */
 .data th.group-first, .data td.group-first { border-left: 1px solid var(--border-subtle); }
 .data th.group-last, .data td.group-last { border-right: 1px solid var(--border-subtle); }
-.data th.sortable { position: relative; padding-right: 32px; cursor: pointer; user-select: none; }  /* the arrow's room reserved from the start, so sorting widens nothing */
+.data th.sortable { position: relative; padding-right: 40px; cursor: pointer; user-select: none; }  /* the arrow's room reserved from the start, so sorting widens nothing */
 .data th.sortable:hover { background: var(--hover); }
-.data th .sort { position: absolute; right: 12px; bottom: 9px; width: 16px; height: 16px; }
-.data td { padding: 8px 12px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+.data th .sort { position: absolute; right: 16px; bottom: 9px; width: 16px; height: 16px; }
+.data td { padding: 8px 16px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; color: var(--text-second); }  /* Carbon data table: $spacing-05 in, the text secondary */
 .data td.wide p { width: 40ch; }  /* prose wraps at a fixed reading width, where a column has no kind of its own */
 /* The width a column takes by what it is expected to hold, the same kind
    the same width in every view, fixed: what is longer wraps inside it, the
@@ -1932,15 +1939,15 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .pane-view .data th { box-sizing: border-box; width: var(--w); }  /* a column's head at its kind's width, the name wrapping inside it */
 .pane-view .data th > span { white-space: normal; }
 .data td.w-mark p, .data td.w-identifier p, .data td.w-date p, .data td.w-number p, .data td.w-tag p { white-space: nowrap; }  /* one-line values, which the width is set to hold */
-.data td.w-link p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(20em - 24px); }
+.data td.w-link p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(20em - 32px); }
 /* The text that runs on wraps at the column's width, the width set on the
    text itself so the table can neither squeeze the column nor stretch it. */
-.data td.w-designation p { width: calc(10em - 24px); overflow-wrap: anywhere; }
-.data td.w-reference p { width: calc(15em - 24px); overflow-wrap: anywhere; }
-.data td.w-text p { width: calc(14em - 24px); overflow-wrap: anywhere; }
-.data td.w-title p { width: calc(22em - 24px); overflow-wrap: anywhere; }
-.data td.w-prose p { width: calc(34em - 24px); overflow-wrap: anywhere; }
-.data td.w-value p { width: calc(44em - 24px); overflow-wrap: anywhere; }
+.data td.w-designation p { width: calc(10em - 32px); overflow-wrap: anywhere; }
+.data td.w-reference p { width: calc(15em - 32px); overflow-wrap: anywhere; }
+.data td.w-text p { width: calc(14em - 32px); overflow-wrap: anywhere; }
+.data td.w-title p { width: calc(22em - 32px); overflow-wrap: anywhere; }
+.data td.w-prose p { width: calc(34em - 32px); overflow-wrap: anywhere; }
+.data td.w-value p { width: calc(44em - 32px); overflow-wrap: anywhere; }
 .data td p { margin: 0; white-space: pre-wrap; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.28572; letter-spacing: 0.16px; }  /* $body-compact-01 */
 .data td .cell-note .tag { margin-right: 8px; vertical-align: 1px; }
 .data th.narrow, .data td.narrow { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
@@ -1955,7 +1962,7 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 .data .entity + .entity { margin-top: 4px; }
 .data .entity .icon { width: 16px; height: 16px; flex: none; }
 .data .entity .entity-title { color: var(--link); }
-.data td.w-prose .entity { width: calc(34em - 24px); align-items: flex-start; white-space: normal; }  /* an entity in a list column, its label wrapping under itself beside the glyph and identifier */
+.data td.w-prose .entity { width: calc(34em - 32px); align-items: flex-start; white-space: normal; }  /* an entity in a list column, its label wrapping under itself beside the glyph and identifier */
 .data td.w-prose .entity .icon { margin-top: 1px; }
 .data td.w-prose .entity .mono { flex: none; white-space: nowrap; }
 /* A block of a view, as a safety function in its specification: the
