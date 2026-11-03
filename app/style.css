@@ -1981,10 +1981,10 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 
 /* An entity in a cell as the app shows one, on one line: the glyph
    tinted by pillar, the identifier in mono, the title as the link. */
-.data .entity { display: flex; align-items: center; gap: 8px; min-height: 18px; line-height: 18px; white-space: nowrap; color: var(--text); text-decoration: none; }  /* the height of a line of body text, so a list of entities keeps step with its fields */
+.data .entity { display: flex; align-items: center; gap: 8px; min-height: 18px; line-height: 18px; white-space: nowrap; color: var(--text); }  /* the height of a line of body text, so a list of entities keeps step with its fields */
 .data .entity + .entity { margin-top: 4px; }
 .data .entity .icon { width: 16px; height: 16px; flex: none; }
-.data .entity .entity-title { color: var(--link); }
+.data .entity a { color: var(--text); text-decoration: none; margin: 0 -4px; padding: 0 4px; border-radius: 2px; cursor: pointer; }  /* the identifier is the way to the editor, a clickable object as a tree row or a graph card is, not a link */
 .data td.w-prose .entity { width: calc(34em - 32px); align-items: flex-start; white-space: normal; }  /* an entity in a list column, its label wrapping under itself beside the glyph and identifier */
 .data td.w-prose .entity .icon { margin-top: 1px; }
 .data td.w-prose .entity .mono { flex: none; white-space: nowrap; }
@@ -2014,6 +2014,6 @@ button.tag-trigger:focus-visible { outline: 2px solid var(--focus); outline-offs
 /* In a view each entity keeps to one line, a little apart from the next
    in the same cell. */
 .pane-view .data .entity + .entity, .pane-view .data td p + p { margin-top: 6px; }  /* a line per entity in every column of a list, the identifiers and their fields level */
-.data .entity:hover .entity-title { text-decoration: underline; }
-.data .entity:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.data .entity a:hover { background: var(--hover); }
+.data .entity a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .data .entity.gone { color: var(--text-helper); }

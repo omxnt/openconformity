@@ -263,23 +263,19 @@ export function createViewsPane({ store, overlay, workspace, pane, head, body, o
     const node = /** @type {import('./model.js').Entity|undefined} */ (store.model().nodes.get(id));
     if (!node) return el('span', { className: 'entity gone' }, [el('span', { className: 'mono', text: id })]);
     const type = ENTITY_TYPES[node.type];
-    const link = el('a', { className: 'entity', attributes: { href: `#${id}`, title: type.name } }, [
-      icon(TYPE_ICONS[node.type], type.pillar),
-      el('span', { className: 'mono', text: id }),
-      el('span', { className: 'entity-title', text: entityLabel(node) }),
-    ]);
+    const link = el('a', { className: 'mono', text: id, attributes: { href: `#${id}`, title: type.name } });
     link.addEventListener('click', (event) => {
       event.preventDefault();
       onSelect(id);
     });
-    return link;
+    return el('span', { className: 'entity' }, [icon(TYPE_ICONS[node.type], type.pillar), link, el('span', { className: 'entity-title', text: entityLabel(node) })]);
   }
 
-  /** An entity by its glyph and identifier alone, a way to the editor like any entity in a view. */
+  /** An entity by its glyph and identifier alone, the identifier a way to the editor like any entity in a view. */
   function identifierRow(id) {
-    const link = entityRow(id);
-    link.querySelector('.entity-title')?.remove();
-    return link;
+    const row = entityRow(id);
+    row.querySelector('.entity-title')?.remove();
+    return row;
   }
 
   const empty = () => el('span', { className: 'empty', text: '–' });
