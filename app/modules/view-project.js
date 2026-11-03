@@ -1,7 +1,8 @@
 /**
  * The project and its revisions as the sheets a view opens with: the
  * project as field and value without its revisions, and the revisions
- * as a sheet of their own, numbered where the editor numbers them. The
+ * as a sheet of their own, numbered where the editor numbers them, each
+ * sheet's columns under the tab's name, so a sheet carries its name. The
  * model workbook and the risk assessment both open with these. A pure
  * function of the model.
  */
@@ -46,7 +47,7 @@ export function projectSections(model) {
       {
         spec: true,
         sortable: false,
-        columns: [{ text: 'Field', width: 'text' }, { text: 'Value', width: 'value' }],
+        columns: [{ text: 'Field', group: 'Project', width: 'text' }, { text: 'Value', group: 'Project', width: 'value' }],
         rows: [
           { id: null, cells: ['Name', model.name] },
           ...definitions.filter((definition) => definition.kind !== 'table').map((definition) => ({ id: null, cells: [definition.name, valueCell(definition, model.attributes[definition.key])] })),
@@ -54,7 +55,7 @@ export function projectSections(model) {
       },
     ],
   };
-  const sheet = sheetOf(revisions);
+  const sheet = sheetOf(revisions, revisions.name);
   const revisionsSection = {
     name: revisions.name,
     tables: [filled(sheet.columns, sheet.rowsOf(model.attributes[revisions.key]).map((cells) => ({ id: null, cells })))],

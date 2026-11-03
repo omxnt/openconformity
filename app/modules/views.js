@@ -111,7 +111,7 @@ export function cellText(held, labelOf) {
   if ('outcome' in held) return held.outcome?.outcome ?? '';
   if ('choice' in held) return held.choice;
   if ('choices' in held) return held.choices.join('; ');
-  if ('drawing' in held) return held.id ?? '';
+  if ('drawing' in held) return '';
   if ('lines' in held) return held.lines.join('; ');
   return String(held);
 }
@@ -176,12 +176,12 @@ export function sectionMarkdown(built, section, labelOf, subtitle = '') {
  * named for the section, or its register where it carries one, each
  * cell as the exports write it. A view saved whole whose sheets come
  * from its first section alone gives that section's sheet only.
- * @param {{ wholeSheets?: 'first', sections: Array<{ name: string, files?: boolean, tables: Array<{ columns: Array<*>, rows: Array<{ cells: Array<*> }> }>, register?: { columns: Array<*>, rows: Array<{ cells: Array<*> }> } }> }} built
+ * @param {{ wholeSheets?: 'first', sections: Array<{ name: string, tables: Array<{ columns: Array<*>, rows: Array<{ cells: Array<*> }> }>, register?: { columns: Array<*>, rows: Array<{ cells: Array<*> }> } }> }} built
  * @param {(id: string) => string} labelOf
  * @returns {Array<import('./xlsx.js').Sheet>}
  */
 export function viewSheets(built, labelOf) {
-  const sections = (built.wholeSheets === 'first' ? built.sections.slice(0, 1) : built.sections).filter((section) => !section.files);
+  const sections = built.wholeSheets === 'first' ? built.sections.slice(0, 1) : built.sections;
   return sections.flatMap((section) =>
     (section.register ? [section.register] : section.tables).map((table) => {
       const columns = table.columns.map(asColumn);

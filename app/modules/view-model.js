@@ -10,9 +10,10 @@
  * Where an entity is filed is not written, folders being filing and not
  * model content. The messages are one row each as the Messages tab has
  * them, the relationships one row each, source, label and target, under
- * one head row, and the diagrams not a sheet but the folder of drawings
- * the export saves beside the workbook, named by identifier. A pure
- * function of the model.
+ * one head row, and the diagrams a sheet naming each drawing's file in
+ * the folder the export saves beside the workbook. Every sheet's columns
+ * stand under a name, the editor's tab or the sheet's own, so a sheet
+ * carries its name. A pure function of the model.
  */
 
 import { ENTITY_TYPES, RELATIONSHIP_TYPES } from './metamodel.js';
@@ -20,7 +21,6 @@ import { childrenOf } from './model.js';
 import { projectSections, sheetOf, filled } from './view-project.js';
 import { isRating, ratingColumns, ratingCells } from './view-risk.js';
 import { findings } from './records.js';
-import { entityLabel } from './queries.js';
 import { typeColumns } from './type-columns.js';
 
 /**
@@ -115,9 +115,9 @@ export function buildModelView(model) {
     tables: [
       filled(
         [
-          { text: 'Source', narrow: true, width: 'identifier' },
-          { text: 'Relationship', width: 'text' },
-          { text: 'Target', narrow: true, width: 'identifier' },
+          { text: 'Source', group: 'Relationships', narrow: true, width: 'identifier' },
+          { text: 'Relationship', group: 'Relationships', width: 'text' },
+          { text: 'Target', group: 'Relationships', narrow: true, width: 'identifier' },
         ],
         [...model.relationships.values()].map((relationship) => ({
           id: null,
@@ -133,9 +133,9 @@ export function buildModelView(model) {
     tables: [
       filled(
         [
-          { text: 'Identifier', narrow: true, width: 'identifier' },
-          { text: 'Concerns', narrow: true, width: 'identifier' },
-          { text: 'Message', width: 'prose' },
+          { text: 'Identifier', group: 'Messages', narrow: true, width: 'identifier' },
+          { text: 'Concerns', group: 'Messages', narrow: true, width: 'identifier' },
+          { text: 'Message', group: 'Messages', width: 'prose' },
         ],
         findings(model).map((finding) => ({ id: finding.id, cells: [{ identifier: finding.id }, { identifier: finding.entry.id }, finding.text] }))
       ),
@@ -143,24 +143,24 @@ export function buildModelView(model) {
   };
 
   /**
-   * The diagrams, after the relationships: not a sheet but the folder saved beside the
-   * workbook, a table like every other tab, a row per drawing in tree
-   * order, its entity, its file and the picture, so the view shows what
-   * the export holds.
+   * The diagrams, after the relationships: a row per drawing in tree
+   * order, its entity, its file and the picture, the sheet an index of
+   * the folder saved beside the workbook, its Diagram column left blank
+   * for the reader to paste the picture into.
    */
   const drawn = ordered.filter((node) => (node.attributes.drawing ?? '') !== '');
   const diagrams = {
     name: 'Diagrams',
-    files: true,
     tables: [
       filled(
         [
-          { text: 'Identifier', narrow: true, width: 'identifier' },
-          { text: 'Title', width: 'title' },
-          { text: 'File', width: 'text' },
-          { text: 'Diagram', width: 'picture' },
+          { text: 'Identifier', group: 'Diagrams', narrow: true, width: 'identifier' },
+          { text: 'Designation', group: 'Diagrams', narrow: true, width: 'designation' },
+          { text: 'Title', group: 'Diagrams', width: 'title' },
+          { text: 'File', group: 'Diagrams', width: 'text' },
+          { text: 'Diagram', group: 'Diagrams', width: 'picture' },
         ],
-        drawn.map((node) => ({ id: node.id, cells: [{ identifier: node.id }, entityLabel(node), diagramFile(node.id), { drawing: node.attributes.drawing, id: node.id }] }))
+        drawn.map((node) => ({ id: node.id, cells: [{ identifier: node.id }, (node.attributes.reference ?? '').trim(), (node.attributes.title ?? '').trim(), diagramFile(node.id), { drawing: node.attributes.drawing, id: node.id }] }))
       ),
     ],
   };
