@@ -34,17 +34,17 @@ This document describes how the software in `app/` is built. It names the princi
 
 ### 2.2 Layers
 
-The modules fall into seven layers. An import points down to a lower layer or stays within its own layer, never up. On 27 September 2026 no import pointed up and no import formed a cycle.
+The modules fall into seven layers. An import points down to a lower layer or stays within its own layer, never up. On 4 November 2026 no import pointed up and no import formed a cycle.
 
 | No. | Layer | Touches the page | Modules | Lines |
 |---|---|---|---|---|
-| 1 | Definitions | No | metamodel, attributes, risk, icons, version, platform, text, library data, example | 7,087 |
-| 2 | Model and rules | No | model, validator, files, history, queries, relate, records, project, fields, drawing, view-risk, view-safety, view-registry, xlsx, zip, library index | 3,480 |
-| 3 | State | No | store, retention | 1,089 |
-| 4 | Page parts | Yes | dom, overlay, dialog, menu, split, columns, multiselect, pane, rating, rating-cell, table-control, drawing-cell, drawing-editor, landing, about | 2,295 |
-| 5 | Panes | Yes | shell, navigator, editor, relationships, graph, library, views, metamodel-pane | 4,298 |
-| 6 | Coordination | Yes | flows, actions | 1,325 |
-| 7 | Wiring | Yes | app | 183 |
+| 1 | Definitions | No | metamodel, attributes, risk, icons, version, platform, text, library data, example | 10,842 |
+| 2 | Model and rules | No | model, validator, files, history, queries, relate, records, project, fields, drawing, type-columns, view-risk, view-safety, view-model, view-project, view-registry, xlsx, zip, library index | 4,187 |
+| 3 | State | No | store, retention | 1,324 |
+| 4 | Page parts | Yes | dom, overlay, dialog, menu, split, multiselect, pane, rating, rating-cell, table-control, drawing-cell, drawing-editor, landing, about, shortcuts | 2,865 |
+| 5 | Panes | Yes | shell, navigator, editor, relationships, graph, library, views, metamodel-pane | 4,802 |
+| 6 | Coordination | Yes | flows, actions | 1,718 |
+| 7 | Wiring | Yes | app | 225 |
 
 Most of the first layer is data. The library and the example are about 6,000 lines of it, each a copy of its source in `sources/`.
 
@@ -96,6 +96,7 @@ Most of the first layer is data. The library and the example are about 6,000 lin
 | `drawing-editor.js` | 4 | The draw.io session, the consent and the surface over the workspace |
 | `landing.js` | 4 | The editor pane while no project is open |
 | `about.js` | 4 | The About dialog's content |
+| `shortcuts.js` | 4 | The Shortcuts dialog's content, one accordion item per place of `specs/shortcuts.md` |
 | `shell.js` | 5 | The shell bar, its menus, the notices, the status bar and the rows of panes |
 | `navigator.js` | 5 | The tree, its toolbar, drag and drop, and its keys |
 | `editor.js` | 5 | The attributes of the selection, view-only until Edit and applied on Save |
