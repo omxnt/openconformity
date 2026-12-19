@@ -2,6 +2,19 @@
 
 Every release of openconformity is recorded here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-19
+
+The first release. The project file format and the software behind it are the ones the betas settled, and from here a change to the file bumps the schema version and migrates.
+
+### Changed
+
+- The Beta tag is gone from the shell bar, and About names the version alone.
+- The way back to a view, kept after an entity is opened from a report, stands while the entity is looked at or edited and goes when a picking, the library or the metamodel opens. Its button carries an arrow.
+
+### Fixed
+
+- The project model workbook and the safety function specification showed the project's designation, description or notes in an entity's cell where the entity's own field was empty. An empty field stays empty. (#101)
+
 ## [1.0.0-beta.6] - 2026-11-03
 
 The views as fitted tables, the project model workbook with its diagrams, and a window that shrinks with the panes.
@@ -191,9 +204,10 @@ The first public beta, open to everyone at app.openconformity.org.
 - Projects saved as local files, with the work kept in the browser between sessions.
 - Undo and redo throughout.
 
+[1.0.0]: https://github.com/omxnt/openconformity/compare/v1.0.0-beta.6...v1.0.0
+[1.0.0-beta.6]: https://github.com/omxnt/openconformity/compare/v1.0.0-beta.5...v1.0.0-beta.6
+[1.0.0-beta.5]: https://github.com/omxnt/openconformity/compare/v1.0.0-beta.4...v1.0.0-beta.5
+[1.0.0-beta.4]: https://github.com/omxnt/openconformity/compare/v1.0.0-beta.3...v1.0.0-beta.4
 [1.0.0-beta.3]: https://github.com/omxnt/openconformity/compare/v1.0.0-beta.2...v1.0.0-beta.3
 [1.0.0-beta.2]: https://github.com/omxnt/openconformity/compare/v1.0.0-beta.1...v1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/omxnt/openconformity/releases/tag/v1.0.0-beta.1
-[1.0.0-beta.4]: https://github.com/omxnt/openconformity/compare/v1.0.0-beta.3...v1.0.0-beta.4
-[1.0.0-beta.5]: https://github.com/omxnt/openconformity/compare/v1.0.0-beta.4...v1.0.0-beta.5
-[1.0.0-beta.6]: https://github.com/omxnt/openconformity/compare/v1.0.0-beta.5...v1.0.0-beta.6
