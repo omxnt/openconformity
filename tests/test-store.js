@@ -738,6 +738,18 @@ async function restored(retention, storage = fakeStorage(), session = null) {
   equal(store.viewReturn()?.rowId, 'SCN-002', 'selecting the row the user came from keeps the way back');
   store.select('SCN-001');
   equal(store.viewReturn(), null, 'selecting another entity drops it');
+  store.setViewReturn({ id: 'risk', name: 'Risk assessment report', section: 2, rowId: 'SCN-001' });
+  store.beginPicking('SCN-001');
+  equal(store.viewReturn(), null, 'a picking opening drops it');
+  store.endPicking();
+  store.setViewReturn({ id: 'risk', name: 'Risk assessment report', section: 2, rowId: 'SCN-001' });
+  store.setLibraryOpen(true);
+  equal(store.viewReturn(), null, 'the library opening drops it');
+  store.setLibraryOpen(false);
+  store.setViewReturn({ id: 'risk', name: 'Risk assessment report', section: 2, rowId: 'SCN-001' });
+  store.openMetamodel();
+  equal(store.viewReturn(), null, 'the metamodel opening drops it, so the way back stands only while the user looks at or edits the entity the view handed over');
+  store.closeMetamodel();
   store.openView('risk', 1);
   store.replaceProject(createModel());
   equal(store.view(), null, 'another project opens with no view');

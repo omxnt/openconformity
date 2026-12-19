@@ -724,6 +724,7 @@ export function createStore({ storage, session = null, retention = memoryRetenti
       const subject = nodeOf(model, subjectId);
       if (!subject || subject.kind !== 'entity') return;
       picker = { subject: subjectId, picks: [] };
+      viewReturn = null;
       pickingOpenedRelationships = relationshipsCollapsed;
       // Messages serves nothing under a picking, so a picking begun on it opens on the graph.
       if (relationshipView === 'messages') relationshipView = 'graph';
@@ -970,6 +971,7 @@ export function createStore({ storage, session = null, retention = memoryRetenti
     openMetamodel() {
       if (metamodelOpen || (projectOpen && openView !== null)) return;
       metamodelOpen = true;
+      viewReturn = null;
       notify();
     },
 
@@ -991,7 +993,9 @@ export function createStore({ storage, session = null, retention = memoryRetenti
 
     /**
      * Record, or clear, the way back to a view. Selecting another entity
-     * clears it too.
+     * clears it too, as does a picking, the library or the metamodel
+     * opening, so the way back stands only while the user looks at or
+     * edits the entity the view handed over.
      * @param {{ id: string, name: string, section: number, rowId: string }|null} value
      */
     setViewReturn(value) {
@@ -1075,7 +1079,7 @@ export function createStore({ storage, session = null, retention = memoryRetenti
       if (open === libraryOpen && next === librarySource) return;
       libraryOpen = open;
       librarySource = next;
-      if (open) openNavigator();
+      if (open) { viewReturn = null; openNavigator(); }
       notify();
     },
 

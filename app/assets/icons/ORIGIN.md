@@ -63,6 +63,7 @@ License: Apache License 2.0, see LICENSE.txt.
 | `i-remove-relationship` | `unlink` | 32 | `unlink.svg` |
 | `i-edit` | `edit` | 32 | `edit.svg` |
 | `i-delete` | `trash-can` | 32 | `trash-can.svg` |
+| `i-arrow-left` | `arrow--left` | 16 | `arrow--left.svg` |
 | `i-move-up` | `arrow--up` | 16 | `arrow--up.svg` |
 | `i-move-down` | `arrow--down` | 16 | `arrow--down.svg` |
 | `i-cut` | `cut` | 32 | `cut.svg` |

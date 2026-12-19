@@ -785,7 +785,11 @@ export function createEditor({
     const back = store.viewReturn();
     const actions = [headEdit('Edit entity', 'Edit entity', beginEdit)];
     actions[0].disabled = store.mode() !== null;
-    if (back !== null && back.rowId === node.id) actions.unshift(headButton(`Back to ${back.name}`, onReturn));
+    if (back !== null && back.rowId === node.id) {
+      const button = headButton(`Back to ${back.name}`, onReturn, 'i-arrow-left');
+      button.disabled = store.mode() !== null;
+      actions.unshift(button);
+    }
     renderHead(node, actions);
     mount(node.id, node.type, node.attributes, false);
   }
