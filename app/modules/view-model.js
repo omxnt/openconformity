@@ -23,6 +23,7 @@ import { projectSections, sheetOf, filled } from './view-project.js';
 import { isRating, ratingColumns, ratingCells } from './view-risk.js';
 import { findings } from './records.js';
 import { typeColumns } from './type-columns.js';
+import { projectReads } from './fields.js';
 
 /**
  * A type's name as a tab names its list: the name with its first word
@@ -50,7 +51,7 @@ export function buildModelView(model) {
     }
   };
   walk(null);
-  const values = (held) => ({ ...model.attributes, ...held.attributes });
+  const values = (held) => ({ ...projectReads(held.type, model.attributes), ...held.attributes });
   /** Where an entity's diagram stands beside the workbook, named by its identifier. */
   const diagramFile = (id) => `diagrams/${id}.svg`;
   /** A record of entities stands as the identifiers alone, a line each, as every reference in the workbook does, the far type's own tab holding the rest. */

@@ -6,10 +6,28 @@
  * here touches the page.
  */
 
-import { isOutcome, isRationale, isParameter } from './attributes.js';
+import { isOutcome, isRationale, isParameter, attributesFor, groupsOf } from './attributes.js';
 import { estimate, levelTone } from './risk.js';
 import { ENTITY_TYPES } from './metamodel.js';
 import { listed } from './text.js';
+
+/**
+ * What a type reads from the project: the project's value of every key
+ * a group of the type waits on without the type defining it, so the
+ * groups waiting on the project's choice stand or fall by it wherever
+ * the type's values are read.
+ * @param {string} code
+ * @param {Object<string, string>} attributes  the project's
+ * @returns {Object<string, string>}
+ */
+export function projectReads(code, attributes) {
+  const own = new Set(attributesFor(code).map((definition) => definition.key));
+  return Object.fromEntries(
+    groupsOf(code)
+      .filter((group) => group.when && !own.has(group.when.key))
+      .map((group) => [group.when.key, attributes[group.when.key] ?? ''])
+  );
+}
 
 /**
  * Whether a draft differs from the entity it edits: a defined key whose

@@ -11,6 +11,7 @@
 import { ATTRIBUTES, attributesFor, groupsOf, isOutcome, leaderOf, groupShown } from './attributes.js';
 import { ENTITY_TYPES } from './metamodel.js';
 import { plural } from './text.js';
+import { projectReads } from './fields.js';
 
 /**
  * What saving the project with these values removes: for every
@@ -67,7 +68,7 @@ export function hiddenContent(model) {
   const held = new Map();
   for (const node of model.nodes.values()) {
     if (node.kind !== 'entity') continue;
-    const values = { ...model.attributes, ...node.attributes };
+    const values = { ...projectReads(node.type, model.attributes), ...node.attributes };
     const keys = new Set();
     const under = new Set();
     for (const group of groupsOf(node.type)) {

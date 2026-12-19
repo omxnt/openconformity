@@ -11,6 +11,7 @@ import { buildRiskView, ratingColumns, ratingCells, RISK_VIEW } from '../app/mod
 import { buildSafetyView, specifiedFields } from '../app/modules/view-safety.js';
 import { buildModelView, listed } from '../app/modules/view-model.js';
 import { typeColumns, sheetWidth } from '../app/modules/type-columns.js';
+import { projectReads } from '../app/modules/fields.js';
 import { ENTITY_TYPES, RELATIONSHIP_TYPES } from '../app/modules/metamodel.js';
 import { ATTRIBUTES } from '../app/modules/attributes.js';
 import { asColumn, columnText, cellText, exportText, viewSheets, savedPart, sortRows, groupEdges, savedLine, latestRevision } from '../app/modules/views.js';
@@ -281,6 +282,27 @@ deepEqual(groupEdges(['A', { text: 'b', group: 'G' }, { text: 'c', group: 'G' },
   const hazardSheet = viewSheets(view, wholeLabel).find((sheet) => sheet.name === 'Single hazards');
   deepEqual(['Identifier', 'Designation', 'Title', 'Description'].map((header) => hazardSheet.widths[hazardSheet.headers.indexOf(header)]), [sheetWidth('identifier'), sheetWidth('designation'), sheetWidth('title'), sheetWidth('prose')], "a sheet's columns take the widths of the page's, derived from the same kinds");
   deepEqual([sheetWidth('identifier'), sheetWidth('title'), sheetWidth('prose')], [20, 44, 68], 'the page\'s pixels over the seven an Excel character takes');
+}
+
+// --- V-TST-218 An empty field stays empty beside the project's (F-VIE-001, F-VIE-004, F-VIE-005) ---
+
+{
+  const held = loadProject(EXAMPLE_PROJECT).model;
+  held.attributes.description = 'The project, not the entity.';
+  held.attributes.notes = 'The project, not the entity.';
+  for (const id of ['HAZ-001', 'SAF-001']) for (const key of ['description', 'notes', 'reference']) delete held.nodes.get(id).attributes[key];
+  const heldLabel = (id) => entityLabel(held.nodes.get(id));
+  const workbook = buildModelView(held);
+  const hazards = workbook.sections.find((section) => section.name === listed('HAZ')).tables[0];
+  const hazardColumns = hazards.columns.map(columnText);
+  const hazard = hazards.rows.find((row) => row.id === 'HAZ-001').cells.map((cell) => exportText(cell, heldLabel));
+  deepEqual(['Designation', 'Description', 'Notes'].map((name) => hazard[hazardColumns.indexOf(name)]), ['', '', ''], 'the workbook shows an empty designation, description and notes for the hazard whose fields are empty, not the project\'s');
+  const concept = buildSafetyView(held).sections[2].tables[0];
+  const conceptColumns = concept.columns.map(columnText);
+  const saf = concept.rows.find((row) => row.id === 'SAF-001').cells.map((cell) => exportText(cell, heldLabel));
+  deepEqual(['Designation', 'Description', 'Notes'].map((name) => saf[conceptColumns.indexOf(name)]), ['', '', ''], 'and so does the safety concept for the function');
+  deepEqual([projectReads('SCN', held.attributes), projectReads('SAF', held.attributes), projectReads('HAZ', held.attributes)], [{ estimationMethod: 'Risk matrix (ISO/TR 14121-2:2012, 6.2.2)' }, {}, {}], 'what a type reads from the project is the choice its groups wait on, the method for a scenario and nothing for a function, which carries its own standard, or a hazard');
+  deepEqual([hazard[hazardColumns.indexOf('Identifier')], saf[conceptColumns.indexOf('Identifier')]], ['HAZ-001', 'SAF-001'], 'the rows are the ones with the fields cleared');
 }
 
 // --- V-TST-184 A saved view names what wrote it (F-VIE-001) -------------------

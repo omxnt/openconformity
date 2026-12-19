@@ -27,7 +27,7 @@
 import { ATTRIBUTES, groupShown } from './attributes.js';
 import { ENTITY_TYPES } from './metamodel.js';
 import { relatedIds } from './queries.js';
-import { tableRows, numbered } from './fields.js';
+import { tableRows, numbered, projectReads } from './fields.js';
 import { typeColumns, valueCell, widthOf } from './type-columns.js';
 import { projectSections } from './view-project.js';
 
@@ -68,7 +68,7 @@ export function buildSafetyView(model) {
   const roots = all.filter((saf) => !partOf.has(saf.id));
   const ordered = roots.flatMap((root) => tree(root));
   const entity = (id) => /** @type {import('./model.js').Entity|undefined} */ (model.nodes.get(id));
-  const values = (held) => ({ ...model.attributes, ...held.attributes });
+  const values = (held) => ({ ...projectReads(held.type, model.attributes), ...held.attributes });
   const unique = (ids) => [...new Set(ids)].sort();
   const text = (held, key) => (held?.attributes[key] ?? '').trim();
 

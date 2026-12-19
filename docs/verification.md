@@ -257,6 +257,7 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | V-TST-162 | Headless | [test-views.js](../tests/test-views.js) | Saved as an Excel workbook |
 | V-TST-163 | Headless | [test-views.js](../tests/test-views.js) | The safety function specification over the example |
 | V-TST-212 | Headless | [test-views.js](../tests/test-views.js) | The model workbook over the example |
+| V-TST-218 | Headless | [test-views.js](../tests/test-views.js) | An empty field stays empty beside the project's |
 | V-TST-184 | Headless | [test-views.js](../tests/test-views.js) | A saved view names what wrote it |
 | V-TST-164 | Headless | [test-xlsx.js](../tests/test-xlsx.js) | The text as XML takes it |
 | V-TST-165 | Headless | [test-xlsx.js](../tests/test-xlsx.js) | The names Excel accepts |
@@ -453,11 +454,11 @@ Chapters 2 and 3 shall be generated from the sources of 1.4 by `tests/generate-v
 | F-MOD-010 | Library import | V-TST-201, V-TST-203, V-TST-057, V-TST-059, V-TST-180, V-TST-070, V-TST-071, V-TST-072, V-TST-207, V-TST-205, V-TST-215, V-DEM-018, V-DEM-023, V-DEM-024, V-DEM-027 | Partly |
 | F-MOD-011 | Record of related measures | V-TST-028, V-TST-051, V-TST-109, V-TST-110, V-TST-111, V-TST-112, V-DEM-028 | Partly |
 | F-MOD-012 | Bulk edit | V-TST-198, V-TST-196, V-DEM-021 | Partly |
-| F-VIE-001 | Model views | V-TST-201, V-TST-054, V-INS-009, V-TST-158, V-TST-159, V-TST-160, V-TST-161, V-TST-162, V-TST-163, V-TST-212, V-TST-184, V-TST-164, V-TST-165, V-TST-166, V-TST-167, V-TST-168, V-TST-183, V-DEM-007, V-DEM-023, V-DEM-034 | Partly |
+| F-VIE-001 | Model views | V-TST-201, V-TST-054, V-INS-009, V-TST-158, V-TST-159, V-TST-160, V-TST-161, V-TST-162, V-TST-163, V-TST-212, V-TST-218, V-TST-184, V-TST-164, V-TST-165, V-TST-166, V-TST-167, V-TST-168, V-TST-183, V-DEM-007, V-DEM-023, V-DEM-034 | Partly |
 | F-VIE-002 | Messages | V-TST-112, V-TST-122, V-DEM-028 | Partly |
 | F-VIE-003 | Risk assessment | V-TST-159, V-TST-160 | Tested |
-| F-VIE-004 | Safety function specification | V-TST-163 | Tested |
-| F-VIE-005 | Project model workbook | V-TST-212 | Tested |
+| F-VIE-004 | Safety function specification | V-TST-163, V-TST-218 | Tested |
+| F-VIE-005 | Project model workbook | V-TST-212, V-TST-218 | Tested |
 | F-PER-001 | Project persistence | V-TST-029, V-TST-030, V-TST-032, V-TST-033, V-TST-034, V-TST-037, V-TST-039, V-TST-050, V-TST-181, V-TST-076, V-INS-013, V-INS-026, V-TST-157, V-DEM-017, V-DEM-018 | Partly |
 | F-PER-002 | Library persistence | V-TST-069 | Tested |
 | F-PER-003 | Schema version | V-TST-033 | Tested |

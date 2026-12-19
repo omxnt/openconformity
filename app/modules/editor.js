@@ -10,7 +10,7 @@
  */
 
 import { attributesFor, typeOf, groupsOf, SHARED_HELP, isOutcome, isRationale, leaderOf, groupShown, fieldNote, hasNote } from './attributes.js';
-import { firstTabName, setValues, joinSet, tableRows, linkable, draftChanged , choiceOptions } from './fields.js';
+import { firstTabName, setValues, joinSet, tableRows, linkable, draftChanged, choiceOptions, projectReads } from './fields.js';
 import { openMultiSelect } from './multiselect.js';
 import { nodeOf } from './model.js';
 import { ENTITY_TYPES } from './metamodel.js';
@@ -154,7 +154,7 @@ export function createEditor({
 
   /** The draft with what the type reads from the project, for the conditions waiting on the project's choice. */
   function draftValues() {
-    return { ...(editingProject ? {} : projectReads(current?.type ?? 'PROJECT')), ...fieldValues() };
+    return { ...(editingProject ? {} : projectReads(current?.type ?? 'PROJECT', store.model().attributes)), ...fieldValues() };
   }
 
   function renderHead(node, actions) {
@@ -219,24 +219,6 @@ export function createEditor({
       parts.push(note);
     }
     return el('div', { className: takesRow(definition, alone) ? 'cell tall' : 'cell', attributes: { 'data-cell': definition.key } }, parts);
-  }
-
-  /**
-   * What a type reads from the project: the project's value of every
-   * key a group of the type waits on without the type defining it, so
-   * the groups waiting on the project's choice stand or fall
-   * by it in either mode.
-   * @param {string} code
-   * @returns {Object<string, string>}
-   */
-  function projectReads(code) {
-    const own = new Set(attributesFor(code).map((definition) => definition.key));
-    const attributes = store.model().attributes;
-    return Object.fromEntries(
-      groupsOf(code)
-        .filter((group) => group.when && !own.has(group.when.key))
-        .map((group) => [group.when.key, attributes[group.when.key] ?? ''])
-    );
   }
 
   /**
@@ -514,7 +496,7 @@ export function createEditor({
     panelOfGroup = new Map();
     groupOfKey = new Map(groupsOf(code).flatMap((group) => group.attributes.map((definition) => [definition.key, group.name])));
     definitionOfKey = new Map(groupsOf(code).flatMap((group) => group.attributes.map((definition) => [definition.key, definition])));
-    const values = { ...stored, ...projectReads(code) };
+    const values = { ...stored, ...projectReads(code, store.model().attributes) };
     const lead = id === null ? fieldCell(PROJECT_FIELDS[0], values, editing) : identifierCell(id);
     const ahead = id === null ? NAME_AFTER : 0;
     const first = el('div', { className: 'cells' }, [...cellsOf(type.attributes.slice(0, ahead).filter(offered), values, editing), lead, ...cellsOf(type.attributes.slice(ahead).filter(offered), values, editing)]);
