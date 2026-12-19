@@ -317,26 +317,6 @@ body {
 .shell-action[aria-expanded="true"] { background: var(--shell-selected); }
 .shell-action:disabled { color: var(--shell-disabled); cursor: not-allowed; }
 
-/* Carbon tag, blue and small, in the g100 colours the shell wears in both
-   themes: the beta mark first among the global actions, where its leaving
-   moves nothing, opening About on a click. */
-.shell-tag {
-  display: inline-flex;
-  align-items: center;
-  height: 18px;             /* Carbon tag sm */
-  margin: 0 16px 0 0;       /* $spacing-05 */
-  padding: 0 8px;           /* $spacing-03 */
-  border: 0;
-  border-radius: 18px;
-  background: #0043ce;      /* $blue-70, tag background on g100 */
-  color: #d0e2ff;           /* $blue-20, tag text on g100 */
-  font: inherit;
-  font-size: 12px;          /* $label-01 */
-  line-height: 16px;
-  letter-spacing: 0.32px;
-  cursor: pointer;
-}
-.shell-tag:hover { background: #0f62fe; }  /* $blue-60 */
 .shell-action[hidden] { display: none; }
 
 .shell-action-wide {
@@ -360,7 +340,6 @@ body {
 .shell-bar.compact-menus .shell-menu { display: inline-flex; }
 .shell-bar.compact-menus .shell-nav { display: none; }
 .shell-bar.compact-menus .wordmark { margin-left: 16px; }  /* $spacing-05 */
-.shell-bar.compact-tag .shell-tag { display: none; }
 
 /* ---------- Notices ---------- */
 

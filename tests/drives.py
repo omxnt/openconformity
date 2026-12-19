@@ -1051,8 +1051,7 @@ def drive_036(page):
     page.eval(script("""
       const bar = document.querySelector('.shell-bar');
       const status = document.querySelector('.status-bar');
-      must(bar.classList.contains('compact-tag') && document.querySelector('#shell-beta').offsetParent === null, 'at 320 the Beta tag goes');
-      must(bar.scrollWidth <= bar.clientWidth && status.scrollWidth <= status.clientWidth, 'and neither bar runs past the window');
+      must(bar.scrollWidth <= bar.clientWidth && status.scrollWidth <= status.clientWidth, 'at 320 neither bar runs past the window');
       const reach = (selector) => { const box = document.querySelector(selector).getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth; };
       must(['#shell-menu', '#shell-theme', '#shell-unsaved', '#status-messages'].every(reach), 'the menu button, the theme, Unsaved changes and the messages in reach');
       must(document.querySelector('#status-size').offsetParent === null, "the status bar's count gone whole");

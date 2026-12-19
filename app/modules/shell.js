@@ -6,7 +6,6 @@
  */
 
 import { openMenu } from './menu.js';
-import { PHASE } from './version.js';
 import { findings, messagesText, kindsOf, sizeText } from './records.js';
 import { el, icon, tooltipOn } from './dom.js';
 import { notice as paneNotice } from './pane.js';
@@ -300,13 +299,6 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
     });
     tooltipOn(unsavedButton, 'Save project…', { align: 'end', label: 'Unsaved changes, save the project' });
   }
-  const betaTag = document.getElementById('shell-beta');
-  const aboutAction = actions.find((action) => action.id === 'about');
-  if (betaTag && aboutAction) {
-    betaTag.textContent = PHASE;
-    betaTag.addEventListener('click', () => aboutAction.run({ anchor: betaTag }));
-  }
-
   // --- Notices ---------------------------------------------------------
 
   let restorationDismissed = false;
@@ -394,10 +386,10 @@ export function createShell({ store, overlay, actions = [], toast = () => {}, on
   /**
    * The shell bar gives way in order while its parts do not fit the
    * window: Unsaved changes shows its icon alone, then the four menus
-   * stand behind the menu button, then the Beta tag goes. The wordmark
-   * and the theme button stay whole.
+   * stand behind the menu button. The wordmark and the theme button
+   * stay whole.
    */
-  const SHELL_STEPS = ['compact-unsaved', 'compact-menus', 'compact-tag'];
+  const SHELL_STEPS = ['compact-unsaved', 'compact-menus'];
   function fitShellBar() {
     shellBar.classList.remove(...SHELL_STEPS);
     for (const step of SHELL_STEPS) {

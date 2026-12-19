@@ -16,7 +16,7 @@
  */
 
 import { el, icon, accordion } from './dom.js';
-import { VERSION, PHASE } from './version.js';
+import { VERSION } from './version.js';
 import { ACTS } from '../library/index.js';
 
 /**
@@ -63,8 +63,6 @@ export async function showAbout(dialogs, store = null) {
           ]),
           el('p', { className: 'about-meta' }, [
             el('span', { className: 'about-version', text: VERSION }),
-            text(' · '),
-            text(PHASE),
             text(' · '),
             link(`https://github.com/omxnt/openconformity/releases/tag/v${VERSION}`, 'Release notes'),
             text(' · '),

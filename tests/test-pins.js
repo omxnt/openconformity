@@ -407,7 +407,7 @@ const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src
 
 {
   const version = readFile('../app/modules/version.js');
-  ok(/export const VERSION = '\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?';/.test(version) && /export const PHASE = '[A-Z][a-z]+( beta)?';/.test(version), 'the version is a semantic version and the phase one word, two constants in one module');
+  ok(/export const VERSION = '\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?';/.test(version) && !version.includes('PHASE'), 'the version is a semantic version, one constant in one module');
 }
 
 // --- V-INS-025 Every name a file of each version can contain still exists, or is placed by a migration (F-PER-004, F-PER-007) ---
